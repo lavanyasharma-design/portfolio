@@ -72,7 +72,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
    why cards a full 56 under their heading (her catch, 2026-11-16) */
 .case-page .cs-head + *{margin-top:calc(24px - var(--gap))}
 .case-page .cs-head + .cs-copy{margin-top:calc(12px - var(--gap))}
-.case-page .cs-details + .cs-copy,.case-page .cs-copy + .cs-brief{margin-top:calc(48px - var(--gap))}
+.case-page .cs-details + .cs-copy,.case-page .cs-copy + .cs-brief,.case-page .cs-compare + .cs-brief{margin-top:calc(48px - var(--gap))}  /* a new thought: 48 (FCI's brief follows the cards straight on) */
 .case-page .cs-callout + .cs-decision{margin-top:calc(48px - var(--gap))}
 /* one decision to the next: 70, as between sections, so each question stands on its own (hers, 2026-11-20; was 48) */
 .case-page .cs-decision + .cs-decision{margin-top:calc(72px - var(--gap))}
@@ -175,9 +175,14 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 /* what we kept hearing: pull-quote callouts, purple rule at the left */
 .cs-insights{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:24px}
 .cs-insights > .cs-label{grid-column:1 / -1}
+/* three findings sit in one row (FCI); one shared source under them, Desktop/Caption grey (hers, 2026-11-23) */
+.cs-insights:has(> .cs-insight:nth-of-type(3)){grid-template-columns:repeat(3, minmax(0, 1fr))}
+.case-page .cs-insights:has(> .cs-insight:nth-of-type(3)) .cs-insight[data-ig]{padding:24px}  /* as the why cards: 32 left the narrow cards tall */
+.cs-insights-source{grid-column:1 / -1;margin:0;font-size:14px;color:var(--color-black-highlight)}  /* source lines: caption at 14 on desktop, 12 on phones (hers, 2026-11-23) */
+@media (max-width:840px){.cs-insights:has(> .cs-insight:nth-of-type(3)){grid-template-columns:minmax(0, 1fr)}}  /* three in a row read cramped below 840 */
 .cs-insight{display:flex;flex-direction:column;gap:12px;padding-left:24px;border-left:2px solid var(--color-purple-highlight)}
 .cs-insight blockquote{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em} /* Desktop/H7 */
-.cs-insight figcaption{font-size:16px;color:var(--color-black-highlight)}
+.cs-insight figcaption{font-size:14px;color:var(--color-black-highlight)}  /* a source line, as .cs-insights-source */
 
 /* ---------- approach: desktop against mobile ---------- */
 .cs-compare{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:24px}
@@ -247,6 +252,18 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 /* ---------- the end of the story: the outcome, then the footer, 200 apart (160 on phones): the gap More work had
    above the footer (it was removed, hers 2026-11-20: the nav bar already leads to work). The side index fades
    as the footer comes on screen ---------- */
+/* ---------- More work (back under every case study, hers 2026-11-23): the story ends 120 above it, and it sits
+   200 clear of the footer so the two read apart. Its own block across the whole container, no index beside it ---------- */
+.cs-wrap:has(+ .cs-after){margin-bottom:120px}
+.cs-after{margin-bottom:200px}
+.cs-after > *{grid-column:1 / -1;min-width:0}
+.cs-next{position:relative;display:flex;flex-direction:column;gap:32px}
+/* "More work": Figma's Desktop/H3 at its full 56 (hers, 2026-11-16), purple */
+.cs-more{font-family:var(--font-serif);font-weight:600;font-size:56px;line-height:normal;color:var(--color-purple-default)}
+.cs-next-cards{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:40px}  /* three smaller tiles in a row (hers, 2026-11-20) */
+.cs-next-card{display:flex;flex-direction:column;gap:24px}
+.cs-next-card h3{font-family:var(--font-serif);font-weight:600;font-size:20px;letter-spacing:.02em} /* 20 (hers, 2026-11-20). No {tags}: Work page only */
+
 /* ---------- infographics: her pastel palettes (infographic.js, ?infographic), 2026-11-16 ----------
    Each element tagged data-ig gets --ig, its colour (and --ig-to, a second one for gradients). The
    colour washes in from one corner and fades to white (--ig-wash at its strongest), and the marks
@@ -276,6 +293,11 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
   -webkit-mask:url(/assets/contours.svg) center / contain no-repeat;mask:url(/assets/contours.svg) center / contain no-repeat;
 }
 
+/* research and compare panels: the lines hang from the panel's width, not its height (2026-11-23), so a taller or
+   narrower panel keeps them where Bolt's sit (FCI's longer bullets and three-across findings had pushed them out of
+   sight). The shift is a share of the lines' own size; at 1512 Bolt's land where they were */
+.case-page .cs-insight[data-deco=lines]::before{bottom:0;transform:translateY(61%)}
+.case-page .cs-side[data-deco=lines]::before{bottom:0;transform:translateY(56%)}
 /* why it mattered: the lines sit higher, where the blobs were (hers, 2026-11-16) */
 .case-page .cs-cards [data-deco=lines]::before{right:-14%;bottom:-24%}
 /* an icon, if a page gives one, sits in a round badge of the card's colour */
@@ -318,9 +340,10 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
   .cs-wrap{grid-template-columns:minmax(0, var(--col));justify-content:center}
   .cs-index{display:none}
   .cs-main{grid-column:1}
+  .cs-wrap.cs-after{grid-template-columns:minmax(0, 1fr)}
 }
 @media (max-width:840px){
-  .cs-cards{grid-template-columns:minmax(0, 1fr)}  /* one column here, as the Work page */
+  .cs-cards,.cs-next-cards{grid-template-columns:minmax(0, 1fr)}  /* one column here, as the Work page */
   .cs-feature{gap:24px}
 }
 
@@ -331,11 +354,18 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
      (features, decisions) or where a new thought starts (the product, the design brief), 56 between sections */
   .case-page{--side:20px;--gap:16px;padding-top:56px}
   .cs-wrap{margin-bottom:160px}
+  .cs-wrap:has(+ .cs-after){margin-bottom:56px}
+  .cs-after{margin-bottom:160px}
+  .cs-more{font-size:28px;font-weight:500}  /* Mobile/h3 */
+  .cs-next{gap:24px}
+  .cs-next-cards{grid-template-columns:minmax(0, 1fr);gap:32px}  /* 32 apart, as the Work page's tiles on phones */
+  .cs-next-card{gap:12px}
+  .cs-next-card h3{font-size:20px;letter-spacing:0}  /* Mobile/h5 */
   .cs-main{gap:56px}  /* desktop 70 is hers (2026-11-16, was 120); 56 on phones is mine, scaled down from 80 to match */
   .cs-section{scroll-margin-top:56px}
   .case-page .cs-head + *{margin-top:calc(16px - var(--gap))}
   .case-page .cs-head + .cs-copy{margin-top:calc(12px - var(--gap))}
-  .case-page .cs-details + .cs-copy,.case-page .cs-copy + .cs-brief{margin-top:calc(32px - var(--gap))}
+  .case-page .cs-details + .cs-copy,.case-page .cs-copy + .cs-brief,.case-page .cs-compare + .cs-brief{margin-top:calc(32px - var(--gap))}
   .case-page .cs-callout + .cs-decision{margin-top:calc(32px - var(--gap))}
   .case-page .cs-decision + .cs-decision{margin-top:calc(56px - var(--gap))}  /* 56, as between sections: each decision carries clips and text (hers, 2026-11-20; 36 still read crowded) */
   .cs-features{gap:32px}
@@ -347,7 +377,8 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
   .cs-edge h4 + p{margin-top:-4px}
   .case-page .cs-hero + .cs-hero-visual{margin-top:calc(24px - var(--gap))}  /* title to visual 24, as visual to details (hers, 2026-11-20) */
   .case-page .cs-hero-visual + .cs-details{margin-top:calc(24px - var(--gap))}  /* visual to details 24, as desktop (hers, 2026-11-20: 40 was too much) */
-  .cs-tags,.cs-label,.cs-media figcaption,.cs-insight figcaption{font-size:14px} /* Mobile/Caption; the {labels} too (hers, 2026-11-20, were 16) */
+  .cs-tags,.cs-label,.cs-media figcaption{font-size:14px}
+  .cs-insight figcaption,.cs-insights-source{font-size:12px}  /* source lines: the smallest caption (hers, 2026-11-23) */ /* Mobile/Caption; the {labels} too (hers, 2026-11-20, were 16) */
   /* a clip's caption beside it (the menu): caption grey on phones, as the research sources (hers, 2026-11-20) */
   .cs-media.phone.beside figcaption{font-size:14px;color:var(--color-black-highlight)}
   .cs-hero h1{font-size:36px}                                            /* Mobile/h4: the long title at Mobile/h2 (40) ran to six lines */

@@ -14,6 +14,7 @@ const WAIT_FOR_IMAGES = 400   // ms at most a click waits on pictures; past that
 const LOADERS = {
   '/work': () => import('./Work'),
   '/work/bolt': () => import('./cases/Bolt'),
+  '/work/fci': () => import('./cases/Fci'),
   '/about': () => import('./About'),
 }
 

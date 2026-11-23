@@ -12,5 +12,7 @@ export const PAGE_IMAGES = {
   '/work': { first: tileImages(['bolt', 'fci']), rest: tileImages(allTiles.filter((id) => id !== 'bolt' && id !== 'fci')) },
   // the hero's two phones
   '/work/bolt': { first: tileImages(['bolt']), rest: [] },
+  // the hero's laptop
+  '/work/fci': { first: tileImages(['fci']), rest: [] },
   '/about': { first: ['/about/me.webp'], rest: [] },
 }

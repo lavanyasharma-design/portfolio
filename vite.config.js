@@ -13,7 +13,7 @@ const FIRST_FONTS = [/cormorant-infant-latin-600-normal-.*\.woff2$/, /dm-sans-la
 // The pages after home are their own files (src/pages/routes.js). Loaded directly (a shared link, a reload),
 // a page would otherwise wait for the main code before asking for its own, and for that before asking for
 // its pictures. A small script in the <head> asks for all three at once, for the path being opened.
-const PAGE_FILES = { '/work': 'src/pages/Work.jsx', '/work/bolt': 'src/pages/cases/Bolt.jsx', '/about': 'src/pages/About.jsx' }
+const PAGE_FILES = { '/work': 'src/pages/Work.jsx', '/work/bolt': 'src/pages/cases/Bolt.jsx', '/work/fci': 'src/pages/cases/Fci.jsx', '/about': 'src/pages/About.jsx' }
 
 const preloads = () => ({
   name: 'first-screen-preloads',

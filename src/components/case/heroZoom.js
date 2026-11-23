@@ -9,11 +9,16 @@
 export const HERO = {
   'bolt-1': { zoom: 0.74, x: 202, y: 301, rot: 0 },   // her values, 2026-11-19
   'bolt-2': { zoom: 0.74, x: 399, y: 94, rot: 0 },
+  'fci-1': { zoom: 0.86, x: 377, y: 261, rot: 0 },   // FCI's laptop, her values (2026-11-23)
 }
 
-const BASE_W = 243          // the phones' width on the Work page tile
-const IPHONE_H = 2069 / 1000 // height per unit of width, as in tiles.js
-const LABELS = { 'bolt-1': 'left phone', 'bolt-2': 'right phone' }
+// each layer's width on the Work page tile and its height per unit of width (as in tiles.js)
+const SIZE = {
+  'bolt-1': { w: 243, h: 2069 / 1000 },
+  'bolt-2': { w: 243, h: 2069 / 1000 },
+  'fci-1': { w: 700, h: 1054 / 1600 },
+}
+const LABELS = { 'bolt-1': 'left phone', 'bolt-2': 'right phone', 'fci-1': 'laptop' }
 
 const KEY = 'case-hero-v2'
 try {
@@ -25,8 +30,8 @@ try {
 
 /** a layer's box (tiles.js units) from its HERO entry */
 function box(id) {
-  const p = HERO[id], w = BASE_W * p.zoom
-  return { x: p.x - w / 2, y: p.y - (w * IPHONE_H) / 2, w, rot: p.rot }
+  const p = HERO[id], w = SIZE[id].w * p.zoom
+  return { x: p.x - w / 2, y: p.y - (w * SIZE[id].h) / 2, w, rot: p.rot }
 }
 
 /** the tile with its phones placed from HERO; layers not in HERO stay as they are */
@@ -35,7 +40,8 @@ export const heroTile = tile => ({
   layers: tile.layers.map(l => (HERO[l.id] ? { ...l, ...box(l.id) } : l)),
 })
 
-export function mountHeroPanel(figure) {
+/** the live panel for one hero; `ids` are its tile's layers in HERO, in the tile's order (Bolt's two phones by default) */
+export function mountHeroPanel(figure, ids = ['bolt-1', 'bolt-2']) {
   const rows = [
     ['zoom', 'zoom', 0.5, 1.3, 0.01],
     ['x', 'x', 0, 606, 1],
@@ -46,14 +52,14 @@ export function mountHeroPanel(figure) {
   el.className = 'tune-panel'
   el.style.cssText = 'left:12px;top:auto;bottom:100px'
   el.innerHTML = `<b>hero</b>
-    ${Object.keys(HERO).map(id => `<i style="display:block;margin-top:8px;font-style:normal;color:#616161">${LABELS[id] ?? id}</i>
+    ${ids.map(id => `<i style="display:block;margin-top:8px;font-style:normal;color:#616161">${LABELS[id] ?? id}</i>
       ${rows.map(([k, label, min, max, step]) =>
         `<label><span>${label}</span><input type="range" data-id="${id}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${HERO[id][k]}"><output>${HERO[id][k]}</output></label>`).join('')}`).join('')}
     <small style="color:#616161">zoom 1 is the Work page tile; x, y place the phone's centre</small>
     <button type="button" class="copy">copy values</button>`
   const layers = () => {
     const els = figure.querySelectorAll('.layer')
-    return Object.fromEntries(Object.keys(HERO).map((id, i) => [id, els[i]]))
+    return Object.fromEntries(ids.map((id, i) => [id, els[i]]))
   }
   el.addEventListener('input', (e) => {
     const { id, k } = e.target.dataset; if (!id) return
@@ -64,7 +70,7 @@ export function mountHeroPanel(figure) {
     try { localStorage.setItem(KEY, JSON.stringify(HERO)) } catch { /* private mode */ }
   })
   el.querySelector('.copy').addEventListener('click', (e) => {
-    navigator.clipboard?.writeText(JSON.stringify(HERO, null, 2)); e.target.textContent = 'copied'
+    navigator.clipboard?.writeText(JSON.stringify(Object.fromEntries(ids.map(id => [id, HERO[id]])), null, 2)); e.target.textContent = 'copied'
   })
   document.body.append(el)
   return el

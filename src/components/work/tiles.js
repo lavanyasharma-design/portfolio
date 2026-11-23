@@ -71,6 +71,7 @@ export const TILES = [
   },
   {
     id: 'fci',
+    page: '/work/fci',   // the case study (first build, 2026-11-23)
     label: 'FCI, release order dashboard',
     title: 'Role based supply chain for Gujarat government’s food grain distribution',
     tags: ['offline to digital', 'systems thinking'],

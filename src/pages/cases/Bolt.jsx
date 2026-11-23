@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import NavBar from '../../components/nav/NavBar'
 import CaseFooter from '../../components/case/CaseFooter'
+import MoreWork from '../../components/case/MoreWork'
 import CaseTile from '../../components/work/CaseTile'
 import CaseIndex from '../../components/case/CaseIndex'
 import { mountCaseMotion, mountCaseMotionPanel } from '../../components/case/caseMotion'
@@ -251,6 +252,7 @@ function Bolt() {
         </article>
       </div>
 
+      <MoreWork current="bolt" />
       <CaseFooter />
     </main>
     </>

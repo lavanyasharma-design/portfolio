@@ -23,8 +23,8 @@ function CaseIndex({ sections }) {
         if (el && el.getBoundingClientRect().top <= line) id = s.id
       }
       setCurrent(id)
-      // gone as soon as the footer comes on screen (hers, 2026-11-20: was More work, since removed)
-      const after = document.querySelector('.page-foot')
+      // gone as soon as More work (or the footer, on a page without it) comes on screen
+      const after = document.querySelector('.cs-after') ?? document.querySelector('.page-foot')
       setGone(!!after && after.getBoundingClientRect().top < innerHeight)
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(check) }

@@ -1,0 +1,43 @@
+/* The roles in a chain (RoleChain.jsx): plain on the page, no panel, across the whole column. Five equal columns,
+   each a person standing on one line (it runs from the first person's centre to the last's, 10% in from each side),
+   the names under it. Flat org chart figures (her reference, 2026-11-23): skin, dark hair, a white collar; each
+   role's shirt is --c, one of her infographic pastels, a touch deeper on its right half; the tie a deep shade of it. */
+.rc{--rc-size:88px;--rc-gap:12px;margin:0;position:relative}
+.rc ol{display:grid;grid-template-columns:repeat(var(--rc-n, 5), minmax(0, 1fr));gap:8px;margin:0;padding:0;list-style:none}
+.rc-role{
+  --rc-light:var(--c);
+  --rc-deep:color-mix(in oklab, var(--c) 80%, #1a1a1a);
+  --rc-ink:color-mix(in oklab, var(--c) 55%, #1a1a1a);
+  display:flex;flex-direction:column;align-items:center;gap:calc(var(--rc-gap) * 2);text-align:center;
+}
+.rc-person{position:relative;display:block;width:var(--rc-size);aspect-ratio:1}
+.rc-person svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rc-on{--skin:#f3d5bd;--skin-shade:#e6bfa1;--hair:#2e2b2b;--shirt:color-mix(in oklab, var(--c) 92%, #1a1a1a);--shirt-shade:color-mix(in oklab, var(--c) 84%, #1a1a1a);--collar:#ffffff;--tie:var(--rc-ink);opacity:0}
+/* not yet reached: the same figure in quiet greys */
+.rc-off{--skin:#efefef;--skin-shade:#e6e6e6;--hair:#d9d9d9;--shirt:#ececec;--shirt-shade:#e4e4e4;--collar:#fafafa;--tie:#d4d4d4}
+.rc-skin{fill:var(--skin)}
+.rc-neck{fill:var(--skin-shade)}
+.rc-hair{fill:var(--hair)}
+.rc-shirt{fill:var(--shirt)}
+.rc-shirt-shade{fill:var(--shirt-shade)}
+.rc-collar{fill:var(--collar)}
+.rc-tie{fill:var(--tie)}
+.rc-name{max-width:132px;font-size:16px;line-height:1.3;--rc-off:var(--color-black-highlight);--rc-on:var(--color-black-default);color:var(--rc-off)}  /* Desktop/Caption */
+
+/* the ground line under the people, its trail in the five colours, and the light running along it */
+.rc-line{position:absolute;left:10%;right:10%;top:calc(var(--rc-size) + var(--rc-gap) - 1px);height:2px;overflow:hidden;background:var(--color-tile-border);border-radius:1px}
+.rc-trail{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--rc-trail)}
+.rc-runner{position:absolute;inset:0;transform:translateX(0%)}
+.rc-light{position:absolute;left:-24px;top:0;width:48px;height:100%;opacity:0;border-radius:1px;
+  -webkit-mask:linear-gradient(90deg, transparent, #000 60%, transparent);mask:linear-gradient(90deg, transparent, #000 60%, transparent)}
+
+/* reduced motion: the chain lit and still */
+.rc.still .rc-trail{transform:none}
+.rc.still .rc-on{opacity:1}
+.rc.still .rc-name{color:var(--rc-on)}
+
+@media (max-width:600px){
+  .rc{--rc-size:56px;--rc-gap:8px}
+  .rc ol{gap:4px}
+  .rc-name{font-size:12px}  /* Mobile/caption 2: five names across a phone */
+}

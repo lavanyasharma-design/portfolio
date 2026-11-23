@@ -135,17 +135,21 @@ export function Cards({ items, numbered = true }) {
   )
 }
 
-/** What the research kept saying, set as callouts (not quotes: these are synthesised). */
-export function Insights({ label, items }) {
+/**
+ * What the research kept saying, set as callouts (not quotes: these are synthesised). Each item can carry
+ * its own source, or `source` gives one caption under them all (FCI, hers 2026-11-23).
+ */
+export function Insights({ label, items, source: shared }) {
   return (
     <div className="cs-insights" data-rise>
       {label && <p className="cs-label">{label}</p>}
       {items.map(({ text, source, ig: slot }) => (
-        <figure key={source + text.slice(0, 12)} className="cs-insight" {...ig(slot)}>
+        <figure key={text.slice(0, 24)} className="cs-insight" {...ig(slot)}>
           <blockquote>{text}</blockquote>
-          <figcaption>{source}</figcaption>
+          {source && <figcaption>{source}</figcaption>}
         </figure>
       ))}
+      {shared && <p className="cs-insights-source">{shared}</p>}
     </div>
   )
 }
@@ -180,6 +184,8 @@ export function Feature({ title, children, media }) {
  * edge cases that go with it.
  */
 export function Decision({ n, question, answer, children, media, edges }) {
+  // a wide clip (a web screen) runs across the column under the words; a phone clip sits beside them
+  const beside = media && media.kind !== 'wide'
   // phones: an edge can bring its own shape and cut (kindPhone, srcPhone, posterPhone), so every panel in the
   // swipe row matches (decision 02's square clips take tall cuts there; hers, 2026-11-20)
   const phone = usePhone()
@@ -187,11 +193,12 @@ export function Decision({ n, question, answer, children, media, edges }) {
     <article className="cs-decision">
       <header className="cs-decision-head" data-rise>
         <h3><span className="cs-decision-n">{String(n).padStart(2, '0')}</span> {question}</h3>
-        {!media && answer && <p className="cs-decision-answer">{answer}</p>}
-        {!media && children}
+        {!beside && answer && <p className="cs-decision-answer">{answer}</p>}
+        {!beside && children}
       </header>
+      {media && !beside && <Media {...media} />}
       {/* with a clip: the clip in a single panel, the answer beside it (Mavis Lo's pattern, hers 2026-11-19) */}
-      {media && (
+      {beside && (
         <div className="cs-decision-row">
           <Media {...media} />
           <div className="cs-decision-side" data-rise>

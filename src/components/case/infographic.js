@@ -41,8 +41,17 @@ export const IG = {
   why3: 'lemon chiffon',    // devices
   insight1: 'mauve',        // hers, from ?infographic (2026-11-16)
   insight2: 'mauve',
+  insight3: 'mauve',        // FCI's third finding, as the others
   desktop: 'nyanza',        // time to configure
   mobile: 'peach fuzz',     // moments to act
+  system: 'nyanza',         // FCI: the system enforces (Bolt's compare colours until she picks)
+  interface: 'peach fuzz',  // FCI: the interface feels like the job
+  // FCI's five roles, one pastel each (hers: her palette, not purple, 2026-11-23); deepened a little on the page
+  role1: 'uranian blue',    // District Supply Manager
+  role2: 'nyanza',          // Transporter
+  role3: 'lemon chiffon',   // Driver
+  role4: 'peach fuzz',      // Lifting Inspector
+  role5: 'mauve',           // Godown Manager (cloud skin repeated the blue, hers 2026-11-23)
   callout: 'lilac 1',       // hers: tried jasper, settled on the lilac ramp (2026-11-16)
   calloutTo: 'lilac 4',
   stats: 'mauve',           // hers: purple only (2026-11-16)
@@ -58,10 +67,10 @@ export const IG = {
 }
 
 const GROUP = {
-  why1: 'Why', why2: 'Why', why3: 'Why', insight1: 'Insight', insight2: 'Insight',
-  desktop: 'Compare', mobile: 'Compare', callout: 'Callout', stats: 'Stats',
+  why1: 'Why', why2: 'Why', why3: 'Why', insight1: 'Insight', insight2: 'Insight', insight3: 'Insight',
+  desktop: 'Compare', mobile: 'Compare', system: 'Compare', interface: 'Compare', callout: 'Callout', stats: 'Stats',
 }
-const COLOURS = ['why1', 'why2', 'why3', 'insight1', 'insight2', 'desktop', 'mobile', 'callout', 'calloutTo', 'stats', 'statsTo']
+const COLOURS = ['why1', 'why2', 'why3', 'insight1', 'insight2', 'insight3', 'desktop', 'mobile', 'system', 'interface', 'role1', 'role2', 'role3', 'role4', 'role5', 'callout', 'calloutTo', 'stats', 'statsTo']
 const DECOS = ['decoWhy', 'decoInsight', 'decoCompare', 'decoCallout', 'decoStats']
 const KEY = 'case-infographic-v2'
 
@@ -71,6 +80,9 @@ try {
 } catch { /* private mode */ }
 
 const hex = name => PALETTE[name] ?? name
+
+/** a slot's colour as hex (the roles chain reads its people's colours here) */
+export const igColour = slot => hex(IG[slot])
 
 /** what an infographic element needs: its slot, its group's decoration, and its colours */
 export function igProps(slot) {
@@ -90,6 +102,7 @@ function applyAll() {
     el.dataset.deco = p['data-deco']
     Object.entries(p.style).forEach(([k, v]) => el.style.setProperty(k, v))
   })
+  document.querySelectorAll('[data-ig-role]').forEach(el => el.style.setProperty('--c', igColour(el.dataset.igRole)))
 }
 
 export function mountInfographicPanel() {
