@@ -1,0 +1,94 @@
+/* FCI's two flow charts (Flows.jsx), after her references (2026-11-23): a winding journey line and a timeline.
+   Each sits in an infographic panel like the research and compare ones ([data-ig] in CaseStudy.css: wash, edge,
+   radius 8, contour lines), padded 32 as the compare panels. Type as the rest of the page: role names as the cards'
+   titles (Cormorant SemiBold 20), lines Desktop/Caption at 14 in grey, small tags in caps at 12. A role's colour is
+   its pastel deepened as the five roles' shirts (--c from role1..role5). */
+.case-page .fl{margin:0;padding:32px;--line:color-mix(in srgb, var(--color-black-default) 55%, transparent)}
+/* the lines in the corner, sized to the panel's width as the others (these panels run the full column) */
+.case-page .fl[data-deco=lines]::before{width:calc(var(--ig-deco-size) * .8);right:-8%;bottom:0;transform:translateY(40%)}
+.fl ol{margin:0;padding:0;list-style:none}
+.fl p,.fl h4,.fl h5{margin:0}
+.wp-stop,.tl-step{--role:color-mix(in oklab, var(--c, #fff) 92%, #1a1a1a)}
+
+/* ---------- through both miles: one winding line through numbered stops ---------- */
+.wp-body{position:relative}
+.wp-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wp-base,.wp-grain{fill:none}
+.wp-base{stroke:var(--line);stroke-width:1.5}
+/* grain: dots in the panel's ink, running along the line while it's on screen */
+.wp-grain{stroke:var(--ig-ink);stroke-width:4;stroke-linecap:round;stroke-dasharray:.01 16}
+.wp.flowing .wp-grain{animation:wp-grain 1s linear infinite}
+@keyframes wp-grain{to{stroke-dashoffset:-16.01}}
+
+/* three stops a row, the rows taking turns left to right and back; 40 at the sides for the line's turns */
+.case-page .wp ol{position:relative;display:grid;grid-template-columns:repeat(var(--cols), minmax(0, 1fr));column-gap:24px;row-gap:40px;padding:0 40px}
+.wp-stop{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.wp-mark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;
+  background:var(--role);font-size:14px;font-weight:500;color:var(--color-black-default)}
+.wp-stop.place .wp-mark{background:none}
+.wp-mark svg{width:20px;height:20px;fill:var(--color-black-default)}
+.wp-text{display:flex;flex-direction:column;gap:4px}
+.wp-text h4{font-family:var(--font-serif);font-weight:600;font-size:20px;letter-spacing:.02em;color:var(--color-black-default)}
+.wp-text p{font-size:14px;line-height:1.4;color:var(--color-black-highlight)}
+.wp-text .wp-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ig-ink)}
+
+/* ---------- the backend locks: a timeline. The trip runs along the axis, each step a pill above it on a dashed
+   stem; the side roads hang below. A lock between steps: the next opens only once this one is logged ---------- */
+/* the key: last, bottom right, as the source captions (14, grey; 12 on phones) */
+.fl-key{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:32px !important;font-size:14px;color:var(--color-black-highlight)}
+.tl-lock{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;box-sizing:border-box;
+  background:var(--color-white-default);border:1px solid var(--ig-edge);color:var(--ig-ink)}
+.tl-lock svg{width:12px;height:12px}
+
+.case-page .tl ol{display:grid;grid-template-columns:repeat(var(--n), minmax(0, 1fr));grid-template-rows:auto 0 auto;column-gap:16px}
+.tl-step{display:contents}
+.tl-axis{grid-row:2;grid-column:1 / -1;position:relative;margin:0 -8px 0 -16px;border-top:1.5px solid var(--line)}
+.tl-axis::after{content:"";position:absolute;right:0;top:-5.5px;width:8px;height:8px;border:solid var(--line);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+
+/* the steps come down a staircase to the axis, the first highest (after her timeline reference): each label runs
+   out to its right on one line, above the next step's stem, so no stem crosses words */
+.tl-up{grid-row:1;grid-column:var(--i);align-self:end;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  padding-bottom:calc(24px + (var(--n) - var(--i)) * 64px);white-space:nowrap}
+.tl-up::before{content:"";position:absolute;left:3.5px;top:12px;bottom:0;border-left:1px dashed var(--line)}
+.tl-role{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--color-black-default)}
+.tl-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--role)}
+.tl-pill{margin-left:16px !important;padding:4px 12px;border-radius:12px;background:var(--role);font-size:14px;line-height:1.4;color:var(--color-black-default)}
+
+.tl-lock.on-axis{grid-row:2;grid-column:var(--i);justify-self:start;align-self:start;position:relative;z-index:1;
+  left:calc(4px - 50% - 8px - 12px);top:-12px}  /* halfway back to the step before: (column + gap) / 2 */
+
+.tl-down{grid-row:3;grid-column:var(--i) / span 2;position:relative;padding-top:32px;display:flex;flex-direction:column;gap:4px;max-width:240px}
+.tl-down.deep{padding-top:120px}
+.tl-down::before{content:"";position:absolute;left:3.5px;top:0;height:calc(var(--stem, 32px) + 4px);border-left:1px dashed var(--line)}
+.tl-down.deep{--stem:120px}
+.tl-down h5{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--color-black-default)}
+.tl-bdot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--color-black-default)}
+.tl-down p{margin-left:16px !important;font-size:14px;line-height:1.4;color:var(--color-black-highlight)}
+
+@media (max-width:840px){
+  .case-page .wp ol{column-gap:16px}
+}
+
+/* ---------- phones: both run down the screen ---------- */
+@media (max-width:600px){
+  .case-page .fl{padding:24px}
+  /* the miles: one stop a row, the line straight down through the marks, the words beside them */
+  .case-page .wp ol{padding:0;row-gap:24px}
+  .wp-stop{flex-direction:row;align-items:flex-start;text-align:left;gap:16px}
+  .wp-text{padding-top:4px}
+
+  /* the locks: the axis down the left, each step's pill beside it, its side road under it */
+  .fl-key{margin-top:24px !important;font-size:12px}
+  .case-page .tl ol{display:flex;flex-direction:column;gap:40px;position:relative;padding-left:24px}
+  .tl-step{display:block;position:relative}
+  .tl-axis{position:absolute;left:3.25px;top:4px;bottom:-8px;margin:0;border-top:0;border-left:1.5px solid var(--line)}
+  .tl-axis::after{right:auto;left:-5.5px;top:auto;bottom:0;transform:rotate(135deg)}
+  .tl-up{padding:0}
+  .tl-up::before{display:none}
+  .tl-dot{position:absolute;left:-24px;top:4px}
+  .tl-role{position:relative}
+  .tl-pill{margin-left:0 !important}
+  .tl-lock.on-axis{position:absolute;left:-32px;top:-32px}
+  .tl-down,.tl-down.deep{margin:12px 0 0 16px;padding-top:0;max-width:none}
+  .tl-down::before{left:-12px;top:-12px;height:20px}
+}

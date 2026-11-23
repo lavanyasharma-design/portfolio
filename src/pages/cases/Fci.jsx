@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import NavBar from '../../components/nav/NavBar'
 import CaseFooter from '../../components/case/CaseFooter'
-import MoreWork from '../../components/case/MoreWork'
 import RoleChain from '../../components/case/RoleChain'
+import { MileFlow, LockFlow } from '../../components/case/Flows'
 import CaseTile from '../../components/work/CaseTile'
 import CaseIndex from '../../components/case/CaseIndex'
 import { mountCaseMotion, mountCaseMotionPanel } from '../../components/case/caseMotion'
@@ -163,7 +163,7 @@ function Fci() {
             {/* INFOGRAPHIC (animated): the BRD's two overviews, first mile (DSM, Transporter, Driver, Lifting
                 Inspector, Godown Manager) and last mile (Godown Manager, Transporter, Driver, to the Fair Price
                 Shop), with grain flowing through them */}
-            <Media kind="wide" label="infographic: grain flowing through the first and last mile" parallax={false} />
+            <MileFlow />
             <Compare
               left={{ ig: 'system', label: 'the system', title: 'Enforces every step', points: ['Next step locked until this one is logged', 'GPS checked before a vehicle moves', 'Every change needs an approval'] }}
               right={{ ig: 'interface', label: 'the interface', title: 'Feels like the job', points: ['Each person sees only their next task', 'The check sits inside the form', 'In their own language'] }}
@@ -180,7 +180,7 @@ function Fci() {
             {/* INFOGRAPHIC: the backend locks, one diagram: a failed GPS check goes to manual approval; a driver
                 can't complete a trip before the proof of delivery is approved; a vehicle change is updated or
                 cancelled back to the pending pool; "not delivered" needs a reason and a photo */}
-            <Media kind="wide" label="infographic: the backend locks" parallax={false} />
+            <LockFlow />
           </Section>
 
           {/* ---------- 7. design ---------- */}
@@ -249,7 +249,6 @@ function Fci() {
         </article>
       </div>
 
-      <MoreWork current="fci" />
       <CaseFooter />
     </main>
     </>

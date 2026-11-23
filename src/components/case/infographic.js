@@ -18,6 +18,9 @@ export const PALETTE = {
   'matcha glow': '#f1f1c1',
   'cloud skin': '#c2e9ff',
   'morning dew': '#fff9cf',
+  // two more in the same soft family, so the flow charts' seven stops never repeat (2026-11-23; no pinks)
+  'periwinkle': '#c5cbf6',
+  'sand': '#ecdcc5',
   // deeper
   'jasper': '#db6856',
   'chinese violet': '#926579',
@@ -52,6 +55,17 @@ export const IG = {
   role3: 'lemon chiffon',   // Driver
   role4: 'peach fuzz',      // Lifting Inspector
   role5: 'mauve',           // Godown Manager (cloud skin repeated the blue, hers 2026-11-23)
+  // FCI's two flow charts (2026-11-23): grain through both miles, and the backend locks
+  // the flow charts: one colour per stop, none repeated within a chart (hers, 2026-11-23)
+  flow1: 'uranian blue',
+  flow2: 'nyanza',
+  flow3: 'lemon chiffon',
+  flow4: 'peach fuzz',
+  flow5: 'mauve',
+  flow6: 'periwinkle',
+  flow7: 'sand',
+  miles: 'lemon chiffon',   // the colour of grain
+  locks: 'uranian blue',
   callout: 'lilac 1',       // hers: tried jasper, settled on the lilac ramp (2026-11-16)
   calloutTo: 'lilac 4',
   stats: 'mauve',           // hers: purple only (2026-11-16)
@@ -61,6 +75,7 @@ export const IG = {
   decoCompare: 'lines',     // hers: try something other than the solid blob (2026-11-16)
   decoCallout: 'none',
   decoStats: 'none',
+  decoFlow: 'none',         // hers: no contour lines on the flow charts (2026-11-23)
   wash: 42,                 // % of the colour at its strongest corner
   decoSize: 45,             // % of the panel's width
   lines: 15,                // % strength of the contour lines
@@ -68,10 +83,10 @@ export const IG = {
 
 const GROUP = {
   why1: 'Why', why2: 'Why', why3: 'Why', insight1: 'Insight', insight2: 'Insight', insight3: 'Insight',
-  desktop: 'Compare', mobile: 'Compare', system: 'Compare', interface: 'Compare', callout: 'Callout', stats: 'Stats',
+  desktop: 'Compare', mobile: 'Compare', system: 'Compare', interface: 'Compare', callout: 'Callout', stats: 'Stats', miles: 'Flow', locks: 'Flow',
 }
-const COLOURS = ['why1', 'why2', 'why3', 'insight1', 'insight2', 'insight3', 'desktop', 'mobile', 'system', 'interface', 'role1', 'role2', 'role3', 'role4', 'role5', 'callout', 'calloutTo', 'stats', 'statsTo']
-const DECOS = ['decoWhy', 'decoInsight', 'decoCompare', 'decoCallout', 'decoStats']
+const COLOURS = ['why1', 'why2', 'why3', 'insight1', 'insight2', 'insight3', 'desktop', 'mobile', 'system', 'interface', 'role1', 'role2', 'role3', 'role4', 'role5', 'miles', 'locks', 'flow1', 'flow2', 'flow3', 'flow4', 'flow5', 'flow6', 'flow7', 'callout', 'calloutTo', 'stats', 'statsTo']
+const DECOS = ['decoWhy', 'decoInsight', 'decoCompare', 'decoCallout', 'decoStats', 'decoFlow']
 const KEY = 'case-infographic-v2'
 
 // with ?infographic open, the panel's picks persist on this device

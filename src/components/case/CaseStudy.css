@@ -252,18 +252,6 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 /* ---------- the end of the story: the outcome, then the footer, 200 apart (160 on phones): the gap More work had
    above the footer (it was removed, hers 2026-11-20: the nav bar already leads to work). The side index fades
    as the footer comes on screen ---------- */
-/* ---------- More work (back under every case study, hers 2026-11-23): the story ends 120 above it, and it sits
-   200 clear of the footer so the two read apart. Its own block across the whole container, no index beside it ---------- */
-.cs-wrap:has(+ .cs-after){margin-bottom:120px}
-.cs-after{margin-bottom:200px}
-.cs-after > *{grid-column:1 / -1;min-width:0}
-.cs-next{position:relative;display:flex;flex-direction:column;gap:32px}
-/* "More work": Figma's Desktop/H3 at its full 56 (hers, 2026-11-16), purple */
-.cs-more{font-family:var(--font-serif);font-weight:600;font-size:56px;line-height:normal;color:var(--color-purple-default)}
-.cs-next-cards{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:40px}  /* three smaller tiles in a row (hers, 2026-11-20) */
-.cs-next-card{display:flex;flex-direction:column;gap:24px}
-.cs-next-card h3{font-family:var(--font-serif);font-weight:600;font-size:20px;letter-spacing:.02em} /* 20 (hers, 2026-11-20). No {tags}: Work page only */
-
 /* ---------- infographics: her pastel palettes (infographic.js, ?infographic), 2026-11-16 ----------
    Each element tagged data-ig gets --ig, its colour (and --ig-to, a second one for gradients). The
    colour washes in from one corner and fades to white (--ig-wash at its strongest), and the marks
@@ -340,10 +328,9 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
   .cs-wrap{grid-template-columns:minmax(0, var(--col));justify-content:center}
   .cs-index{display:none}
   .cs-main{grid-column:1}
-  .cs-wrap.cs-after{grid-template-columns:minmax(0, 1fr)}
 }
 @media (max-width:840px){
-  .cs-cards,.cs-next-cards{grid-template-columns:minmax(0, 1fr)}  /* one column here, as the Work page */
+  .cs-cards{grid-template-columns:minmax(0, 1fr)}  /* one column here, as the Work page */
   .cs-feature{gap:24px}
 }
 
@@ -354,13 +341,6 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
      (features, decisions) or where a new thought starts (the product, the design brief), 56 between sections */
   .case-page{--side:20px;--gap:16px;padding-top:56px}
   .cs-wrap{margin-bottom:160px}
-  .cs-wrap:has(+ .cs-after){margin-bottom:56px}
-  .cs-after{margin-bottom:160px}
-  .cs-more{font-size:28px;font-weight:500}  /* Mobile/h3 */
-  .cs-next{gap:24px}
-  .cs-next-cards{grid-template-columns:minmax(0, 1fr);gap:32px}  /* 32 apart, as the Work page's tiles on phones */
-  .cs-next-card{gap:12px}
-  .cs-next-card h3{font-size:20px;letter-spacing:0}  /* Mobile/h5 */
   .cs-main{gap:56px}  /* desktop 70 is hers (2026-11-16, was 120); 56 on phones is mine, scaled down from 80 to match */
   .cs-section{scroll-margin-top:56px}
   .case-page .cs-head + *{margin-top:calc(16px - var(--gap))}
@@ -377,8 +357,8 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
   .cs-edge h4 + p{margin-top:-4px}
   .case-page .cs-hero + .cs-hero-visual{margin-top:calc(24px - var(--gap))}  /* title to visual 24, as visual to details (hers, 2026-11-20) */
   .case-page .cs-hero-visual + .cs-details{margin-top:calc(24px - var(--gap))}  /* visual to details 24, as desktop (hers, 2026-11-20: 40 was too much) */
-  .cs-tags,.cs-label,.cs-media figcaption{font-size:14px}
-  .cs-insight figcaption,.cs-insights-source{font-size:12px}  /* source lines: the smallest caption (hers, 2026-11-23) */ /* Mobile/Caption; the {labels} too (hers, 2026-11-20, were 16) */
+  .cs-tags,.cs-label,.cs-media figcaption{font-size:14px} /* Mobile/Caption; the {labels} too (hers, 2026-11-20, were 16) */
+  .cs-insight figcaption,.cs-insights-source{font-size:12px}  /* source lines: the smallest caption (hers, 2026-11-23) */
   /* a clip's caption beside it (the menu): caption grey on phones, as the research sources (hers, 2026-11-20) */
   .cs-media.phone.beside figcaption{font-size:14px;color:var(--color-black-highlight)}
   .cs-hero h1{font-size:36px}                                            /* Mobile/h4: the long title at Mobile/h2 (40) ran to six lines */
