@@ -16,6 +16,18 @@ const NAV_HIDE_AFTER = 50   // px below the last case study, where the phone nav
 
 // In dev, ?tune opens the tile background panel; ?tune=layout also makes the mockups
 // draggable and opens the position panel. Tuned values survive reloads in localStorage.
+// phones (600 and narrower): a tile may bring a shorter title (titlePhone in tiles.js)
+function usePhoneWidth() {
+  const q = '(max-width:600px)'
+  const [phone, setPhone] = useState(() => matchMedia(q).matches)
+  useEffect(() => {
+    const m = matchMedia(q), on = () => setPhone(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return phone
+}
+
 const PARAM = import.meta.env.DEV ? new URLSearchParams(location.search).get('tune') : null
 const BG_TUNE = PARAM !== null
 const TUNE = PARAM === 'layout'
@@ -86,6 +98,7 @@ function Work() {
   }
 
   const tunedTile = tiles.find(t => t.id === active.tile)
+  const phone = usePhoneWidth()
 
   return (
     <>
@@ -108,7 +121,7 @@ function Work() {
               />
               </div>
               <div className="case-copy">
-                <h2>{t.title}</h2>
+                <h2>{phone && t.titlePhone ? t.titlePhone : t.title}</h2>
                 <ul className="case-tags">
                   {t.tags.map(tag => <li key={tag}>{`{${tag}}`}</li>)}
                 </ul>

@@ -74,6 +74,7 @@ export const TILES = [
     page: '/work/fci',   // the case study (first build, 2026-11-23)
     label: 'FCI, release order dashboard',
     title: 'Role based supply chain for Gujarat government’s food grain distribution',
+    titlePhone: 'Role based supply chain for Gujarat’s food grain distribution',  // phones, as the case study's title (hers, 2026-12-06)
     tags: ['offline to digital', 'systems thinking'],
     // laptop running off the right and bottom, lid PAD from the top and left
     layers: [
