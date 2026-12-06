@@ -15,7 +15,7 @@ try { execFileSync(ffmpeg, ['-hide_banner', '-i', file], { stdio: ['ignore', 'pi
   W = +String(e.stderr).match(/, (\d+)x(\d+)/)[1]; // ffmpeg with no output exits non-zero but prints the size
 }
 const px = execFileSync(ffmpeg, ['-loglevel', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 28 });
-const s = W / 393;
+const s = W / (+process.env.DW || 393); // DW: the frame's design width (412 Android, 1440 web)
 const at = (x, y) => { const i = (y * W + x) * 3; return [px[i], px[i + 1], px[i + 2]]; };
 const hex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
 for (let i = 0; i + 3 < nums.length; i += 4) {

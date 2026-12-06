@@ -39,6 +39,9 @@ Every rule here is hers. Each one says why, so you can judge the cases it doesn'
 ## Interaction
 
 - **Taps use the light press only:** `pressed()` from `engine.ts` (12% shade, 0.22s) on a `Press` layer. Never add tap rings, cursors, touch dots or darker highlights. If taps are hard to follow, slow the pace instead.
+  **Web clips are the exception:** a laptop clip shows her own Windows cursor (hot pink #FF00BF, black outline; `clips/public/fci/cursor.png`, `Cursor` in `clips/src/fci/kit.tsx`), and a click dips it slightly.
+  Why: "it'll look like I recorded the clip, even though I'm not, but just a human touch".
+  <!-- 2026-11-23, FCI's DSM drag and drop -->
   Why: when she couldn't see where taps happened, pacing was the fix, not a heavier highlight.
   <!-- 2026-11-19: "you didnt have to darken the selection, just slow it down" -->
 
@@ -58,11 +61,15 @@ Every rule here is hers. Each one says why, so you can judge the cases it doesn'
   Why: in small 2:1 panels the UI couldn't be read. Single tall panels made it clear on desktop and phones alike.
   <!-- 2026-11-19: "mavis's videos are so clear and they are in the same size as us, singular panels"; "upon zooming in, the phone gets cut, i dont want that" -->
 
+- **Never put devices side by side in one clip** (a laptop beside phones, two phones): on a phone the panel is ~360 wide and they shrink past reading. Show them one after another instead, one device on the stage at a time. A clip that must be wide on desktop also gets a `tall` cut for phones (`<Media srcPhone posterPhone>`; the panel takes the phone clips' shape there).
+  Why: FCI's solution clip had a laptop and two phones in a row.
+  <!-- 2026-12-06: "i dont want screens side by side like this, it wont show on mobile at all" -->
+
 - **All panels use one background, `#faf7ff`** (the clip panels', also the Details table header). Never a pink-leaning lilac.
   Why: two panel colours on one page read as a mistake. Lilac 1 (`#f4eaf1`) read pink, and pink belongs to [play].
   <!-- 2026-11-19: "why am i seeing 2 colors for panel backgrounds? menu clip is pinkish" -->
 
-- **Use the product's own platform frame:** iOS (`SCREEN` 393 × 852 in `engine.ts`) for an iOS product, an Android frame for an Android one.
+- **Use the product's own platform frame:** iOS (`SCREEN` 393 × 852 in `engine.ts`) for an iOS product, an Android frame for an Android one (`Android` in `clips/src/fci/kit.tsx`: 412 x 917 screen, punch-hole camera), and the Work tile's laptop for web screens (`Laptop`: a 1440 page shows 902 high with 28 of room under the notch, filled by the page's own top row stretched up (pass the screen as `edge`), never a grey browser bar: she read it as a glitch, 2026-12-06; drawer footers are pinned to the bottom). A shadow belongs on the moving panel itself, never on a full-width layer that slides with it (its edge sweeps across the page).
   Why: the clip should look like the product's real platform.
   <!-- 2026-11-15: "its all ios design so use such mockup only for videos"; 2026-11-23: match the platform for later studies -->
 
@@ -101,7 +108,7 @@ Every rule here is hers. Each one says why, so you can judge the cases it doesn'
 - **Layers** (`src/phone/layers.tsx`):
   - `Stage` (panel + phone), `Screen` (a whole frame; `dy` moves its content down when a frame was exported with a different status bar), `Pic`, `Crop`, `Patch`, `Press`, `ScrollScreen`.
   - `push` / `pop` (screen slides), `Veil`, `Retext` (redrawn text), `SuccessTick` (the GPay-style tick).
-- **Frames:** export from Figma at 2x. The MCP export flattens transparent layers onto the canvas grey `#f3f4f5`; `useKeyed` keys that grey out. Find positions for patches and retext with `node tools/measure.mjs <png> x y w h`.
+- **Frames:** export from Figma at 2x. `get_screenshot` caps at 1x, so in `use_figma` run `exportAsync({format:'PNG', constraint:{type:'SCALE', value:2}})` on the frame, put the bytes on a temporary image rectangle far off canvas, `get_screenshot` that, then delete the rectangles. Never use `rescale(2)` clones: they squash inputs and move toasts. The MCP export flattens transparent layers onto the canvas grey `#f3f4f5`; `useKeyed` keys that grey out. Find positions for patches and retext with `node tools/measure.mjs <png> x y w h`.
 - **Render from PowerShell, never from Claude's bash shell**: there, the headless Chrome crashes on launch.
   - `npm run render -- <study> <clip>` renders one clip (tall by default); `npm run render:all` renders all of Bolt's.
   - Close browser tabs showing the case study first: Windows locks an mp4 a page has played, and the final rename fails. The `.remotion-in-progress` file is then the finished clip; check it plays and move it into place.

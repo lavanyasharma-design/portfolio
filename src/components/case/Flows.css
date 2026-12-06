@@ -30,7 +30,8 @@
 .wp-text{display:flex;flex-direction:column;gap:4px}
 .wp-text h4{font-family:var(--font-serif);font-weight:600;font-size:20px;letter-spacing:.02em;color:var(--color-black-default)}
 .wp-text p{font-size:14px;line-height:1.4;color:var(--color-black-highlight)}
-.wp-text .wp-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ig-ink)}
+.wp-tag{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ig-ink)}
+.wp-over{margin-bottom:-4px !important} /* the tag over the number: 8 to it (the stop gap is 12) */
 
 /* ---------- the backend locks: a timeline. The trip runs along the axis, each step a pill above it on a dashed
    stem; the side roads hang below. A lock between steps: the next opens only once this one is logged ---------- */

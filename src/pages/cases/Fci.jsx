@@ -122,7 +122,7 @@ function Fci() {
                 grain moves. Because of this record, fraud, misuse and manual coordination become trackable.
               </p>
             </Copy>
-            <Media kind="wide" label="clip: one Release Order travelling the chain, DSM on web, then the Transporter and the Lifting Inspector" caption="One Release Order, from the DSM’s dashboard to the godown gate" />
+            <Media kind="wide" src="/work/fci/solution-wide.mp4" poster="/work/fci/solution-wide.jpg" srcPhone="/work/fci/solution-tall.mp4" posterPhone="/work/fci/solution-tall.jpg" label="clip: one Release Order travelling the chain, the DSM on web, then each role in turn on the phone, to the delivery at the Fair Price Shop" caption="One Release Order, from the DSM’s dashboard to the Fair Price Shop" />
           </Section>
 
           {/* ---------- 4. why it mattered (no label, so no index entry) ---------- */}
@@ -186,16 +186,16 @@ function Fci() {
           {/* ---------- 7. design ---------- */}
           <Section id="design" label="design" title="Focused flows, one chain">
             <div className="cs-features">
-              <Feature title="Transporter" media={{ label: 'phone clip: assigned RO, then assign vehicle and driver' }}>
+              <Feature title="Transporter" media={{ src: '/work/fci/transporter-tall.mp4', poster: '/work/fci/transporter-tall.jpg', label: 'phone clip: assigned RO, then assign vehicle and driver' }}>
                 Assigns a vehicle and driver to each lifting target, and sees the vehicle’s GPS status before confirming.
               </Feature>
-              <Feature title="Lifting Inspector" media={{ label: 'phone clip: vehicle gate-in, then the Transport Permit' }}>
+              <Feature title="Lifting Inspector" media={{ src: '/work/fci/li-tall.mp4', poster: '/work/fci/li-tall.jpg', label: 'phone clip: vehicle gate-in, then the Transport Permit' }}>
                 Checks each vehicle in at the godown gate, then issues its Transport Permit.
               </Feature>
-              <Feature title="Driver" media={{ label: 'phone clip: the assigned trip, start to end' }}>
+              <Feature title="Driver" media={{ src: '/work/fci/driver-tall.mp4', poster: '/work/fci/driver-tall.jpg', label: 'phone clip: the assigned trip, start to end' }}>
                 Sees only their assigned trip, and starts and ends it in the app.
               </Feature>
-              <Feature title="Godown Manager" media={{ label: 'phone clip: proof of delivery' }}>
+              <Feature title="Godown Manager" media={{ src: '/work/fci/godown-tall.mp4', poster: '/work/fci/godown-tall.jpg', label: 'phone clip: proof of delivery' }}>
                 Confirms what arrived with an electronic proof of delivery. Only then can the driver close the trip.
               </Feature>
             </div>
@@ -215,7 +215,7 @@ function Fci() {
               n={1}
               question="How do you make a high stakes document feel manageable?"
               answer="A two step drawer: Release Order details first, then lifting targets, each confirmed before the next. It opens over the RO dashboard, so the DSM never loses sight of what’s already moving."
-              media={{ kind: 'wide', label: 'web clip: drag and drop a file, the RO fills in, a second lifting target, save' }}
+              media={{ kind: 'wide', src: '/work/fci/dsm-wide.mp4', poster: '/work/fci/dsm-wide.jpg', label: 'web clip: drag and drop a file, the RO fills in, a second lifting target, save' }}
             >
               <Copy><p>One Release Order can carry several commodities, each its own lifting target.</p></Copy>
             </Decision>
@@ -225,8 +225,8 @@ function Fci() {
               question="How do you stop GPS units moving between trucks?"
               answer="The GPS check sits inside the form. Enter a vehicle number and its tracker’s status shows right there, before the vehicle can be assigned or let through the gate."
               edges={[
-                { media: 'phone clip: Transporter assigns a vehicle, GPS status: Working', kind: 'phone' },
-                { media: 'phone clip: Lifting Inspector, vehicle gate-in', kind: 'phone' },
+                { src: '/work/fci/dec-transporter-tall.mp4', poster: '/work/fci/dec-transporter-tall.jpg', media: 'phone clip: Transporter assigns a vehicle, GPS status: Working', kind: 'phone' },
+                { src: '/work/fci/dec-li-tall.mp4', poster: '/work/fci/dec-li-tall.jpg', media: 'phone clip: Lifting Inspector, vehicle gate-in', kind: 'phone' },
               ]}  // two clips side by side, as Bolt's decision 02
             >
               <Copy><p>Making the check visible made it part of the job. Hidden rules get ignored.</p></Copy>

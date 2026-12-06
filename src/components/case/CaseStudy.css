@@ -388,8 +388,8 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
   .cs-edge{flex:none;width:calc(100% - 32px);scroll-snap-align:start}  /* the next one peeks in */
   /* every phone panel 20 shorter than 2:3 (hers, 2026-11-20): the clip, rendered 2:3, trims a little of its
      lilac above and below */
-  .cs-media.phone{container-type:inline-size}
-  .case-page .cs-media.phone .cs-panel{aspect-ratio:auto;height:calc(150cqw - 20px)}
+  .cs-media.phone,.cs-media.has-tall{container-type:inline-size}
+  .case-page .cs-media.phone .cs-panel,.case-page .cs-media.has-tall .cs-panel{aspect-ratio:auto;height:calc(150cqw - 20px)} /* has-tall: a wide clip with a tall cut for phones */
   .cs-stat-value{font-size:60px;font-weight:600}                         /* Mobile/h1 */
   .cs-ph.phone,.cs-ph.square{border-radius:14px}
 }

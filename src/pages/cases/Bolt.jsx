@@ -79,7 +79,7 @@ function Bolt() {
             <Details items={[
               ['Role', 'Primary product designer'],
               ['Industry', 'Logistics & SaaS'],
-              ['Product', 'Bolt, by Roadcast'],
+              ['Product', 'Bolt by Roadcast'],
             ]} />
 
             {/* ---------- 2. the product ---------- */}

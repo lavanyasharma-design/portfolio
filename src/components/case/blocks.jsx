@@ -81,7 +81,7 @@ export function Media({ kind = 'phone', src: wideSrc, srcPhone, poster: widePost
         style={poster ? { background: `url(${poster}) center / cover no-repeat` } : undefined} />
     : <img className={`cs-clip ${kind}`} src={src} alt={label ?? ''} decoding="async" loading="lazy" />
   return (
-    <figure className={`cs-media ${kind}${kind === 'phone' && caption ? ' beside' : ''}`} data-rise>
+    <figure className={`cs-media ${kind}${kind === 'phone' && caption ? ' beside' : ''}${srcPhone ? ' has-tall' : ''}`} data-rise>
       <div className="cs-panel">
         <div className="cs-panel-in" data-parallax={parallax ? '' : undefined}>{inner}</div>
       </div>

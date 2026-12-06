@@ -2,7 +2,7 @@
  * Checks rendered case study clips against the export rule (light files that every phone decodes in
  * hardware and a slow connection can stream; hers, 2026-11-21). Run after every render:
  *   node tools/check-render.mjs [study]        (default: bolt; reads ../public/work/<study>/*.mp4)
- * Fails if a clip is not H.264, not 1056 x 1584 (the 2:3 panel at 1.2x), over H.264 level 4.1's frame
+ * Fails if a clip is not H.264, not 1056 x 1584 (the 2:3 panel at 1.2x; a -wide clip 1920 x 960, the 2:1 laptop panel), over H.264 level 4.1's frame
  * size (8192 macroblocks), or over 1.5 Mbps on average.
  */
 import { execFileSync } from 'node:child_process';
@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const ffmpeg = require('../../node_modules/ffmpeg-static');
 const study = process.argv[2] || 'bolt';
 const dir = join(import.meta.dirname, '../../public/work', study);
-const SIZE = [1056, 1584], MAX_MB = 8192, MAX_KBPS = 1500;
+const SIZES = { tall: [1056, 1584], wide: [1920, 960] }, MAX_MB = 8192, MAX_KBPS = 1500;
 
 let bad = 0;
 const files = readdirSync(dir).filter((f) => f.endsWith('.mp4'));
@@ -29,6 +29,7 @@ for (const f of files) {
   const secs = +hh * 3600 + +mm * 60 + +ss;
   const kbps = Math.round((statSync(join(dir, f)).size * 8) / 1000 / secs);
   const mbs = Math.ceil(w / 16) * Math.ceil(h / 16);
+  const SIZE = f.includes('-wide') ? SIZES.wide : SIZES.tall;
   const problems = [
     codec !== 'h264' && `codec ${codec}`,
     (+w !== SIZE[0] || +h !== SIZE[1]) && `${w}x${h}, not ${SIZE.join('x')}`,

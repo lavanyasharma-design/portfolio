@@ -29,13 +29,13 @@ function usePhoneWidth() {
 
 const STOPS = [
   { start: true, place: 'FCI depot' },
-  { role: 'District Supply Manager', tag: 'first mile', text: 'Creates the Release Order and gives each lifting target to a transporter' },
+  { role: 'District Supply Manager', tag: 'first mile', text: 'Creates Release Order for transporters' },
   { role: 'Transporter', text: 'Assigns a vehicle and driver, with its GPS checked' },
-  { role: 'Driver', text: 'Gets the trip by SMS and in the app' },
-  { role: 'Lifting Inspector', text: 'Checks the vehicle in at the gate and issues its Transport Permit' },
-  { role: 'Godown Manager', tag: 'state godown', text: 'Confirms what arrived, then creates the Delivery Challan' },
+  { role: 'Driver', text: 'Gets the assignment by SMS and in the app' },
+  { role: 'Lifting Inspector', text: 'Checks the vehicle in at the gate' },
+  { role: 'Godown Manager', tag: 'state godown', text: 'Confirms what arrived' },
   { role: 'Transporter', tag: 'last mile', text: 'Assigns a vehicle and driver, with its GPS checked' },
-  { role: 'Driver', text: 'Starts the trip and follows the route' },
+  { role: 'Driver', text: 'Leaves for delivery' },
   { end: true, place: 'Fair Price Shop', text: 'Delivered with an OTP, a photo and a signature' },
 ]
 
@@ -103,13 +103,16 @@ export function MileFlow() {
           if (!place) n += 1
           return (
             <li key={k} className={`wp-stop${place ? ' place' : ''}`} style={{ gridRow: row + 1, gridColumn: col + 1, ...(place ? {} : stopColour(n)) }}>
+              {/* the mile tags sit over the number, so every title in a row lines up (hers, 2026-12-06); on desktop
+                  each stop keeps the tag's room, so the numbers stay on one line */}
+              {s.tag ? <p className="wp-tag wp-over">{s.tag}</p> : !phone && <p className="wp-tag wp-over" aria-hidden="true">&nbsp;</p>}
               <span className="wp-mark" aria-hidden="true">
                 {place
                   ? <svg viewBox="0 0 20 20"><path d="M10 0l2.4 4.2L17 3l-1.2 4.6L20 10l-4.2 2.4L17 17l-4.6-1.2L10 20l-2.4-4.2L3 17l1.2-4.6L0 10l4.2-2.4L3 3l4.6 1.2z" /></svg>
                   : n}
               </span>
               <div className="wp-text">
-                {(s.tag || place) && <p className="wp-tag">{s.tag ?? s.place}</p>}
+                {place && <p className="wp-tag">{s.place}</p>}
                 {s.role && <h4>{s.role}</h4>}
                 {s.text && <p>{s.text}</p>}
               </div>

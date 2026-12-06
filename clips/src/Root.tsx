@@ -8,6 +8,8 @@
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/500.css';
 import { Composition, Folder, Still as StillComp } from 'remotion';
 import { VARIANTS, type Variant } from './phone/engine';
 import { clipSchema } from './phone/schema';
@@ -17,6 +19,8 @@ import { Geofence } from './bolt/Geofence';
 import { Devices } from './bolt/Devices';
 import { Poi } from './bolt/Poi';
 import { Subscriptions } from './bolt/Subscriptions';
+import { Transporter, Li, Driver, Godown, DecTransporter, DecLi } from './fci/Phones';
+import { Dsm, Solution } from './fci/Web';
 import { GeofenceSlider, Still, Terrain, Vehicle, stillSchema } from './bolt/Decisions';
 
 // size from the shape, length from `duration`
@@ -32,6 +36,7 @@ const fitStill = <P extends { variant: Variant }>({ props }: { props: P }) => ({
 
 export const RemotionRoot: React.FC = () => {
   return (
+    <>
     <Folder name="Bolt">
       <Composition
         id="menu"
@@ -162,5 +167,25 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{ variant: 'tall', background: '#faf7ff', duration: 1, src: 'bolt/subs/grace-period.png' }}
       />
     </Folder>
+    {/* FCI (2026-11-23): frames from her Prototypes page; times in each clip's T table */}
+    <Folder name="FCI">
+      <Composition id="dsm" component={Dsm} schema={clipSchema} calculateMetadata={fit} durationInFrames={459} fps={30} width={1600} height={800}
+        defaultProps={{ variant: 'wide', background: '#faf7ff', duration: 15.3 }} />
+      <Composition id="solution" component={Solution} schema={clipSchema} calculateMetadata={fit} durationInFrames={321} fps={30} width={1600} height={800}
+        defaultProps={{ variant: 'wide', background: '#faf7ff', duration: 18.5 }} />
+      <Composition id="transporter" component={Transporter} schema={clipSchema} calculateMetadata={fit} durationInFrames={408} fps={30} width={1600} height={800}
+        defaultProps={{ variant: 'tall', background: '#faf7ff', duration: 18.4 }} />
+      <Composition id="li" component={Li} schema={clipSchema} calculateMetadata={fit} durationInFrames={486} fps={30} width={1600} height={800}
+        defaultProps={{ variant: 'tall', background: '#faf7ff', duration: 16.2 }} />
+      <Composition id="driver" component={Driver} schema={clipSchema} calculateMetadata={fit} durationInFrames={288} fps={30} width={1600} height={800}
+        defaultProps={{ variant: 'tall', background: '#faf7ff', duration: 8.3 }} />
+      <Composition id="godown" component={Godown} schema={clipSchema} calculateMetadata={fit} durationInFrames={402} fps={30} width={1600} height={800}
+        defaultProps={{ variant: 'tall', background: '#faf7ff', duration: 16.7 }} />
+      <Composition id="dec-transporter" component={DecTransporter} schema={clipSchema} calculateMetadata={fit} durationInFrames={237} fps={30} width={1600} height={800}
+        defaultProps={{ variant: 'tall', background: '#faf7ff', duration: 7.9 }} />
+      <Composition id="dec-li" component={DecLi} schema={clipSchema} calculateMetadata={fit} durationInFrames={198} fps={30} width={1600} height={800}
+        defaultProps={{ variant: 'tall', background: '#faf7ff', duration: 6.6 }} />
+    </Folder>
+    </>
   );
 };
