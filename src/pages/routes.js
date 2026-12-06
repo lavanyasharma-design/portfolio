@@ -11,11 +11,23 @@ import { PAGE_IMAGES } from './pageImages'
 
 const WAIT_FOR_IMAGES = 400   // ms at most a click waits on pictures; past that the page shows without them
 
+/* About lays its words out line by line once its fonts are in (textFlow.js); shown before they arrive, it
+   painted a stand-in layout first and then jumped, the gallery 300 px up (a first visit, 2026-11-23: Lighthouse
+   CLS 0.15). So its code waits for those fonts too, at most FONT_WAIT (they come down with the page in the
+   background, so a click inside the site rarely waits on them at all). */
+const FONT_WAIT = 500
+const ABOUT_FONTS = ['400 18px "DM Sans Variable"', 'italic 400 18px "DM Sans Variable"', '500 36px "Cormorant Infant"', '600 24px "Cormorant Infant"']
+const fontsIn = (list) => Promise.race([
+  Promise.all(list.map((f) => document.fonts.load(f))).catch(() => {}),
+  new Promise((r) => setTimeout(r, FONT_WAIT)),
+])
+
 const LOADERS = {
   '/work': () => import('./Work'),
   '/work/bolt': () => import('./cases/Bolt'),
   '/work/fci': () => import('./cases/Fci'),
-  '/about': () => import('./About'),
+  // the fonts after the code: the italic is declared in About's own CSS, which comes with it
+  '/about': () => import('./About').then((m) => fontsIn(ABOUT_FONTS).then(() => m)),
 }
 
 // pictures fetched and decoded ahead, kept referenced so the browser holds them for the page's <img>s
@@ -56,12 +68,16 @@ export const pageReady = (path) => pages[path]?.ready() ?? Promise.resolve()
 
 // after the page has loaded and gone quiet, fetch the other pages and the pictures they open on, so moving
 // between them stays instant. Skipped on Save-Data (the visitor asked for less data); pages still load on click.
+// On a slow line (as the browser reports it: 2g/3g, or under 1.5 Mbps) only their code, which is small: their
+// pictures took the line from the page being read (2026-11-26, a friend's slow connection on Bolt).
 export function preloadPagesWhenIdle() {
-  if (navigator.connection?.saveData) return
+  const c = navigator.connection
+  if (c?.saveData) return
+  const slow = !!c && (/2g|3g/.test(c.effectiveType ?? '') || (c.downlink > 0 && c.downlink < 1.5))
   const go = () => {
     const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500))
     idle(() => {
-      for (const p of Object.values(pages)) { p.preload().catch(() => {}); p.warmImages('low') }
+      for (const p of Object.values(pages)) { p.preload().catch(() => {}); if (!slow) p.warmImages('low') }
       import('lenis').catch(() => {})   // the other pages' smooth scrolling (lib/smoothScroll.js)
     }, { timeout: 4000 })
   }
