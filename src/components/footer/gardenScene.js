@@ -30,7 +30,7 @@ export const GARDEN = {
   seed: 32,        // which garden: another number lays it out differently
   density: 1.05,   // how much grass
   flowers: 1.4,    // how many sunflowers
-  flowersPhone: 1.6, // phones get this many times more (hers, 2026-12-06: the phone gardens looked empty beside the desktop ones); the meadow too
+  flowersPhone: 2,  // phones get this many times more (hers, 2026-12-06: the phone gardens looked empty beside the desktop ones)
   light: 0.21,     // washes every purple lighter (0 to 0.6)
   round: 0.1,      // grass tips: 0 pointed, 1 blunt as the blade is wide
   grain: 0.47,     // pencil grain: how much paper shows through the colour
@@ -113,7 +113,8 @@ export const MEADOW = {
   grassMid: '#9bb087',   // middle grass
   grassNear: '#5f7c4b',  // near grass and the ground
   flowers: 3.2,          // how many flowers (the sunflowers are 1.4)
-  flowerSize: 1.28,      // their size (a petal 17-23 long on medium ones, about the tulips' size, 10-14 on small ones)
+  flowersPhone: 2.05,    // more flowers on phones (hers, 2026-12-06, from ?garden on her phone)
+  flowerSize: 1.38,      // their size (hers, 2026-12-06; was 1.28) (a petal 17-23 long on medium ones, about the tulips' size, 10-14 on small ones)
   small: 0.6,            // the share that are small
   buds: 0.2,             // the share that are still buds
   sprigs: 1.1,           // how many fine sprigs of tiny pale blossoms
