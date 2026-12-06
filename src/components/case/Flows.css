@@ -79,7 +79,10 @@
   .wp-text{padding-top:4px}
 
   /* the locks: the axis down the left, each step's pill beside it, its side road under it */
-  .fl-key{margin-top:24px !important;font-size:12px}
+  .fl-key{margin-top:24px !important;font-size:12px;color:color-mix(in srgb, var(--color-black-highlight) 80%, transparent)}
+  /* the key quieter than the chart (hers, 2026-12-06: it read big): a 16 lock, not the timeline's 24 */
+  .fl-key .tl-lock{width:16px;height:16px}
+  .fl-key .tl-lock svg{width:9px;height:9px}
   .case-page .tl ol{display:flex;flex-direction:column;gap:40px;position:relative;padding-left:24px}
   .tl-step{display:block;position:relative}
   .tl-axis{position:absolute;left:3.25px;top:4px;bottom:-8px;margin:0;border-top:0;border-left:1.5px solid var(--line)}
