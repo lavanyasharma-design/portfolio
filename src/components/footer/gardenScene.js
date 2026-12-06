@@ -1322,7 +1322,10 @@ function mountPanel({ G, kind, rebuild, redraw, cost, rate }) {
   const flower = meadowKind ? 'flowers' : 'sunflowers'
   const el = document.createElement('div')
   el.className = 'tune-panel'
-  el.style.cssText = 'left:auto;right:12px;top:12px;max-height:calc(100vh - 24px);overflow:hidden auto'
+  // phones (hers, 2026-12-06: it filled the screen, hiding the garden): the top 40% only, scrolling inside, and
+  // a hide button folds it to one line
+  const small = matchMedia('(max-width:600px)').matches
+  el.style.cssText = `left:auto;right:12px;top:12px;max-height:${small ? '40vh' : 'calc(100vh - 24px)'};overflow:hidden auto`
   const rows = [
     ['seed', 'which garden', 1, 60, 1, true],
     ['light', 'lighter', 0, 0.6, 0.01, true],
@@ -1383,7 +1386,7 @@ function mountPanel({ G, kind, rebuild, redraw, cost, rate }) {
     ] : []),
   ]
   // a string is a section heading
-  el.innerHTML = `<b>${meadowKind ? 'meadow' : 'garden'}</b>${rows.map((row) => {
+  el.innerHTML = `<b style="display:flex;justify-content:space-between;align-items:center">${meadowKind ? 'meadow' : 'garden'}<button type="button" class="fold">hide</button></b>${rows.map((row) => {
     if (typeof row === 'string') return `<b style="margin-top:8px">${row}</b>`
     const [k, label, min, max, step] = row
     if (min === 'color') return `<label><span>${label}</span><input type="color" data-k="${k}" data-color value="${G[k]}"><output>${G[k]}</output></label>`
@@ -1400,6 +1403,12 @@ function mountPanel({ G, kind, rebuild, redraw, cost, rate }) {
   })
   el.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return
+    if (t.classList.contains('fold')) {
+      const folded = el.classList.toggle('folded')
+      t.textContent = folded ? 'show' : 'hide'
+      ;[...el.children].forEach((c, i) => { if (i) c.style.display = folded ? 'none' : '' })
+      return
+    }
     navigator.clipboard?.writeText(JSON.stringify(G, null, 2)); t.textContent = 'copied'
   })
   const meter = document.createElement('output')
