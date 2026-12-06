@@ -10,18 +10,14 @@ import { useEffect, useState } from 'react'
  * `peek` (case studies, hers 2026-11-20: the bar sat over the clips): anywhere on the page it hides
  * while scrolling down and comes back only on a scroll up, however slight. Not when the scroll stops:
  * people stop to watch a clip.
- * Phones, near the footer (hers, 2026-12-06: the bar kept covering the garden): it comes back only after a
- * real scroll up, `BACK` px from the lowest point, not a nudge (Safari's toolbar showing and hiding at the
- * bottom moves the page a few dozen px and read as scrolling up).
  */
-const BACK = 64
 const PHONE = '(max-width: 600px)'
 
 export function useNavHidden(lineRef, { peek = false } = {}) {
   const [hidden, setHidden] = useState(false)
   useEffect(() => {
     const phone = matchMedia(PHONE)
-    let raf = 0, lastY = scrollY, hid = false, low = scrollY
+    let raf = 0, lastY = scrollY, hid = false
     const check = () => {
       raf = 0
       const line = lineRef.current
@@ -36,11 +32,8 @@ export function useNavHidden(lineRef, { peek = false } = {}) {
         : phone.matches ? line.getBoundingClientRect().top <= innerHeight - dock.offsetHeight
         // desktop: the footer is in view
         : foot.getBoundingClientRect().top < innerHeight
-      // near the footer on a phone, an upward nudge doesn't bring the bar back over the garden
-      if (hid && down) low = y
-      const back = up && !(near && phone.matches && y > low - BACK)
-      if (back || (!near && !peek)) hid = false
-      else if (down) { hid = true; low = y }
+      if (up || (!near && !peek)) hid = false
+      else if (down) hid = true
       setHidden(hid)
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(check) }
