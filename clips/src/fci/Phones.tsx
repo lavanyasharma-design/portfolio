@@ -62,7 +62,9 @@ const TransporterForm: React.FC<{ n: number; scroll: number; ready: number; pres
       </div>
     </div>
     <Crop img={TR.form} x={0} y={0} w={PHONE.w} h={117} />
-    <Crop img={TR.form} x={0} y={944} w={PHONE.w} h={88} at={[0, FOOT]} />
+    {/* the empty frame's Complete is already blue in Figma: it shows disabled until the form is filled, as the
+        Lifting Inspector's does (hers, 2026-12-07), using that frame's grey band (same place, same page colour) */}
+    <Crop img={LI.gate} x={0} y={FOOT} w={PHONE.w} h={PHONE.h - FOOT} at={[0, FOOT]} />
     <Crop img={TR.filled} x={0} y={944} w={PHONE.w} h={88} at={[0, FOOT]} style={{ opacity: ready }} />
     <Press x={20} y={FOOT + 20} w={372} h={48} r={4} k={press} />
   </AbsoluteFill>
