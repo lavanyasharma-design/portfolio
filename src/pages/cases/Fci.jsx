@@ -70,7 +70,8 @@ function Fci() {
           {/* ---------- 1. hero and overview ---------- */}
           <Section id="overview">
             <header className="cs-hero" data-rise>
-              <h1>Role based supply chain for Gujarat government’s food grain distribution</h1>
+              {/* phones: shorter, so it sets in three lines as on desktop (hers, 2026-12-06) */}
+              <h1>Role based supply chain for {phone ? 'Gujarat’s' : 'Gujarat government’s'} food grain distribution</h1>
             </header>
             <figure className="cs-hero-visual" data-rise ref={heroFig}>
               {/* phones: the Work page tile as it is, as on Bolt */}
@@ -215,7 +216,7 @@ function Fci() {
               n={1}
               question="How do you make a high stakes document feel manageable?"
               answer="A two step drawer: Release Order details first, then lifting targets, each confirmed before the next. It opens over the RO dashboard, so the DSM never loses sight of what’s already moving."
-              media={{ kind: 'wide', src: '/work/fci/dsm-wide.mp4', poster: '/work/fci/dsm-wide.webp', label: 'web clip: drag and drop a file, the RO fills in, a second lifting target, save' }}
+              media={{ kind: 'wide', src: '/work/fci/dsm-wide.mp4', poster: '/work/fci/dsm-wide.webp', srcPhone: '/work/fci/dsm-tall.mp4', posterPhone: '/work/fci/dsm-tall.webp', label: 'web clip: drag and drop a file, the RO fills in, a second lifting target, save' }}
             >
               <Copy><p>One Release Order can carry several commodities, each its own lifting target.</p></Copy>
             </Decision>

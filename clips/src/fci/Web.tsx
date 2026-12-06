@@ -212,9 +212,13 @@ export const Dsm: React.FC<ClipProps> = (p) => {
     toast: seg(t, T.toast, T.toast + 0.3, ease.out),
     insert: seg(t, T.insert[0], T.insert[1], ease.out),
   };
+  // tall (phones, hers 2026-12-06: the same panel height as the solution clip): the laptop as the solution clip's
+  // tall cut has it, 92% of the width, centred
+  const tv = VARIANTS.tall, tw = tv.w * 0.92, th = (tw * LAPTOP.h) / LAPTOP.w;
+  const lap = p.variant === 'tall' ? { x: (tv.w - tw) / 2, y: (tv.h - th) / 2, w: tw } : LAP;
   return (
     <Panel background={p.background}>
-      <Laptop x={LAP.x} y={LAP.y} width={LAP.w} edge={<DsmScreen {...view} />}>
+      <Laptop x={lap.x} y={lap.y} width={lap.w} edge={<DsmScreen {...view} />}>
         <DsmScreen {...view} />
         <FileGhost x={cx} y={cy} k={t < T.drop ? 1 : 1 - seg(t, T.drop, T.drop + 0.15)} />
         <Cursor x={cx} y={cy} k={k} />

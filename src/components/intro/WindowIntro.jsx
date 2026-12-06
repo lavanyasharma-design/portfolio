@@ -250,7 +250,11 @@ function WindowIntro({ heroRef, heroBflyRef, onReveal }) {
       const vw = innerWidth, vh = innerHeight, rect = win.getBoundingClientRect()
       // we go through the OPEN part: the lower half of the glass, where the sash used to be
       const ox = G.gx + G.gw / 2, oy = G.gy + G.sh + G.sh / 2
-      const S = Math.max(vw / G.gw, vh / G.sh) * 1.15
+      // cover: the scale at which the opening just fills the screen. The push goes well past it (2x), so the
+      // frame (sill, rails) leaves the screen on every side before the window fades (hers, 2026-12-06: on a phone
+      // the sill sat at the bottom and faded in place at 1.15x)
+      const cover = Math.max(vw / G.gw, vh / G.sh), S = cover * 2
+      const kOut = (f) => (cover * f - 1) / (S - 1)   // where the push reaches f times cover
       win.style.transformOrigin = `${ox}px ${oy}px`
       const dx = (vw / 2) - (rect.left + ox), dy = (vh / 2) - (rect.top + oy)
       const camFrom = F.cam, softFrom = F.soft
@@ -262,10 +266,9 @@ function WindowIntro({ heroRef, heroBflyRef, onReveal }) {
           F.cam = camFrom + (1 - camFrom) * k         // frame and orbs ride the same curve
           F.soft = lerp(softFrom, 1.45, k)
           if (k > 0.55 && !siteShown) showSite()
-          // the push eases out, so its last ~0.9s has the frame creeping past the screen edge (on a
-          // phone it hung there visibly). The site is already fading in by then, so cross-fade the
-          // window away over that tail (k 0.8 to 0.94 is ~1.2s to 1.55s of the 2.2s push)
-          intro.style.opacity = 1 - smooth(0.8, 0.94, k)
+          // the window fades only once its frame is past the screen's edges (from 1.35x cover), so it leaves
+          // by moving out, not by vanishing in place; gone by 1.7x
+          intro.style.opacity = 1 - smooth(kOut(1.35), kOut(1.7), k)
         },
         // intro over: the field stops and its canvas goes, so its last frame can't show behind the page
         // (on phones it did, as a purple band whenever Safari bounced the page)

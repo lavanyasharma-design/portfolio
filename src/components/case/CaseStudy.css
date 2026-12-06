@@ -72,7 +72,8 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
    why cards a full 56 under their heading (her catch, 2026-11-16) */
 .case-page .cs-head + *{margin-top:calc(24px - var(--gap))}
 .case-page .cs-head + .cs-copy{margin-top:calc(12px - var(--gap))}
-.case-page .cs-details + .cs-copy,.case-page .cs-copy + .cs-brief,.case-page .cs-compare + .cs-brief{margin-top:calc(48px - var(--gap))}  /* a new thought: 48 (FCI's brief follows the cards straight on) */
+.case-page .cs-details + .cs-copy,.case-page .cs-copy + .cs-brief{margin-top:calc(48px - var(--gap))}  /* a new thought: 48 */
+.case-page .cs-compare + .cs-brief{margin-top:calc(72px - var(--gap))}  /* FCI's brief after the cards: a section's gap (hers, 2026-12-06: 48 felt crowded) */
 .case-page .cs-callout + .cs-decision{margin-top:calc(48px - var(--gap))}
 /* one decision to the next: 70, as between sections, so each question stands on its own (hers, 2026-11-20; was 48) */
 .case-page .cs-decision + .cs-decision{margin-top:calc(72px - var(--gap))}
@@ -345,7 +346,8 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
   .cs-section{scroll-margin-top:56px}
   .case-page .cs-head + *{margin-top:calc(16px - var(--gap))}
   .case-page .cs-head + .cs-copy{margin-top:calc(12px - var(--gap))}
-  .case-page .cs-details + .cs-copy,.case-page .cs-copy + .cs-brief,.case-page .cs-compare + .cs-brief{margin-top:calc(32px - var(--gap))}
+  .case-page .cs-details + .cs-copy,.case-page .cs-copy + .cs-brief{margin-top:calc(32px - var(--gap))}
+  .case-page .cs-compare + .cs-brief{margin-top:calc(56px - var(--gap))}
   .case-page .cs-callout + .cs-decision{margin-top:calc(32px - var(--gap))}
   .case-page .cs-decision + .cs-decision{margin-top:calc(56px - var(--gap))}  /* 56, as between sections: each decision carries clips and text (hers, 2026-11-20; 36 still read crowded) */
   .cs-features{gap:32px}

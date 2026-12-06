@@ -90,6 +90,6 @@
   .tl-role{position:relative}
   .tl-pill{margin-left:0 !important}
   .tl-lock.on-axis{position:absolute;left:-32px;top:-32px}
-  .tl-down,.tl-down.deep{margin:12px 0 0 16px;padding-top:0;max-width:none}
-  .tl-down::before{left:-12px;top:-12px;height:20px}
+  .tl-down,.tl-down.deep{margin:12px 0 0 12px;padding-top:0;max-width:none}
+  .tl-down::before{display:none}  /* no dashed stub on phones (hers, 2026-12-06): the side road sits under its pill, the dot in line with the pill's words */
 }

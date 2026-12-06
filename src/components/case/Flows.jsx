@@ -103,9 +103,10 @@ export function MileFlow() {
           if (!place) n += 1
           return (
             <li key={k} className={`wp-stop${place ? ' place' : ''}`} style={{ gridRow: row + 1, gridColumn: col + 1, ...(place ? {} : stopColour(n)) }}>
-              {/* the mile tags sit over the number, so every title in a row lines up (hers, 2026-12-06); on desktop
-                  each stop keeps the tag's room, so the numbers stay on one line */}
-              {s.tag ? <p className="wp-tag wp-over">{s.tag}</p> : !phone && <p className="wp-tag wp-over" aria-hidden="true">&nbsp;</p>}
+              {/* desktop: the mile tags sit over the number, so every title in a row lines up (hers, 2026-12-06),
+                  each stop keeping the tag's room so the numbers stay on one line. Phones: over the role name, so
+                  the numbers stay in one column and the line runs straight down past the words */}
+              {!phone && <p className="wp-tag wp-over" aria-hidden={!s.tag || undefined}>{s.tag ?? ' '}</p>}
               <span className="wp-mark" aria-hidden="true">
                 {place
                   ? <svg viewBox="0 0 20 20"><path d="M10 0l2.4 4.2L17 3l-1.2 4.6L20 10l-4.2 2.4L17 17l-4.6-1.2L10 20l-2.4-4.2L3 17l1.2-4.6L0 10l4.2-2.4L3 3l4.6 1.2z" /></svg>
@@ -113,6 +114,7 @@ export function MileFlow() {
               </span>
               <div className="wp-text">
                 {place && <p className="wp-tag">{s.place}</p>}
+                {phone && s.tag && <p className="wp-tag">{s.tag}</p>}
                 {s.role && <h4>{s.role}</h4>}
                 {s.text && <p>{s.text}</p>}
               </div>

@@ -1,9 +1,9 @@
 /* The roles in a chain (RoleChain.jsx): plain on the page, no panel, across the whole column. Five equal columns,
-   each a person standing on one line (it runs from the first person's centre to the last's, 10% in from each side),
+   each a person standing on one line (it runs from the first person's left edge to the last one's right),
    the names under it. Flat org chart figures (her reference, 2026-11-23): skin, dark hair, a white collar; each
    role's shirt is --c, one of her infographic pastels, a touch deeper on its right half; the tie a deep shade of it. */
-.rc{--rc-size:88px;--rc-gap:12px;margin:0;position:relative}
-.rc ol{display:grid;grid-template-columns:repeat(var(--rc-n, 5), minmax(0, 1fr));gap:8px;margin:0;padding:0;list-style:none}
+.rc{--rc-size:88px;--rc-gap:12px;--rc-col-gap:8px;margin:0;position:relative}
+.rc ol{display:grid;grid-template-columns:repeat(var(--rc-n, 5), minmax(0, 1fr));gap:var(--rc-col-gap);margin:0;padding:0;list-style:none}
 .rc-role{
   --rc-light:var(--c);
   --rc-deep:color-mix(in oklab, var(--c) 80%, #1a1a1a);
@@ -25,7 +25,8 @@
 .rc-name{max-width:132px;font-size:16px;line-height:1.3;--rc-off:var(--color-black-highlight);--rc-on:var(--color-black-default);color:var(--rc-off)}  /* Desktop/Caption */
 
 /* the ground line under the people, its trail in the five colours, and the light running along it */
-.rc-line{position:absolute;left:10%;right:10%;top:calc(var(--rc-size) + var(--rc-gap) - 1px);height:2px;overflow:hidden;background:var(--color-tile-border);border-radius:1px}
+/* from the first figure's left edge to the last one's right (hers, 2026-12-06): half a column in, less half a figure */
+.rc-line{position:absolute;--rc-in:calc((100% - (var(--rc-n, 5) - 1) * var(--rc-col-gap)) / var(--rc-n, 5) / 2 - var(--rc-size) / 2);left:var(--rc-in);right:var(--rc-in);top:calc(var(--rc-size) + var(--rc-gap) - 1px);height:2px;overflow:hidden;background:var(--color-tile-border);border-radius:1px}
 .rc-trail{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--rc-trail)}
 .rc-runner{position:absolute;inset:0;transform:translateX(0%)}
 .rc-light{position:absolute;left:-24px;top:0;width:48px;height:100%;opacity:0;border-radius:1px;
@@ -38,6 +39,6 @@
 
 @media (max-width:600px){
   .rc{--rc-size:56px;--rc-gap:8px}
-  .rc ol{gap:4px}
+  .rc{--rc-col-gap:4px}
   .rc-name{font-size:12px}  /* Mobile/caption 2: five names across a phone */
 }

@@ -30,6 +30,7 @@ export const GARDEN = {
   seed: 32,        // which garden: another number lays it out differently
   density: 1.05,   // how much grass
   flowers: 1.4,    // how many sunflowers
+  flowersPhone: 1.6, // phones get this many times more (hers, 2026-12-06: the phone gardens looked empty beside the desktop ones); the meadow too
   light: 0.21,     // washes every purple lighter (0 to 0.6)
   round: 0.1,      // grass tips: 0 pointed, 1 blunt as the blade is wide
   grain: 0.47,     // pencil grain: how much paper shows through the colour
@@ -278,7 +279,7 @@ function build(W, H, G, kind) {
   // sunflowers, all one kind: two rings of pointed rose-pink petals around a dark brown heart.
   // Or, in the meadow: small and medium open blossoms on fine stems, each turned its own way, some still buds
   const flowers = [], sprigs = []
-  const nFlowers = Math.max(2, Math.round((W / (230 * s)) * G.flowers))
+  const nFlowers = Math.max(2, Math.round((W / (230 * s)) * G.flowers * (W <= 600 ? G.flowersPhone : 1)))
   if (kind === 'meadow') {
     for (let i = 0; i < nFlowers; i++) {
       const bud = r() < G.buds
@@ -1345,6 +1346,7 @@ function mountPanel({ G, kind, rebuild, redraw, cost, rate }) {
     ['visit', 'flying between flowers (s)', 1, 15, 0.5],
     ['stay', 'rest on a flower (s)', 0.5, 8, 0.1],
     ['phoneTall', 'grass height on phones', 1, 1.6, 0.05, true],
+    ['flowersPhone', 'more flowers on phones', 1, 3, 0.05, true],
     ['farTall', 'far grass height, desktop', 0.3, 1.2, 0.01, true],
     'grass and cursor (desktop)',
     ['softness', 'softness (s)', 0.05, 1.5, 0.05],
