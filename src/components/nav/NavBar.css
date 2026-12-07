@@ -31,8 +31,9 @@
   --drop:color-mix(in srgb, color-mix(in oklab, #000, var(--deep) var(--nav-shadow-tint, 0%)) var(--nav-shadow-a, 10%), transparent);
   --glow:color-mix(in srgb, var(--deep) var(--glowa), transparent);
   pointer-events:auto;position:relative;
-  /* moving between pages the outline and float fade to the new section's colours (NavBar.jsx) */
-  transition:border-color var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out);
+  /* moving between pages the outline fades to the new section's colour (NavBar.jsx); the float glow switches
+     with the page, no fade (hers, 2026-12-07: the glow spreading out after a click looked stuck) */
+  transition:border-color var(--dur-slow) var(--ease-out);
   display:flex;align-items:center;gap:20px;padding:calc(4px - var(--sw)) calc(8px - var(--sw));
   background:var(--color-white-default);border:var(--sw) solid var(--line);border-radius:8px;
   box-shadow:var(--nav-shadow, 0 2px 4px 0) var(--drop), var(--nav-glow, 0 8px 24px 0) var(--glow);
