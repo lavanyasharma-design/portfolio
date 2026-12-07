@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { animate } from 'motion'
 import { DUR, EASE } from '../../lib/motion'
 import { applyNavLook, mountNavPanel } from './navLook'
@@ -45,8 +45,7 @@ function NavBar({ active, hidden = false }) {
     last && last.section !== active && (last.at === null || performance.now() - last.at < 600)
       && !matchMedia('(prefers-reduced-motion: reduce)').matches ? last.section : null,
   )
-  // the outline shows the old section for a frame, then fades to this one (NavBar.css transition)
-  const [section, setSection] = useState(from.current ?? active)
+  const fromRef = useRef(null)
 
   // the outline and float (navLook.js); ?nav opens its panel
   useEffect(() => {
@@ -78,17 +77,23 @@ function NavBar({ active, hidden = false }) {
       // new one, and the old section's colour, on a layer inside it, fades away
       const old = pill.firstElementChild
       old.style.background = colourOf(from.current)
+      // the bar's outline and glow crossfade with it, by opacity (NavBar.css, .nav-from): the old section's
+      // fade off over the new, and the new glow fades in
+      const outline = fromRef.current
+      const fade = { duration: SLIDE.duration * 1000, easing: `cubic-bezier(${SLIDE.ease.join(',')})` }
+      const fades = [
+        outline.animate({ opacity: [1, 0] }, fade),
+        nav.animate({ opacity: [0, 1] }, { ...fade, pseudoElement: '::before' }),
+      ]
       glide = Promise.all([
         animate(pill, {
           transform: [`translate(${start.x}px, ${start.y}px) scaleX(${start.w / to.w})`, `translate(${to.x}px, ${to.y}px) scaleX(1)`],
         }, SLIDE),
         animate(old, { opacity: [1, 0] }, SLIDE),
       ])
-      const raf = requestAnimationFrame(() => setSection(active))
       glide.then(() => { glide = null })
-      return () => { cancelAnimationFrame(raf); old.getAnimations().concat(pill.getAnimations()).forEach(a => a.cancel()); old.style.opacity = '0' }
+      return () => { old.getAnimations().concat(pill.getAnimations(), fades).forEach(a => a.cancel()); old.style.opacity = '0' }
     }
-    setSection(active)
     // the items can change size (fonts arriving, a phone turning): follow them
     const ro = new ResizeObserver(() => { const p = at(active); if (p) place(p, active) })
     ro.observe(nav)
@@ -109,7 +114,8 @@ function NavBar({ active, hidden = false }) {
   }
   return (
     <div className={`nav-dock${hidden ? ' hidden' : ''}`}>
-      <nav ref={navRef} className="navbar" aria-label="Sections" data-section={section} data-no-motif>
+      <nav ref={navRef} className="navbar" aria-label="Sections" data-section={active} data-no-motif>
+        <span ref={fromRef} className="nav-from" data-section={from.current ?? active} aria-hidden="true" />
         <span ref={pillRef} className="nav-pill" aria-hidden="true"><span className="nav-pill-from" /></span>
         <a className="nav-logo" href="/" onClick={home} aria-label="Home">
           <span className="nav-logo-turn">
