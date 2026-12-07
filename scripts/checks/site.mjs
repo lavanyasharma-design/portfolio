@@ -15,7 +15,7 @@ const ONLY = args.filter((a) => !/^https?:/.test(a))
 const LIVE = BASE.startsWith('https://')
 
 // every page on the site; add new ones here (a case study, the play page) so they're checked too
-const PAGES = ['/', '/work', '/work/bolt', '/about']
+const PAGES = ['/', '/work', '/work/bolt', '/work/fci', '/about']
 const DESKTOP = { width: 1512, height: 982 }
 // a slow line: about 1 Mbps down with 300 ms round trips (a friend's connection, 2026-11-26)
 const SLOW = { offline: false, latency: 300, downloadThroughput: (1000 * 1024) / 8, uploadThroughput: (300 * 1024) / 8 }
@@ -116,33 +116,9 @@ const checks = {
 
   // on a slow line, a page's pictures come before the sound samples and other pages' pictures (2026-11-26:
   // Bolt's posters came 15 to 19 s after a friend's click; now 2.5 to 9.4 s)
-  async 'slow-bolt'() {
-    const ctx = await browser.newContext({ viewport: { width: 1728, height: 1117 } })
-    // the browser's own speed estimate, as Chrome would report it on that line
-    await ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g', downlink: 1, saveData: false } }))
-    const page = await ctx.newPage()
-    const cdp = await ctx.newCDPSession(page)
-    await cdp.send('Network.enable')
-    await cdp.send('Network.emulateNetworkConditions', SLOW)
-    let tc = 0
-    const ev = []
-    const T = () => Date.now() - tc
-    page.on('request', (r) => { if (tc && /\/sounds\//.test(r.url())) ev.push({ t: T(), kind: 'sound start' }) })
-    page.on('requestfinished', (r) => { if (tc) ev.push({ t: T(), kind: 'done', url: r.url() }) })
-    await page.goto(BASE + '/work', { waitUntil: 'commit' })
-    await page.waitForSelector('a[href="/work/bolt"]', { timeout: 60000 })
-    await page.waitForTimeout(10000)   // the page goes quiet; background downloads happen here
-    tc = Date.now()
-    await page.locator('a[href="/work/bolt"]').first().click()
-    await page.waitForFunction(() => location.pathname === '/work/bolt', null, { timeout: 30000 })
-    await page.waitForTimeout(25000)
-    await ctx.close()
-    const posters = ev.filter((e) => /\/work\/bolt\/.*\.webp/.test(e.url ?? ''))
-    const sound = ev.find((e) => e.kind === 'sound start')
-    const others = ev.filter((e) => /\/work\/mockups\/|\/about\//.test(e.url ?? '')).length
-    const ok = posters.length >= 9 && posters.at(-1).t < 15000 && !others && (!sound || sound.t >= posters[0].t)
-    return { ok, detail: `posters ${posters.length} in by ${posters.length ? sec(posters.at(-1).t) : '-'} (want all by 15 s; was 19 s), sound starts ${sound ? sec(sound.t) : 'later'} (after the first poster), other pages' pictures: ${others} (want 0)` }
-  },
+  'slow-bolt': () => slowCase('bolt', 9),
+  // FCI's eight clips (2026-12-07): on desktop six phone posters and two wide ones
+  'slow-fci': () => slowCase('fci', 8),
 
   // the first key press or click wakes the sound and its samples load (2026-11-26: they now wait for the
   // page's pictures; home has none pending, so they come straight away)
@@ -158,6 +134,38 @@ const checks = {
     await page.context().close()
     return { ok: n >= 20, detail: `${n} sound samples in within 6 s of the first key press (want 23)` }
   },
+}
+
+// a case study opened from Work on the slow line: its posters, the sound after them, no other pages' pictures
+async function slowCase(name, count) {
+  {
+    const link = `a[href="/work/${name}"]`
+    const ctx = await browser.newContext({ viewport: { width: 1728, height: 1117 } })
+    // the browser's own speed estimate, as Chrome would report it on that line
+    await ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g', downlink: 1, saveData: false } }))
+    const page = await ctx.newPage()
+    const cdp = await ctx.newCDPSession(page)
+    await cdp.send('Network.enable')
+    await cdp.send('Network.emulateNetworkConditions', SLOW)
+    let tc = 0
+    const ev = []
+    const T = () => Date.now() - tc
+    page.on('request', (r) => { if (tc && /\/sounds\//.test(r.url())) ev.push({ t: T(), kind: 'sound start' }) })
+    page.on('requestfinished', (r) => { if (tc) ev.push({ t: T(), kind: 'done', url: r.url() }) })
+    await page.goto(BASE + '/work', { waitUntil: 'commit' })
+    await page.waitForSelector(link, { timeout: 60000 })
+    await page.waitForTimeout(10000)   // the page goes quiet; background downloads happen here
+    tc = Date.now()
+    await page.locator(link).first().click()
+    await page.waitForFunction((n) => location.pathname === `/work/${n}`, name, { timeout: 30000 })
+    await page.waitForTimeout(25000)
+    await ctx.close()
+    const posters = ev.filter((e) => (e.url ?? '').includes(`/work/${name}/`) && /\.webp/.test(e.url))
+    const sound = ev.find((e) => e.kind === 'sound start')
+    const others = ev.filter((e) => /\/work\/mockups\/|\/about\//.test(e.url ?? '')).length
+    const ok = posters.length >= count && posters.at(-1).t < 15000 && !others && (!sound || sound.t >= posters[0].t)
+    return { ok, detail: `posters ${posters.length} of ${count} in by ${posters.length ? sec(posters.at(-1).t) : '-'} (want all by 15 s), sound starts ${sound ? sec(sound.t) : 'later'} (after the first poster), other pages' pictures: ${others} (want 0)` }
+  }
 }
 
 console.log(`site checks on ${BASE}\n`)

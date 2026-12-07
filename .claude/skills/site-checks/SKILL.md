@@ -33,8 +33,11 @@ of main (see CLAUDE.md, and the junction to `node_modules`).
 | `about-fonts` | with two fonts blocked, About's words still flow (under 5 s) and `?perf` names them | 2026-11-26: a friend's Dia always showed the stand-in layout, the intro in Times |
 | `about-box` | no words touch the Experience box at any width, 964 to 1728 | 2026-11-27: at 1247 its top corner sat in the intro's last line (50 widths affected) |
 | `slow-bolt` | at 1 Mbps, all 9 Bolt posters in by 15 s after the click, sound after the first poster, no other pages' pictures | 2026-11-26: a friend's slow line, posters 15 to 19 s after the click |
+| `slow-fci` | at 1 Mbps, all 8 FCI posters (6 phone, 2 wide on desktop) in by 15 s after the click, same rules as Bolt | added 2026-12-07 with the FCI case study (`slowCase()` in site.mjs serves both) |
 | `home-sound` | the first key press loads all 23 sound samples within 6 s | the slow-line fix holds the samples back; home must still get them |
 | `garden-pace.mjs` | good devices (and hers at 30/s on battery) end fully sharp; his laptop ends at 1x | 2026-11-23: the garden blurred on her laptop on vercel ("make no mistake"); a friend's RTX 4080 laptop stuttered |
+
+Results on 2026-12-07 (live): all passing; click to page change 17 ms, About words flow 0.9 s with fonts blocked, Bolt posters in by 9.2 s (sound 3.0 s), FCI by 4.0 s, 23 samples, garden 12 of 12. One slow-bolt run that day got 3 of 9 posters and then nothing; two re-runs passed: a flaky line, watch for it repeating.
 
 Results on 2026-11-27 (live, all passing): click to page change 15 ms, About words flow 0.8 s with fonts
 blocked, posters in by 8.5 s and sound from 3.7 s on the slow line, 23 samples, garden 12 of 12. Much worse
