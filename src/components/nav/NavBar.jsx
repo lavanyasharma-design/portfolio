@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { animate } from 'motion'
 import { DUR, EASE } from '../../lib/motion'
 import { applyNavLook, mountNavPanel } from './navLook'
