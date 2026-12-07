@@ -27,13 +27,6 @@ let pending = null   // the page a click is waiting on, so only the last click w
 let changing = null  // that wait, until the new page is up (lib/pageSettled.js waits on it)
 export const pageChange = () => changing ?? Promise.resolve()
 
-// when the page change's new frame is on screen. During a View Transition the screen holds the old page
-// until the new one has rendered and been captured, which can take a good part of a second (the next page
-// setting itself up); an animation started inside the swap runs unseen meanwhile. The nav bar's glide waits
-// on this so it plays where you can see it (hers, 2026-12-07: the highlight sat on the old item, then jumped)
-let shown = Promise.resolve()
-export const pageShown = () => shown
-
 export function navigate(path) {
   if (getPath() === path) return
   navigatedInSite = true
@@ -49,10 +42,8 @@ export function navigate(path) {
   const target = path
   const wait = changing = pageReady(path).then(() => {
     if (pending !== target) return   // another click came in while this one waited
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const vt = document.startViewTransition(swap)   // runs swap later, so `shown` is set by then
-      shown = vt.ready.catch(() => {})
-    } else { shown = Promise.resolve(); swap() }
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap)
+    else swap()
   }, () => location.assign(path)).finally(() => { if (changing === wait) changing = null })
   pending = target
 }

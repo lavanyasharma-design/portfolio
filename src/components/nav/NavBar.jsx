@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { animate } from 'motion'
 import { DUR, EASE } from '../../lib/motion'
 import { applyNavLook, mountNavPanel } from './navLook'
 import SectionLink from '../home/SectionLink'
 import Butterfly from '../home/Butterfly'
-import { navigate, pageShown } from '../../router'
+import { navigate } from '../../router'
 import { playButterflySound } from '../../lib/sound/notes'
 import './NavBar.css'
 
@@ -44,17 +45,14 @@ function NavBar({ active, hidden = false }) {
     last && last.section !== active && (last.at === null || performance.now() - last.at < 600)
       && !matchMedia('(prefers-reduced-motion: reduce)').matches ? last.section : null,
   )
-  const fromRef = useRef(null)
+  // the outline shows the old section for a frame, then fades to this one (NavBar.css transition)
+  const [section, setSection] = useState(from.current ?? active)
 
   // the outline and float (navLook.js); ?nav opens its panel
-  // before the first paint, so the glow layers sit on the stroke as drawn from the start; again on a resize
-  // or zoom (the stroke's drawn width follows the screen's pixel ratio)
-  useLayoutEffect(() => {
+  useEffect(() => {
     applyNavLook()
     const panel = new URLSearchParams(location.search).has('nav') ? mountNavPanel() : null
-    const refit = () => applyNavLook()
-    addEventListener('resize', refit)
-    return () => { panel?.remove(); removeEventListener('resize', refit) }
+    return () => panel?.remove()
   }, [])
 
   useLayoutEffect(() => {
@@ -71,6 +69,7 @@ function NavBar({ active, hidden = false }) {
     const to = at(active)
     pill.style.opacity = to ? '1' : '0'
     if (!to) return undefined
+    let glide = null
     place(to, active)
     const start = at(from.current)
     if (start) {
@@ -79,25 +78,17 @@ function NavBar({ active, hidden = false }) {
       // new one, and the old section's colour, on a layer inside it, fades away
       const old = pill.firstElementChild
       old.style.background = colourOf(from.current)
-      // the bar's outline and glow crossfade with it, by opacity (NavBar.css, .nav-from): the old section's
-      // fade off over the new, and the new glow fades in
-      const outline = fromRef.current
-      const fade = { duration: SLIDE.duration * 1000, easing: `cubic-bezier(${SLIDE.ease.join(',')})` }
-      const moves = [
-        pill.animate({
+      glide = Promise.all([
+        animate(pill, {
           transform: [`translate(${start.x}px, ${start.y}px) scaleX(${start.w / to.w})`, `translate(${to.x}px, ${to.y}px) scaleX(1)`],
-        }, fade),
-        old.animate({ opacity: [1, 0] }, fade),
-        outline.animate({ opacity: [1, 0] }, fade),
-        nav.animate({ opacity: [0, 1] }, { ...fade, pseudoElement: '::before' }),
-      ]
-      // held on their first frame (the bar as it was on the page you came from) until the new page is on
-      // screen, then they play: started here they ran while the screen still held the old page (router.js)
-      moves.forEach(a => a.pause())
-      let live = true
-      pageShown().then(() => { if (live) moves.forEach(a => a.play()) })
-      return () => { live = false; moves.forEach(a => a.cancel()) }
+        }, SLIDE),
+        animate(old, { opacity: [1, 0] }, SLIDE),
+      ])
+      const raf = requestAnimationFrame(() => setSection(active))
+      glide.then(() => { glide = null })
+      return () => { cancelAnimationFrame(raf); old.getAnimations().concat(pill.getAnimations()).forEach(a => a.cancel()); old.style.opacity = '0' }
     }
+    setSection(active)
     // the items can change size (fonts arriving, a phone turning): follow them
     const ro = new ResizeObserver(() => { const p = at(active); if (p) place(p, active) })
     ro.observe(nav)
@@ -118,8 +109,7 @@ function NavBar({ active, hidden = false }) {
   }
   return (
     <div className={`nav-dock${hidden ? ' hidden' : ''}`}>
-      <nav ref={navRef} className="navbar" aria-label="Sections" data-section={active} data-no-motif>
-        <span ref={fromRef} className="nav-from" data-section={from.current ?? active} aria-hidden="true" />
+      <nav ref={navRef} className="navbar" aria-label="Sections" data-section={section} data-no-motif>
         <span ref={pillRef} className="nav-pill" aria-hidden="true"><span className="nav-pill-from" /></span>
         <a className="nav-logo" href="/" onClick={home} aria-label="Home">
           <span className="nav-logo-turn">
