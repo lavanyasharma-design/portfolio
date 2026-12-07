@@ -42,9 +42,11 @@
    painted in the old section's outline and glow over it, fades out and this layer fades in: opacity
    only, so it glides with the pill. Fading box-shadow and border colour themselves repainted every frame
    on the main thread, and while the next page set itself up the old glow hung on behind the gliding pill
-   (hers, 2026-12-07, work to about on the live site) */
+   (hers, 2026-12-07, work to about on the live site). Both sit exactly on the bar's border box: the stroke
+   is drawn in whole screen pixels (2.25px is 1.6 at 125%), so --sw-drawn is the width as drawn (navLook.js);
+   sized from 2.25 the layer stood 0.65px proud, cut off the shadow's darkest edge and the bar looked flat */
 .navbar::before,.nav-from{
-  content:"";position:absolute;inset:calc(-1 * var(--sw));border-radius:8px;pointer-events:none;
+  content:"";position:absolute;inset:calc(-1 * var(--sw-drawn, var(--sw)));border-radius:8px;pointer-events:none;
   box-shadow:var(--nav-shadow, 0 2px 4px 0) var(--drop), var(--nav-glow, 0 8px 24px 0) var(--glow);
 }
 .nav-from{border:var(--sw) solid var(--line);opacity:0}

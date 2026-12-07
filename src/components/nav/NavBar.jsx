@@ -48,10 +48,14 @@ function NavBar({ active, hidden = false }) {
   const fromRef = useRef(null)
 
   // the outline and float (navLook.js); ?nav opens its panel
-  useEffect(() => {
+  // before the first paint, so the glow layers sit on the stroke as drawn from the start; again on a resize
+  // or zoom (the stroke's drawn width follows the screen's pixel ratio)
+  useLayoutEffect(() => {
     applyNavLook()
     const panel = new URLSearchParams(location.search).has('nav') ? mountNavPanel() : null
-    return () => panel?.remove()
+    const refit = () => applyNavLook()
+    addEventListener('resize', refit)
+    return () => { panel?.remove(); removeEventListener('resize', refit) }
   }, [])
 
   useLayoutEffect(() => {

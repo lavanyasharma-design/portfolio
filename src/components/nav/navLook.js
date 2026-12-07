@@ -42,6 +42,8 @@ export function applyNavLook(root = document.documentElement) {
     set(`--nav-stroke-depth-${s}`, `${Math.min(1, L.strokeDepth + L[`${s}Colour`]) * 100}%`)
     set(`--nav-glow-a-${s}`, `${Math.min(1, L.glowA + L[`${s}Glow`]) * 100}%`)
   }
+  // the stroke as the screen draws it (whole device pixels), for the glow layers in NavBar.css
+  document.querySelectorAll('.navbar').forEach((n) => n.style.setProperty('--sw-drawn', getComputedStyle(n).borderTopWidth))
 }
 
 /* ?nav: sliders in plain words, plus a preview of the bar in each section's colours */
