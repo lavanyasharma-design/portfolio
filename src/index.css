@@ -46,9 +46,13 @@
 ::view-transition-old(root) { animation: page-out var(--dur-quick) var(--ease-out) both }
 ::view-transition-new(root) { animation: page-in var(--dur-base) var(--ease-out) both }
 ::view-transition-group(nav), ::view-transition-old(nav), ::view-transition-new(nav) { animation: none }
-::view-transition-old(nav):only-child { animation: page-out var(--dur-quick) var(--ease-out) both }
+/* the old bar stays hidden under the new one: both drawn, their shadows added up into a heavier glow for the
+   length of the change (hers, 2026-12-07). :not(:only-child) never matched here, so it is hidden by default and
+   shown only when it is alone (going home) */
+::view-transition-old(nav) { opacity: 0 }
+::view-transition-old(nav):only-child { opacity: 1; animation: page-out var(--dur-quick) var(--ease-out) both }
 ::view-transition-new(nav):only-child { animation: page-in var(--dur-base) var(--ease-out) both }
-::view-transition-old(nav):not(:only-child) { display: none }
+
 
 @theme static {
   --font-serif: "Cormorant Infant", serif;
