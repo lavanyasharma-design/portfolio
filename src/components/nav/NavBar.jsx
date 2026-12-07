@@ -1,10 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
-import { animate } from 'motion'
 import { DUR, EASE } from '../../lib/motion'
 import { applyNavLook, mountNavPanel } from './navLook'
 import SectionLink from '../home/SectionLink'
 import Butterfly from '../home/Butterfly'
-import { navigate } from '../../router'
+import { navigate, pageShown } from '../../router'
 import { playButterflySound } from '../../lib/sound/notes'
 import './NavBar.css'
 
@@ -72,7 +71,6 @@ function NavBar({ active, hidden = false }) {
     const to = at(active)
     pill.style.opacity = to ? '1' : '0'
     if (!to) return undefined
-    let glide = null
     place(to, active)
     const start = at(from.current)
     if (start) {
@@ -85,18 +83,20 @@ function NavBar({ active, hidden = false }) {
       // fade off over the new, and the new glow fades in
       const outline = fromRef.current
       const fade = { duration: SLIDE.duration * 1000, easing: `cubic-bezier(${SLIDE.ease.join(',')})` }
-      const fades = [
+      const moves = [
+        pill.animate({
+          transform: [`translate(${start.x}px, ${start.y}px) scaleX(${start.w / to.w})`, `translate(${to.x}px, ${to.y}px) scaleX(1)`],
+        }, fade),
+        old.animate({ opacity: [1, 0] }, fade),
         outline.animate({ opacity: [1, 0] }, fade),
         nav.animate({ opacity: [0, 1] }, { ...fade, pseudoElement: '::before' }),
       ]
-      glide = Promise.all([
-        animate(pill, {
-          transform: [`translate(${start.x}px, ${start.y}px) scaleX(${start.w / to.w})`, `translate(${to.x}px, ${to.y}px) scaleX(1)`],
-        }, SLIDE),
-        animate(old, { opacity: [1, 0] }, SLIDE),
-      ])
-      glide.then(() => { glide = null })
-      return () => { old.getAnimations().concat(pill.getAnimations(), fades).forEach(a => a.cancel()); old.style.opacity = '0' }
+      // held on their first frame (the bar as it was on the page you came from) until the new page is on
+      // screen, then they play: started here they ran while the screen still held the old page (router.js)
+      moves.forEach(a => a.pause())
+      let live = true
+      pageShown().then(() => { if (live) moves.forEach(a => a.play()) })
+      return () => { live = false; moves.forEach(a => a.cancel()) }
     }
     // the items can change size (fonts arriving, a phone turning): follow them
     const ro = new ResizeObserver(() => { const p = at(active); if (p) place(p, active) })
