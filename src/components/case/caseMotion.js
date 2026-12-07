@@ -34,12 +34,20 @@ export function mountCaseMotion(root) {
 
   if (!reduce) {
     root.classList.add('cs-motion')
-    root.querySelectorAll('[data-rise]').forEach((el) => {
-      stops.push(inView(el, () => {
-        animate(el, { opacity: [0, 1], y: [M.rise, 0], filter: [`blur(${M.blur}px)`, 'blur(0px)'] },
-          { duration: M.riseTime, ease: EASE })
-      }, { margin: `0px 0px -${M.riseAt * 100}% 0px` }))
+    const rise = (el) => animate(el, { opacity: [0, 1], y: [M.rise, 0], filter: [`blur(${M.blur}px)`, 'blur(0px)'] },
+      { duration: M.riseTime, ease: EASE })
+    // a block already on the first screen when the page opens, even only its top edge, rises with the page;
+    // the rest wait until they're `riseAt` up the screen (hers, 2026-12-07: About's gallery title sat at the
+    // foot of the screen, inside that strip, and stayed hidden until a scroll). Measured a frame later, once
+    // the page has laid itself out (About's words flow in after this mounts)
+    const raf = requestAnimationFrame(() => {
+      root.querySelectorAll('[data-rise]').forEach((el) => {
+        const r = el.getBoundingClientRect()
+        if (r.top < innerHeight && r.bottom > 0) rise(el)
+        else stops.push(inView(el, () => { rise(el) }, { margin: `0px 0px -${M.riseAt * 100}% 0px` }))
+      })
     })
+    stops.push(() => cancelAnimationFrame(raf))
     // each panel's height, measured when it changes rather than on every scroll frame: reading it there
     // made the browser recalculate styles once per panel per frame (2026-11-23, the performance pass)
     const heights = new Map()

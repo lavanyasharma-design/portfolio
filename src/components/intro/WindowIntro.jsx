@@ -233,14 +233,13 @@ function WindowIntro({ heroRef, heroBflyRef, onReveal }) {
         },
         onComplete: () => {
           const [tx, ty] = target(); place(tx, ty, TILT, 1, 1)
-          heroBfly.style.visibility = ''                      // identical, underneath
-          bfly.classList.add('plain')                         // the shine fades off, then the flyer goes
-          // touched while the flyer still covers it (a natural moment to reach for it): the flyer steps
-          // aside at once, or the hero's twitch and glow would play hidden underneath a still copy
-          const dropFlyer = () => { bfly.style.display = 'none' }
-          heroBfly.addEventListener('pointerenter', dropFlyer, { once: true })
-          heroBfly.addEventListener('pointerdown', dropFlyer, { once: true })
-          later(() => { dropFlyer(); heroBfly.removeEventListener('pointerenter', dropFlyer); heroBfly.removeEventListener('pointerdown', dropFlyer) }, 650 * SLOW)
+          // touching down it twitches, as on hover, then settles: a hint that it can be touched (hers,
+          // 2026-12-07: twitch first, then settle; it used to lose its shine, sit still for 650ms, then twitch).
+          // The flyer hands over to the hero at once, identical underneath, so the twitch's own glow takes over
+          // from the flyer's shine. Silent, like the hover
+          heroBfly.style.visibility = ''
+          bfly.style.display = 'none'
+          heroBfly.dispatchEvent(new CustomEvent('bfly:twitch'))
         }
       })
     }

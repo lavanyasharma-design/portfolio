@@ -21,7 +21,7 @@ export const NAV_LOOK = {
   glowBlur: 17,        // px
   // extra on top, for the about and play pages only (her values, 2026-11-15)
   aboutColour: 0.31,   // more outline colour on about
-  aboutGlow: 0.08,     // more glow on about
+  aboutGlow: 0.05,     // more glow on about (hers, 2026-12-07: 0.08 read too glowy beside work)
   playColour: 0.05,    // more outline colour on play
   playGlow: 0.02,      // more glow on play
 }

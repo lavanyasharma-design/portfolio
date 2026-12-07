@@ -83,6 +83,12 @@ function Butterfly({ bflyRef, onPress, className = '', style }) {
 
   const twitchRef = useRef(twitch)
   useEffect(() => { twitchRef.current = twitch })
+  // a twitch asked for from outside, with no pointer (the intro's landing: WindowIntro.jsx)
+  useEffect(() => {
+    const box = bflyRef.current, on = () => twitchRef.current()
+    box.addEventListener('bfly:twitch', on)
+    return () => box.removeEventListener('bfly:twitch', on)
+  }, [bflyRef])
   useEffect(() => {
     if (!new URLSearchParams(location.search).has('tune')) return
     const panel = mountPanel(bflyRef.current, () => twitchRef.current())
