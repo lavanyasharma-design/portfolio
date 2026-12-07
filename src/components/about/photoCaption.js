@@ -11,6 +11,8 @@ import { DUR, EASE } from '../../lib/motion'
  *   another photo is tapped;
  * - keyboard: tabbing to a photo shows its caption on the photo (CSS, :focus-visible).
  * `?caption` opens a live panel with "copy values".
+ * The Work page reuses it for the BBPS tile's "Goes live asap!" (2026-12-07): `item` is what carries a
+ * data-caption, `className` the label's look (purple there).
  */
 export const CAPTION = {
   offsetX: 16,       // px right of the pointer
@@ -22,8 +24,8 @@ export const CAPTION = {
 
 const HOVER = '(hover: hover) and (pointer: fine)'
 
-/** wires the captions for every .ab-photo inside root; returns a cleanup */
-export function mountPhotoCaptions(root) {
+/** wires the captions for every `item` (with a data-caption) inside root; returns a cleanup */
+export function mountPhotoCaptions(root, { item = '.ab-photo', className = 'ab-cursor' } = {}) {
   const stops = []
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -31,8 +33,8 @@ export function mountPhotoCaptions(root) {
   let tapTimer = 0
   const onTap = (e) => {
     if (matchMedia(HOVER).matches) return
-    const fig = e.target.closest('.ab-photo')
-    root.querySelectorAll('.ab-photo.shown').forEach(f => f !== fig && f.classList.remove('shown'))
+    const fig = e.target.closest(item)
+    root.querySelectorAll(`${item}.shown`).forEach(f => f !== fig && f.classList.remove('shown'))
     clearTimeout(tapTimer)
     if (!fig) return
     fig.classList.add('shown')
@@ -43,7 +45,7 @@ export function mountPhotoCaptions(root) {
 
   // ---------- desktop: the label beside the pointer ----------
   const label = document.createElement('div')
-  label.className = 'ab-cursor'
+  label.className = className
   label.setAttribute('aria-hidden', 'true')
   document.body.append(label)
   stops.push(() => label.remove())
@@ -110,7 +112,7 @@ export function mountPhotoCaptions(root) {
 
   const check = () => {
     const el = document.elementFromPoint(px, py)
-    const fig = el && root.contains(el) ? el.closest('.ab-photo') : null
+    const fig = el && root.contains(el) ? el.closest(item) : null
     if (fig) show(fig)
     else hide()
     run()

@@ -8,6 +8,7 @@ import { FX, applyFx, mountFxPanel } from '../components/work/tileFx'
 import { TILES, LOOK, DEFAULT_BG, TILE_W, lookVars } from '../components/work/tiles'
 import { useNavHidden } from '../lib/useNavHidden'
 import { navigate } from '../router'
+import { mountPhotoCaptions } from '../components/about/photoCaption'
 import './Work.css'
 
 // no motif reveal under the pointer (dropped 2026-11-21, hers: it felt over engineered); the page stays plain
@@ -43,6 +44,7 @@ function load(key, fallback) {
 /** The Work page: Figma "Work" (290:12780, desktop 1512) and "Work - full scroll" (346:9449, phone 402) */
 function Work() {
   const hideLine = useRef(null)
+  const cases = useRef(null)
   const navHidden = useNavHidden(hideLine)
   const [tiles, setTiles] = useState(TUNE ? () => load(KEY, TILES) : TILES)
   const [bgs, setBgs] = useState(BG_TUNE ? () => ({ ...BGS, ...load(BG_KEY, {}) }) : BGS)
@@ -54,6 +56,9 @@ function Work() {
     const panel = new URLSearchParams(location.search).has('hover') ? mountFxPanel() : null
     return () => panel?.remove()
   }, [])
+  // "Goes live asap!" beside the pointer over a tile without a case study yet (BBPS), the About photos'
+  // caption in purple; a tap shows it on the tile on phones (photoCaption.js)
+  useEffect(() => TUNE ? undefined : mountPhotoCaptions(cases.current, { item: '.tile-fx.soon', className: 'wk-cursor' }), [])
   // hover on desktop; phones have no hover, so a tap gives the zoom and glow for a moment
   const press = (e) => {
     if (TUNE || matchMedia('(hover: hover)').matches) return
@@ -106,10 +111,10 @@ function Work() {
     <main className="work-page">
       <section className="work-section" aria-labelledby="work-title">
         <h1 id="work-title"><span data-no-motif>Work</span></h1>
-        <div className="cases" style={lookVars(LOOK)} onClickCapture={TUNE ? e => e.preventDefault() : undefined}>
+        <div className="cases" ref={cases} style={lookVars(LOOK)} onClickCapture={TUNE ? e => e.preventDefault() : undefined}>
           {tiles.map(t => (
             <article className="case" key={t.id} data-no-motif>
-              <div className="tile-fx" onClick={press} onClickCapture={open}>
+              <div className={`tile-fx${t.soon && !TUNE ? ' soon' : ''}`} data-caption={TUNE ? undefined : t.soon} onClick={press} onClickCapture={open}>
               <CaseTile
                 tile={t}
                 look={LOOK}
@@ -119,6 +124,8 @@ function Work() {
                 selected={TUNE && active.tile === t.id ? active.layer : null}
                 onLayerPointerDown={TUNE ? drag(t.id) : undefined}
               />
+              {/* phones: the caption on the tile after a tap (desktop: beside the pointer) */}
+              {t.soon && !TUNE && <span className="wk-chip" aria-hidden="true">{t.soon}</span>}
               </div>
               <div className="case-copy">
                 <h2>{phone && t.titlePhone ? t.titlePhone : t.title}</h2>

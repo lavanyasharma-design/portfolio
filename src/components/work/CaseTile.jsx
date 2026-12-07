@@ -14,7 +14,7 @@ function CaseTile({ tile, look, bg, href, tuning, selected, onLayerPointerDown }
   const Tag = href ? 'a' : 'div'
   const role = href ? {} : { role: 'img' }
   return (
-    <Tag className={`case-tile${tuning ? ' tuning' : ''}${look.shadow.on ? ' shadow' : ''}`} href={href} aria-label={tile.label} {...role} style={{ '--tile-bg': fill(bg) }}>
+    <Tag className={`case-tile${tuning ? ' tuning' : ''}${look.shadow.on ? ' shadow' : ''}`} href={href} aria-label={tile.soon ? `${tile.label}: ${tile.soon}` : tile.label} {...role} style={{ '--tile-bg': fill(bg) }}>
       {/* not "stage": the window intro's global .stage rule would shift it up */}
       <div className={`tile-stage${bg.mode === 'motif' ? ' motif' : ''}`}>
         {tile.layers.filter(l => l.on).map(l => (
