@@ -1,17 +1,27 @@
-// Motif sound engine. Plain Web Audio, no dependencies.
-// Public API: unlockSound(), playMotif(name), setMuted(bool), isMuted(), onSoundReady(fn)
+// Sound engine. Plain Web Audio, no dependencies.
+// Public API: unlockSound(), playPlace(name), previewSound(sound, note, pattern), setMuted(bool),
+// isMuted(), onSoundReady(fn), retune(), loadNeeded(), armUnlockOnFirstGesture(), holdSoundUntil(fn)
+//
+// Every press plays a place (config PLACES): its sound from the palette (SOUNDS), its note, its
+// pattern. A sound is made of parts (samples, a synthesised handpan, a synthesised singing bowl),
+// then shaped on its own way through: a lowpass (bright), a send to one of two reverbs (echo, room),
+// and an envelope (soft, length). Everything meets at the warmth shelf, the compressor and the output.
 
-import { SOUND } from './config';
+import { SOUNDS, PLACES, PATTERNS, LADDER, TONE, SAMPLES, LIMITS } from './config';
 
 const NOTE = { C:0, 'C#':1, D:2, 'D#':3, E:4, F:5, 'F#':6, G:7, 'G#':8, A:9, 'A#':10, B:11 };
 const toMidi = (n) => NOTE[n.slice(0, -1)] + 12 * (Number(n.slice(-1)) + 1);
+const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 
 let ctx = null;
-let input, lp, shelf, dry, wet, predelay, conv, comp, out;
+let post, shelf, comp, out;
+const reverbs = {};          // 'room' | 'hall' -> { conv, seconds }
+let noise = null;            // a short noise burst, the hand's thump on the handpan
 let muted = false;
 let ready = false;
 let loading = null;
-const buffers = {};          // folder -> [[midi, AudioBuffer], ...]
+const buffers = {};          // folder -> { midi: AudioBuffer }
+const inFlight = {};         // 'folder/midi' -> Promise
 const active = [];
 const lastFired = {};
 const readyListeners = [];
@@ -26,67 +36,63 @@ function makeImpulse(seconds) {
     let z = 0;
     for (let i = 0; i < len; i++) {
       const t = i / ctx.sampleRate;
-      z += ((Math.random() * 2 - 1) - z) * (0.28 + 0.5 * Math.exp(-t * 3));
-      d[i] = z * Math.exp((-t * 6.9) / seconds) * (t < 0.012 ? t / 0.012 : 1);
+      // darker as it decays, like a real room
+      z += ((Math.random() * 2 - 1) - z) * (0.22 + 0.5 * Math.exp(-t * 3));
+      d[i] = z * Math.exp((-t * 6.9) / seconds) * (t < 0.015 ? t / 0.015 : 1);
     }
   }
   return ir;
 }
 
 function buildGraph() {
-  const T = SOUND.tone;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
-  input = ctx.createGain();
-  lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4; lp.frequency.value = T.lowpassHz;
+  post = ctx.createGain();
   shelf = ctx.createBiquadFilter(); shelf.type = 'lowshelf';
-  shelf.frequency.value = T.lowShelf.hz; shelf.gain.value = T.lowShelf.db;
-  dry = ctx.createGain(); dry.gain.value = 1 - T.reverb.wet * 0.55;
-  wet = ctx.createGain(); wet.gain.value = T.reverb.wet * 1.6;
-  predelay = ctx.createDelay(0.2); predelay.delayTime.value = T.reverb.predelayMs / 1000;
-  conv = ctx.createConvolver(); conv.buffer = makeImpulse(T.reverb.seconds);
   comp = ctx.createDynamicsCompressor();
-  Object.entries(T.compressor).forEach(([k, v]) => { comp[k].value = v; });
-  out = ctx.createGain(); out.gain.value = Math.pow(10, T.outputDb / 20) * 0.9;
-
-  input.connect(lp); lp.connect(shelf);
-  shelf.connect(dry); dry.connect(comp);
-  shelf.connect(predelay); predelay.connect(conv); conv.connect(wet); wet.connect(comp);
-  comp.connect(out); out.connect(ctx.destination);
-  impulseSeconds = T.reverb.seconds;
+  out = ctx.createGain();
+  post.connect(shelf); shelf.connect(comp); comp.connect(out); out.connect(ctx.destination);
+  for (const room of Object.keys(TONE.rooms)) {
+    const conv = ctx.createConvolver();
+    conv.buffer = makeImpulse(TONE.rooms[room]);
+    const send = ctx.createGain();
+    send.connect(conv); conv.connect(post);
+    reverbs[room] = { conv, send, seconds: TONE.rooms[room] };
+  }
+  const n = Math.floor(ctx.sampleRate * 0.06);
+  noise = ctx.createBuffer(1, n, ctx.sampleRate);
+  const d = noise.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n / 5));
+  retune();
 }
 
-let impulseSeconds = 0;
-
-// Re-applies SOUND.tone to the running graph, for the ?sound panel. A new reverb length builds a
-// fresh convolver and swaps it in, since a convolver's impulse can't always be replaced in place.
+// Re-applies TONE to the running graph, for the ?sound panel. A new reverb length builds a fresh
+// convolver and swaps it in, since a convolver's impulse can't always be replaced in place.
 export function retune() {
   if (!ctx) return;
-  const T = SOUND.tone;
-  lp.frequency.value = T.lowpassHz;
-  shelf.frequency.value = T.lowShelf.hz; shelf.gain.value = T.lowShelf.db;
-  dry.gain.value = 1 - T.reverb.wet * 0.55;
-  wet.gain.value = T.reverb.wet * 1.6;
-  predelay.delayTime.value = T.reverb.predelayMs / 1000;
-  Object.entries(T.compressor).forEach(([k, v]) => { comp[k].value = v; });
-  out.gain.value = Math.pow(10, T.outputDb / 20) * 0.9;
-  if (T.reverb.seconds !== impulseSeconds) {
+  shelf.frequency.value = TONE.warmth.hz; shelf.gain.value = TONE.warmth.db;
+  Object.entries(TONE.compressor).forEach(([k, v]) => { comp[k].value = v; });
+  out.gain.value = Math.pow(10, TONE.outputDb / 20) * 0.9;
+  for (const [room, r] of Object.entries(reverbs)) {
+    if (TONE.rooms[room] === r.seconds) continue;
     const next = ctx.createConvolver();
-    next.buffer = makeImpulse(T.reverb.seconds);
-    predelay.connect(next); next.connect(wet);
-    predelay.disconnect(conv); conv.disconnect();
-    conv = next;
-    impulseSeconds = T.reverb.seconds;
+    next.buffer = makeImpulse(TONE.rooms[room]);
+    r.send.connect(next); next.connect(post);
+    r.send.disconnect(r.conv); r.conv.disconnect();
+    r.conv = next; r.seconds = TONE.rooms[room];
   }
 }
 
-// Loads any voice in SOUND.voices that isn't loaded yet (after the panel switches instrument).
-export function loadVoices() {
-  if (!ctx) return Promise.resolve();
-  const { main, layer } = SOUND.voices;
-  return Promise.all([main, layer].filter(Boolean).map((v) => buffers[v.folder] || loadFolder(v.folder)));
+/* ---------- what a press plays ---------- */
+
+// The notes a pattern plays from a starting note, as [midi, delay s, level]
+function expand(note, pattern) {
+  let i = LADDER.indexOf(note);
+  if (i < 0) i = 0;
+  return (PATTERNS[pattern] ?? PATTERNS.single).notes.map(([step, ms, lvl]) =>
+    [toMidi(LADDER[Math.min(i + step, LADDER.length - 1)]), ms / 1000, lvl]);
 }
 
-/* ---------- loading ---------- */
+/* ---------- loading: only the recordings the places need ---------- */
 
 function decode(ab) {
   return new Promise((resolve, reject) => {
@@ -95,136 +101,189 @@ function decode(ab) {
   });
 }
 
-const inFlight = {};
-function loadFolder(folder) {
-  if (inFlight[folder]) return inFlight[folder];
-  const files = Object.entries(SOUND.samples[folder]);
-  return inFlight[folder] = Promise.all(
-    files.map(([midi, name]) =>
-      fetch(`/sounds/${folder}/${name}.mp3`)
-        .then((r) => r.arrayBuffer())
-        .then(decode)
-        .then((buf) => [Number(midi), buf])
-    )
-  ).then((list) => { buffers[folder] = list.sort((a, b) => a[0] - b[0]); })
-    .catch((e) => { delete inFlight[folder]; throw e; });
+const nearestKey = (folder, midi) =>
+  Object.keys(SAMPLES[folder]).map(Number).reduce((a, b) => (Math.abs(b - midi) < Math.abs(a - midi) ? b : a));
+
+function loadSample(folder, key) {
+  const id = `${folder}/${key}`;
+  if (buffers[folder]?.[key]) return Promise.resolve();
+  if (inFlight[id]) return inFlight[id];
+  return inFlight[id] = fetch(`/sounds/${folder}/${SAMPLES[folder][key]}.mp3`)
+    .then((r) => r.arrayBuffer())
+    .then(decode)
+    .then((buf) => { (buffers[folder] ||= {})[key] = buf; })
+    .catch((e) => { delete inFlight[id]; throw e; });
+}
+
+// every recording a sound needs to play this note and pattern
+function needs(soundId, note, pattern) {
+  const list = [];
+  for (const part of SOUNDS[soundId]?.parts ?? []) {
+    if (part.kind !== 'samples') continue;
+    for (const [midi] of expand(note, pattern)) list.push([part.folder, nearestKey(part.folder, midi)]);
+  }
+  return list;
+}
+
+// Loads whatever the current places need that isn't loaded yet (also after the panel changes one).
+export function loadNeeded(extra = []) {
+  if (!ctx) return Promise.resolve();
+  const want = Object.values(PLACES).flatMap((p) => needs(p.sound, p.note, p.pattern)).concat(extra);
+  return Promise.all(want.map(([f, k]) => loadSample(f, k)));
 }
 
 function loadAll() {
   if (!loading) {
-    const { main, layer } = SOUND.voices;
-    // main voice first so the first hover is never silent for long
-    loading = loadFolder(main.folder)
+    loading = loadNeeded()
       .then(() => { ready = true; readyListeners.forEach((fn) => fn()); })
-      .then(() => (layer ? loadFolder(layer.folder) : null))
       .catch(() => { loading = null; });
   }
   return loading;
 }
 
-/* ---------- playback ---------- */
+/* ---------- voices ---------- */
 
-function nearest(folder, midi) {
-  const list = buffers[folder];
-  let best = list[0];
-  for (const e of list) if (Math.abs(e[0] - midi) < Math.abs(best[0] - midi)) best = e;
-  return best;
+function track(stop, until) {
+  const rec = { stop, until };
+  active.push(rec);
+  setTimeout(() => { const i = active.indexOf(rec); if (i > -1) active.splice(i, 1); }, (until - ctx.currentTime + 0.2) * 1000);
+  while (active.length > LIMITS.maxVoices) active.shift().stop();
 }
 
-function voice(folder, midi, level, when) {
-  if (!buffers[folder]) return;
-  const T = SOUND.tone;
-  const [sampleMidi, buf] = nearest(folder, midi);
-  const cents = (Math.random() * 2 - 1) * 5 * T.humanise;
-  const vel = level * (1 - Math.random() * 0.22 * T.humanise);
+// A note's own little chain: envelope -> lowpass -> dry to the output, and a send to its reverb.
+function chain(s, when, vel) {
+  const env = ctx.createGain();
+  const soft = Math.max(s.soft, 2) / 1000;
+  env.gain.setValueAtTime(0, when);
+  env.gain.linearRampToValueAtTime(vel, when + soft);
+  env.gain.setTargetAtTime(0, when + soft + 0.04, s.length / 4.5);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.3;
+  lp.frequency.value = s.bright;
+  const dry = ctx.createGain(); dry.gain.value = 1 - s.echo * 0.55;
+  const send = ctx.createGain(); send.gain.value = s.echo * 1.5;
+  env.connect(lp); lp.connect(dry); dry.connect(post);
+  lp.connect(send); send.connect(reverbs[s.room]?.send ?? reverbs.room.send);
+  const end = when + s.length + 0.4;
+  const stop = () => {
+    const now = ctx.currentTime;
+    env.gain.cancelScheduledValues(now);
+    env.gain.setTargetAtTime(0, now, 0.03);
+  };
+  setTimeout(() => { env.disconnect(); lp.disconnect(); dry.disconnect(); send.disconnect(); }, (end - ctx.currentTime + 0.3) * 1000);
+  return { env, end, stop };
+}
 
+function samplePart(folder, midi, when, dest, end, cents) {
+  const key = buffers[folder] && nearestKey(folder, midi);
+  const buf = key != null && buffers[folder][key];
+  if (!buf) return false;
   const src = ctx.createBufferSource();
   src.buffer = buf;
-  src.playbackRate.value = Math.pow(2, (midi - sampleMidi) / 12 + cents / 1200);
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0, when);
-  g.gain.linearRampToValueAtTime(vel, when + T.attackMs / 1000);
-  g.gain.setTargetAtTime(0, when + 0.06, T.ringSeconds / 5);
-  src.connect(g); g.connect(input);
+  src.playbackRate.value = Math.pow(2, (midi - key) / 12 + cents / 1200);
+  src.connect(dest);
   src.start(when);
-  src.stop(when + T.ringSeconds + 0.3);
-
-  const rec = { src, g };
-  active.push(rec);
-  src.onended = () => {
-    const i = active.indexOf(rec);
-    if (i > -1) active.splice(i, 1);
-    g.disconnect();
-  };
-  while (active.length > SOUND.maxVoices) {
-    const old = active.shift();
-    const now = ctx.currentTime;
-    old.g.gain.cancelScheduledValues(now);
-    old.g.gain.setTargetAtTime(0, now, 0.03);
-    try { old.src.stop(now + 0.15); } catch (e) { /* already stopped */ }
-  }
+  src.stop(Math.min(end, when + buf.duration / src.playbackRate.value));
+  return true;
 }
 
-function note(midi, when, level) {
-  const { main, layer } = SOUND.voices;
-  voice(main.folder, midi, 0.9 * level * main.level, when);
-  if (layer) voice(layer.folder, midi, 0.9 * level * layer.level, when);
-}
-
-/* ---------- the butterfly's own sound ---------- */
-
-// One synthesised tone (no samples): sine partials over a base pitch, each fading on its own clock
-// (higher partials die sooner, like a struck bell), with an optional slow waver and upward glide.
-function synth(baseMidi, when, level, s) {
-  const base = 440 * Math.pow(2, (baseMidi - 69) / 12);
-  const g = ctx.createGain();
-  g.connect(input);
-  let lfo = null;
-  if (s.vibratoCents) {
-    lfo = ctx.createOscillator(); lfo.frequency.value = 5.5;
-    lfo.start(when); lfo.stop(when + s.seconds + 0.3);
-  }
-  for (const [ratio, gain] of s.partials) {
+// A handpan, synthesised: the fundamental with its tuned octave and compound fifth (the three
+// partials a handpan maker tunes), each fading on its own clock, a faint detuned twin for the
+// shimmer, a pitch that settles a few cents down after the strike, and a soft thump of the hand.
+// dark: fewer upper partials, a rounder strike.
+function handpanPart(midi, when, dest, s, part, cents) {
+  const f = hz(midi) * Math.pow(2, cents / 1200);
+  const partials = part.dark
+    ? [[1, 1, 1], [2, 0.22, 0.55], [3, 0.06, 0.35]]
+    : [[1, 1, 1], [2, 0.42, 0.62], [3, 0.16, 0.38], [1.0035, 0.22, 0.9]];
+  for (const [ratio, gain, decay] of partials) {
     const osc = ctx.createOscillator();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(base * ratio, when);
-    if (s.glideCents) {
-      osc.detune.setValueAtTime(-s.glideCents, when);
-      osc.detune.linearRampToValueAtTime(0, when + 0.35);
-    }
-    if (lfo) { const depth = ctx.createGain(); depth.gain.value = s.vibratoCents; lfo.connect(depth); depth.connect(osc.detune); }
-    const env = ctx.createGain();
-    const peak = level * gain * 0.22;
-    const fade = s.seconds / (1 + (ratio - 1) * 0.6);
-    env.gain.setValueAtTime(0, when);
-    env.gain.linearRampToValueAtTime(peak, when + s.attackMs / 1000);
-    env.gain.setTargetAtTime(0, when + s.attackMs / 1000, fade / 4);
-    osc.connect(env); env.connect(g);
-    osc.start(when); osc.stop(when + s.seconds + 0.3);
+    osc.frequency.setValueAtTime(f * ratio * 1.004, when);
+    osc.frequency.exponentialRampToValueAtTime(f * ratio, when + 0.08);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain * 0.5, when);
+    g.gain.setTargetAtTime(0, when + 0.02, (s.length * decay) / 4);
+    osc.connect(g); g.connect(dest);
+    osc.start(when); osc.stop(when + s.length + 0.3);
   }
-  setTimeout(() => g.disconnect(), (s.seconds + 0.6) * 1000);
+  const thump = ctx.createBufferSource(); thump.buffer = noise;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = Math.min(f * 1.5, 900); bp.Q.value = 1.2;
+  const tg = ctx.createGain(); tg.gain.value = part.dark ? 0.08 : 0.16;
+  thump.connect(bp); bp.connect(tg); tg.connect(dest);
+  thump.start(when);
 }
 
-// Plays SOUND.butterfly in its chosen style. Same rules as playMotif: false if silent.
-export function playButterfly() {
-  if (!ctx || muted || !ready || ctx.state !== 'running') return false;
-  const B = SOUND.butterfly, s = B.styles[B.style];
-  const now = performance.now();
-  if (now - (lastFired.butterfly || 0) < B.retriggerMs) return false;
-  lastFired.butterfly = now;
-  const t = ctx.currentTime;
-  if (s.kind === 'samples') {
-    s.notes.forEach((n, i) => voice(SOUND.voices.main.folder, toMidi(n), B.level * s.level * (1 - i * 0.12), t + (i * s.spacingMs) / 1000));
-  } else {
-    for (const [delayMs, lvl] of s.strikes) synth(toMidi(s.base), t + delayMs / 1000, B.level * lvl, s);
+// A singing bowl, synthesised: a bowl's uneven partials, each a slowly beating pair, swelling in.
+function bowlPart(midi, when, dest, s, cents) {
+  const f = hz(midi) * Math.pow(2, cents / 1200);
+  for (const [ratio, gain, decay] of [[1, 1, 1], [2.76, 0.4, 0.7], [5.4, 0.16, 0.45], [8.93, 0.05, 0.3]]) {
+    for (const beat of [-0.35, 0.35]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = f * ratio + beat * ratio;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(gain * 0.28, when);
+      g.gain.setTargetAtTime(0, when + 0.05, (s.length * decay) / 4);
+      osc.connect(g); g.connect(dest);
+      osc.start(when); osc.stop(when + s.length + 0.3);
+    }
   }
-  return true;
+}
+
+function playNote(soundId, midi, when, level) {
+  const s = SOUNDS[soundId];
+  if (!s || !s.parts.length) return;
+  const h = TONE.humanise;
+  const cents = (Math.random() * 2 - 1) * 4 * h;
+  const vel = level * s.level * (1 - Math.random() * 0.2 * h);
+  const c = chain(s, when, vel);
+  for (const part of s.parts) {
+    const dest = ctx.createGain(); dest.gain.value = part.level;
+    dest.connect(c.env);
+    if (part.kind === 'samples') samplePart(part.folder, midi, when, dest, c.end, cents);
+    else if (part.kind === 'handpan') handpanPart(midi, when, dest, s, part, cents);
+    else if (part.kind === 'bowl') bowlPart(midi, when, dest, s, cents);
+    setTimeout(() => dest.disconnect(), (c.end - ctx.currentTime + 0.3) * 1000);
+  }
+  track(c.stop, c.end);
+}
+
+function canPlay() { return ctx && !muted && ready && ctx.state === 'running'; }
+
+function playPattern(soundId, note, pattern) {
+  const t = ctx.currentTime;
+  for (const [midi, delay, lvl] of expand(note, pattern)) playNote(soundId, midi, t + delay, 0.9 * lvl);
 }
 
 /* ---------- public API ---------- */
 
+// Plays a place (config PLACES). Returns false if sound wasn't ready (muted, locked, loading).
+export function playPlace(name) {
+  const p = PLACES[name];
+  if (!p || !canPlay()) return false;
+  const now = performance.now();
+  if (now - (lastFired[name] || 0) < (p.countsOne ? LIMITS.butterflyRetriggerMs : LIMITS.retriggerMs)) return false;
+  lastFired[name] = now;
+  playPattern(p.sound, p.note, p.pattern);
+  return true;
+}
+
+// For the ?sound panel: hear any sound on any note and pattern (loads its recordings first)
+export async function previewSound(soundId, note = 'D4', pattern = 'single') {
+  await unlockSound();
+  if (!ctx) return;
+  Promise.all(needs(soundId, note, pattern).map(([f, k]) => loadSample(f, k)))
+    .then(() => { if (ctx.state === 'running' && !muted) playPattern(soundId, note, pattern); });
+}
+
+// How many notes a place's press counts for the footer
+export const notesIn = (name) => {
+  const p = PLACES[name];
+  return !p ? 0 : p.countsOne ? 1 : (PATTERNS[p.pattern] ?? PATTERNS.single).notes.length;
+};
+
 // The samples wait on this before downloading (2026-11-26): App sets it to the page's pictures being in
-// (lib/pageSettled.js), so on a slow line the page a click opens isn't queued behind ~670 KB of notes.
+// (lib/pageSettled.js), so on a slow line the page a click opens isn't queued behind the notes.
 let holdUntil = () => Promise.resolve();
 export function holdSoundUntil(fn) { holdUntil = fn; }
 let held = false, released = false;
@@ -239,21 +298,6 @@ export async function unlockSound() {
     held = true;
     Promise.resolve().then(() => holdUntil()).catch(() => {}).then(() => { released = true; loadAll(); });
   } else if (released) loadAll();
-}
-
-// Plays the two-note pair for a motif. Returns false if sound was not ready.
-export function playMotif(name) {
-  if (!ctx || muted || !ready || ctx.state !== 'running') return false;
-  const pair = SOUND.motifNotes[name];
-  if (!pair) return false;
-  const now = performance.now();
-  if (now - (lastFired[name] || 0) < SOUND.retriggerMs) return false;
-  lastFired[name] = now;
-
-  const t = ctx.currentTime;
-  note(toMidi(pair[0]), t, 1);
-  if (pair[1]) note(toMidi(pair[1]), t + SOUND.pair.gapMs / 1000, SOUND.pair.secondLevel);
-  return true;
 }
 
 export async function setMuted(value) {

@@ -19,13 +19,13 @@ const BRACKETS = {
   duration: DUR.base,   // s, out and back in (the site's base timing; was 0.45)
 }
 
-function SectionLink({ name, to, current = false }) {
+function SectionLink({ name, sound = name, to, current = false }) {
   const left = useRef(null), right = useRef(null)
   const busy = useRef(null)      // the running bracket animation
   const pressed = useRef(0)      // when the last press started, so its click doesn't play twice
 
   const fire = () => {
-    play(name)
+    play(sound)
     if (busy.current) return busy.current
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     const d = reduce ? 0 : BRACKETS.spread

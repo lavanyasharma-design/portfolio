@@ -14,6 +14,13 @@ function App() {
   // The Coming Soon face has nothing to play, so it never downloads the samples. The samples wait for the
   // page on screen to have its pictures (pageSettled), so a click that opens a page isn't queued behind them.
   useEffect(() => { if (!SOON) { holdSoundUntil(() => pageSettled()); armUnlockOnFirstGesture(); preloadPagesWhenIdle() } }, [])
+  // ?sound: the sound panel (lib/sound/soundPanel.js), on every page so the nav bar's sounds can be tried in place
+  useEffect(() => {
+    if (SOON || !new URLSearchParams(location.search).has('sound')) return
+    let el = null, gone = false
+    import('./lib/sound/soundPanel').then(({ mountSoundPanel }) => { if (!gone) el = mountSoundPanel() })
+    return () => { gone = true; el?.remove() }
+  }, [])
   // ?perf: how the page runs on this machine (lib/perfProbe.js), fetched only when asked for
   useEffect(() => {
     if (!new URLSearchParams(location.search).has('perf')) return

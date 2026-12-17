@@ -1,13 +1,12 @@
 import { useSyncExternalStore } from 'react'
-import { playMotif, playButterfly, unlockSound, isMuted, setMuted, onSoundReady } from './engine'
-import { SOUND } from './config'
+import { playPlace, notesIn, unlockSound, isMuted, setMuted, onSoundReady } from './engine'
 
-// Plays a motif and counts its notes for the footer's "notes played": a motif adds as many notes
-// as it has (one right now, two when a motif has an answering note). A silent one (muted, or
-// samples still loading) adds nothing.
+// Plays a place (config PLACES: each spot sound is wired has its own sound, note and pattern) and
+// counts its notes for the footer's "notes played". A silent one (muted, or samples still loading)
+// adds nothing.
 let count = 0
 const listeners = new Set()
-const bump = (name) => { count += SOUND.motifNotes[name]?.length ?? 0; listeners.forEach((fn) => fn()) }
+const bump = (name) => { count += notesIn(name); listeners.forEach((fn) => fn()) }
 
 // A note that couldn't play yet because audio isn't allowed. Phones only allow sound once a
 // finger *lifts*, but notes play as it lands, so the first tap of a visit (and the first after iOS
@@ -38,14 +37,9 @@ for (const type of ['pointerup', 'touchend']) {
 }
 onSoundReady(flush)
 
-export const play = (name) => attempt(() => playMotif(name), () => bump(name))
+export const play = (name) => attempt(() => playPlace(name), () => bump(name))
 
-// The butterfly's own sound; it counts as one note however many it is made of
-export function playButterflySound() {
-  attempt(playButterfly, () => { count += 1; listeners.forEach((fn) => fn()) })
-}
-
-// Props for any link or button that should play a motif when pressed: the note sounds on the press
+// Props for any link or button that should play a place when pressed: the note sounds on the press
 // itself (finger or mouse down), or on Enter / Space from the keyboard. The element's own click
 // (opening a page, a mail app) is left alone.
 export const pressSound = (name) => ({

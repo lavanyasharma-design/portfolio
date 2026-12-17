@@ -5,7 +5,7 @@ import Butterfly from './Butterfly'
 import SectionLink from './SectionLink'
 import Colophon from './Colophon'
 import { Volume2, VolumeX } from 'lucide-react'
-import { useNotesPlayed, useMuted, toggleMute, pressSound, playButterflySound } from '../../lib/sound/notes'
+import { useNotesPlayed, useMuted, toggleMute, pressSound, play } from '../../lib/sound/notes'
 import { SOON } from '../../site'
 
 const Dot = ({ className }) => <img className={className} src="/assets/dot.svg" alt="" />
@@ -41,10 +41,7 @@ function Hero({ revealed, heroRef, bflyRef, riseBfly }) {
     if (SOON) return
     const panels = []
     if (q.has('spacing')) panels.push(mountSpacingPanel(siteRef.current))
-    // the sound panel is the biggest of the tune panels: fetched only when ?sound asks for it
-    let gone = false
-    if (q.has('sound')) import('../../lib/sound/soundPanel').then(({ mountSoundPanel }) => { if (!gone) panels.push(mountSoundPanel()) })
-    return () => { gone = true; panels.forEach((p) => p.remove()) }
+    return () => panels.forEach((p) => p.remove())
   }, [])
   return (
     <main ref={siteRef} className={`site${revealed ? ' in' : ''}${SOON ? ' soon' : ''}`}>
@@ -67,7 +64,7 @@ function Hero({ revealed, heroRef, bflyRef, riseBfly }) {
         <section ref={heroRef} className="hero">
           <p className="hi sans rise" data-no-motif="" style={{ animationDelay: '.1s' }}>Hello, I’m Lavanya</p>
           <h1 className="serif rise" style={{ animationDelay: '.2s' }}><span className="l1" data-no-motif="">Product</span> <span className="l2" data-no-motif="">Designer</span></h1>
-          <Bfly bflyRef={bflyRef} onPress={playButterflySound} {...bflyRise(riseBfly, .2)} />
+          <Bfly bflyRef={bflyRef} onPress={() => play('butterfly')} {...bflyRise(riseBfly, .2)} />
           <p className="tag sans rise" data-no-motif="" style={{ animationDelay: '.3s' }}>systems thinker, backend literate &amp; stubborn about clarity</p>
         </section>
         <nav className="links sans rise" style={{ animationDelay: '.45s' }} aria-label="Sections">
