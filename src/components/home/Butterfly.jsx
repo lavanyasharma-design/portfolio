@@ -11,9 +11,9 @@ import './Butterfly.css'
  * The image is split down the body into two wings, each flexing in 3D about the centre line.
  * bflyRef stays on the outer box, which is what the intro's flying butterfly lands on.
  * data-no-motif keeps the background's hover effect off while the pointer is on it.
- * onPress fires on a click or tap (never on hover, even while a hover twitch is still running): the
- * home page and the nav bar play the butterfly's sound there. Hover twitches it silently (hers,
- * 2026-11-23: passing over the nav's butterfly, the sound startled her).
+ * onPress fires on a click or tap, onHover when a mouse comes over it. The nav bar plays the
+ * butterfly's sound on a press only (hers, 2026-11-23: passing over it on the way to a link, the
+ * sound startled her); the home page on hover too (hers, 2026-12-17: a silent twitch felt incomplete).
  *
  * Add ?tune to the URL for a live panel. Values chosen by Lavanya on 2026-11-05.
  */
@@ -35,9 +35,15 @@ const Wing = ({ side, wingRef }) => (
   </div>
 )
 
-function Butterfly({ bflyRef, onPress, className = '', style }) {
+function Butterfly({ bflyRef, onPress, onHover, className = '', style }) {
   const bodyRef = useRef(null), leftRef = useRef(null), rightRef = useRef(null)
   const busy = useRef(false)
+
+  // a mouse coming over it (a finger landing is a press, below)
+  const hover = (e) => {
+    if (e.pointerType === 'mouse') onHover?.()
+    twitch(e)
+  }
 
   const press = (e) => {
     if (e.button === 0) onPress?.()
@@ -96,7 +102,7 @@ function Butterfly({ bflyRef, onPress, className = '', style }) {
   }, [bflyRef])
 
   return (
-    <div ref={bflyRef} className={`bfly ${className}`.trim()} style={style} data-no-motif="" onPointerEnter={twitch} onPointerDown={press}>
+    <div ref={bflyRef} className={`bfly ${className}`.trim()} style={style} data-no-motif="" onPointerEnter={hover} onPointerDown={press}>
       <div ref={bodyRef} className="bfly-body">
         <Wing side="l" wingRef={leftRef} />
         <Wing side="r" wingRef={rightRef} />
