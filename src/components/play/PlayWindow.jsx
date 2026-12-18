@@ -42,6 +42,10 @@ const DRAW = new Set(['me', 'paint', 'eraser'])
 const RIGHT_LABEL = { me: 'Brushes', paint: 'Brushes', eraser: 'Brushes', albums: 'Albums', photos: 'Photos', poems: 'Poems', books: 'Books', chroma: 'Chroma Keys' }
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// the portrait draws itself in DRAW_MS, first stroke to last (hers, 2026-12-19: 3.4 s; it was about 3.9, a little slow)
+const DRAW_MS = 3400
+const STEP_MS = DRAW_MS / (STEPS.length - 1)
+
 // the portrait, drawn once into its own picture at a fixed size and scaled onto the canvas after that
 let portrait = null
 function portraitCanvas() {
@@ -152,9 +156,12 @@ function PlayWindow() {
   useEffect(() => {
     if (!drawing || surface !== 'me') return
     if (reduce()) { drawPortraitSteps(Infinity); paintBase(); return }
-    let raf = 0, n = portraitCanvas().done, last = 0
+    // steps follow the clock, not the frames, so it takes DRAW_MS on any screen (60 or 120 a second)
+    let raf = 0, n = portraitCanvas().done
+    const start = performance.now() - n * STEP_MS
     const tick = (t) => {
-      if (t - last > 70) { last = t; n += 1; const done = drawPortraitSteps(n); paintBase(); if (done) return }
+      const due = Math.floor((t - start) / STEP_MS) + 1
+      if (due > n) { n = due; const done = drawPortraitSteps(n); paintBase(); if (done) return }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
