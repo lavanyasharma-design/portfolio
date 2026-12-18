@@ -15,4 +15,6 @@ export const PAGE_IMAGES = {
   // the hero's laptop
   '/work/fci': { first: tileImages(['fci']), rest: [] },
   '/about': { first: ['/about/me.webp'], rest: [] },
+  // the window opens on her portrait, drawn in code; the album covers come in behind it
+  '/play': { first: [], rest: ['graduation', 'usb', 'folklore', 'ok-computer', 'a-beautiful-blur', 'justice', 'smithereens', 'reputation', 'planet-her', 'p-pop-culture'].map((id) => `/play/albums/${id}.webp`) },
 }

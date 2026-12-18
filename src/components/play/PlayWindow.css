@@ -1,0 +1,170 @@
+/* ---------- the play window (PlayWindow.jsx), Tux Paint's layout in the site's colours ----------
+   Everything inside scales with the window's height (container units on .pw-body): one button is --b, at
+   most 72. Tux Paint's glossy buttons become pale lilac, a pressed one pink; its green labels become lilac
+   pills; the canvas is white. Text sizes map to Figma's styles where they're words (Desktop/Body 18,
+   Desktop/H7 24, Caption 14), and scale down with the window where they're the window's own chrome. */
+
+.pw{
+  --ink:#7a1f5c;   /* a deep plum pink: the play page is pink (hers, 2026-12-18; purple was too much) */
+  --edge:#f5b8e3;
+  --face:#fff4fb;
+  --pill:linear-gradient(#ff9fe5, #f45fc4);
+  --btn:linear-gradient(#ffffff, #ffe8f7 55%, #ffd3f0);
+  --btn-on:linear-gradient(#fbf8ff, #e8dbff 55%, #cdb5f7);   /* the colours swapped: a picked button is lilac */
+  width:100%;height:100%;box-sizing:border-box;
+  container-type:size;   /* sizes inside measure the window (.pw-body can't measure itself) */
+  display:grid;grid-template-rows:32px minmax(0, 1fr);
+  background:var(--face);border:2px solid var(--ink);border-radius:12px;overflow:hidden;
+  box-shadow:0 4px 0 #7a1f5c22, 0 12px 32px #ff33d01f;
+  font-family:var(--font-sans);color:var(--color-black-default);
+  user-select:none;-webkit-user-select:none;
+}
+.pw *{box-sizing:border-box}
+.pw :is(p,h3,figure){margin:0}
+
+.pw-title{display:flex;align-items:center;gap:12px;padding:0 12px;background:linear-gradient(#ffeaf7, #ffd3f0);border-bottom:2px solid var(--ink);font-size:14px;font-weight:500;color:var(--ink)}
+.pw-dots{display:flex;gap:8px}
+.pw-dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:#ff9fe5}
+.pw-dots i:nth-child(2){background:#ffd84a}
+.pw-dots i:nth-child(3){background:#9be3a1}
+
+.pw-body{
+  min-height:0;
+  --inner:calc(100cqh - 36px);   /* the window less its title bar and border */
+  --tip:clamp(32px, calc(var(--inner) * .09), 48px);
+  /* six rows of tools and the pill must fit above the colours row (.8 of a button) and the tip line */
+  --b:clamp(24px, calc((var(--inner) - var(--tip) - 48px) / 7.4), 60px);   /* 60 at most: at 85% tall, 72 read zoomed in (hers, 2026-12-18) */
+  --gap:4px;
+  --col:calc(var(--b) * 2 + var(--gap) + 8px);
+  display:grid;gap:4px 8px;padding:8px 8px 0;
+  grid-template-columns:var(--col) minmax(0, 1fr) var(--col);
+  grid-template-rows:minmax(0, 1fr) calc(var(--b) * .8) var(--tip);
+  grid-template-areas:"left area right" "colours colours colours" "tip tip tip";
+}
+
+.pw-pill{
+  display:flex;align-items:center;justify-content:center;height:calc(var(--b) * .56);padding:0 12px;
+  border-radius:999px;background:var(--pill);border:2px solid var(--ink);
+  color:#fff;font-weight:600;font-size:calc(var(--b) * .3);letter-spacing:.01em;text-shadow:0 1px 0 #7a1f5c88;white-space:nowrap;
+}
+
+.pw-left{grid-area:left;display:flex;flex-direction:column;gap:var(--gap);min-height:0}
+.pw-right{grid-area:right;display:flex;flex-direction:column;gap:var(--gap);min-height:0}
+.pw-grid{display:grid;grid-template-columns:repeat(2, var(--b));grid-auto-rows:var(--b);gap:var(--gap);align-content:start}
+.pw-left .pw-grid{overflow:hidden}
+.pw-list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.pw-list::-webkit-scrollbar{display:none}
+
+.pw-btn{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  width:var(--b);height:var(--b);padding:0;border:2px solid var(--edge);border-radius:12px;
+  background:var(--btn);box-shadow:inset 0 2px 0 #fff, inset 0 -3px 0 #f5b8e366;
+  font:inherit;color:var(--ink);cursor:pointer;
+  transition:transform var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
+}
+.pw-btn svg{width:calc(var(--b) * .5);height:calc(var(--b) * .5)}
+.pw-btn span{font-size:clamp(9px, calc(var(--b) * .17), 12px);line-height:1;font-weight:500}
+.pw-btn[aria-pressed="true"]{background:var(--btn-on);border-color:#a983ec;box-shadow:inset 0 2px 0 #fff, inset 0 -3px 0 #a983ec55}
+.pw-btn:active:not(:disabled){transform:scale(.94)}
+.pw-btn:disabled{cursor:default;opacity:.45}
+.pw-btn:focus-visible{outline:2px solid var(--color-pink-default);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){ .pw-btn:hover:not(:disabled){border-color:#f07ccf} }
+.pw-blank{cursor:default;opacity:.55}
+/* a two-word label ("Chroma Keys") takes two lines under a smaller icon */
+.pw-tool.two{gap:1px}
+.pw-tool.two svg{width:calc(var(--b) * .38);height:calc(var(--b) * .38)}
+.pw-tool.two span{text-align:center;line-height:1.05}
+
+.pw-thumb{padding:4px;overflow:hidden}
+.pw-thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+.pw-thumb.books img{object-fit:contain}
+.pw-named{grid-column:span 2;width:auto;flex-direction:row;justify-content:flex-start;gap:8px;padding:0 8px}
+.pw-named svg{flex:none}
+.pw-named span{font-size:clamp(10px, calc(var(--b) * .2), 14px);text-align:left;line-height:1.15}
+
+.pw-arrow{height:calc(var(--b) * .5);border:2px solid #a983ec;border-radius:999px;background:linear-gradient(#f6f0ff, #cdb5f7);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pw-arrow svg{height:100%;width:auto}
+
+.pw-colours{grid-area:colours;display:flex;align-items:center;gap:8px;min-width:0}
+.pw-colours .pw-pill{flex:none;width:var(--col)}
+.pw-swatches{display:flex;gap:var(--gap);min-width:0;flex:1;overflow-x:auto;scrollbar-width:none}
+.pw-swatches::-webkit-scrollbar{display:none}
+.pw-colour{flex:1 0 calc(var(--b) * .62);width:auto;height:calc(var(--b) * .8);max-width:var(--b)}
+.pw-colour i{width:56%;height:64%;border-radius:50%;border:2px solid #7a1f5c55;box-shadow:inset 0 3px 3px #ffffff88}
+
+.pw-tip{grid-area:tip;display:flex;align-items:center;gap:4px;min-width:0;padding-right:4px}
+/* the butterfly picture is 21% empty on each side (its wings span 143 to 525 of 669): trimmed off, so the gap
+   to the words is the 12 itself (hers, 2026-12-18: the gap read too wide) */
+.pw-bfly{height:calc(var(--tip) * .9);width:auto;flex:none;margin-inline:calc(var(--tip) * .9 * -.384) calc(var(--tip) * .9 * -.384 + 8px);filter:saturate(1.18) brightness(1.04)}
+.pw-tip p{flex:1;min-width:0;font-size:clamp(12px, calc(var(--tip) * .36), 16px);line-height:1.3;color:var(--color-black-default);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw-sound{flex:none;display:flex;align-items:center;gap:8px;height:calc(var(--tip) * .78);padding:0 12px 0 8px;border:2px solid var(--edge);border-radius:999px;background:var(--btn);font:inherit;font-size:clamp(11px, calc(var(--tip) * .3), 14px);color:var(--ink);cursor:pointer}
+.pw-sound svg{height:72%;width:auto}
+.pw-sound[aria-pressed="true"]{background:var(--btn-on);border-color:#a983ec}
+
+/* ---------- the canvas ---------- */
+.pw-area{grid-area:area;position:relative;min-width:0;min-height:0;background:#fff;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.pw-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pw-ink{touch-action:none;cursor:crosshair}
+.pw-ink[data-tool="eraser"]{cursor:cell}
+.pw-ink[data-stamp]{cursor:copy}
+
+/* the section views (PlayViews.jsx), scaled to the canvas area */
+.pw-area:not([data-view="draw"]){container-type:size}
+.pv{position:absolute;inset:0;display:flex;align-items:center;gap:6cqw;padding:6cqh 6cqw}
+/* no transition when the canvas changes: it redraws at once, as Tux Paint does, and the pop sound is the feedback
+   (hers, 2026-12-18: a fade and rise read too modern for the window) */
+
+
+/* an album (PlayViews.jsx): the whole cover, top to bottom, centred; each side of the canvas is the cover's
+   outermost column stretched across it (a huge background-size pinned to that edge), softened with a blur.
+   The sides overhang the canvas so the blur never fades to white at its edges. */
+.pv-album{padding:0;display:block;overflow:hidden}
+.pv-edge{position:absolute;top:-120px;bottom:-120px;width:calc(50% + 120px);background-size:100000% 100%;background-repeat:no-repeat;filter:blur(48px) saturate(1.1)}
+.pv-edge-l{left:-120px;background-position:0% 0%}
+.pv-edge-r{right:-120px;background-position:100% 0%}
+.pv-album-link{position:absolute;inset:0;display:block}
+.pv-album-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+
+/* a book is shown as an album (BookView); a book can set its own backdrop instead of its edges (`bg`) */
+.pv-bg{position:absolute;inset:0}
+.pv-draft{background:#ffd3f566;border-radius:4px}
+
+/* a poem: the faintest baby pink in all four corners, mostly white (hers, 2026-12-18: stronger read too pink), as behind the photos (hers, 2026-12-18);
+   the title in pink */
+.pv-poem{justify-content:center;background:radial-gradient(circle at 0 0, #fff0f8, transparent 45%), radial-gradient(circle at 100% 0, #fff4fa, transparent 45%), radial-gradient(circle at 100% 100%, #fff0f8, transparent 45%), radial-gradient(circle at 0 100%, #fff4fa, transparent 45%), #fff}
+.pv-page{display:flex;flex-direction:column;width:100%;max-width:960px;max-height:100%;overflow:hidden;padding:24px 32px 56px}
+.pv-page h3{flex:none;font-family:var(--font-serif);font-weight:600;font-size:32px;line-height:36px;color:#e01fae;margin-bottom:16px}
+/* two columns; PoemView sets the font size to the largest that fits (18 down to 11) */
+.pv-lines{flex:none;columns:2;column-gap:48px;font-size:18px;line-height:1.34}
+.pv-lines p{margin:0 0 .7em}
+.pv-lines span{display:block}
+.pv-page.pv-scroll{overflow:auto;padding:16px 20px}
+.pv-scroll .pv-lines{columns:1;flex:none}
+.pv-scroll h3{font-size:24px;line-height:28px;margin-bottom:12px}
+/* @bytesof.lav sits bottom right, where the albums' link sat: About's "my resume" link style, in pink */
+.pv-handle{position:absolute;right:24px;bottom:20px;padding-bottom:1px;font-size:16px;line-height:1.2;color:#c4128f;text-decoration:none;border-bottom:1px solid currentColor}
+
+/* behind a photo, its own edges spread across the canvas as on the albums, but faint (hers, 2026-12-18: a very
+   light gradient; the diagonal tints from its colours were tried and read too coloured) */
+.pv-photo{justify-content:center;z-index:0;overflow:hidden}
+.pv-photo .pv-edge{opacity:.28}
+.pv-photo > :not(.pv-edge){position:relative}
+/* the polaroid takes the photo's own shape (portrait or landscape), so nothing is cropped (hers, 2026-12-18) */
+.pv-polaroid{position:relative;width:max-content;padding:3cqh 3cqh 0;background:#fff;border:2px solid var(--edge);box-shadow:0 8px 20px #2a1f3d26;transform:rotate(1.5deg);display:flex;flex-direction:column}
+.pv-polaroid img{display:block;height:72cqh;width:auto;max-width:84cqw;object-fit:cover}
+.pv-polaroid figcaption{height:12cqh;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-weight:600;font-size:min(20px, 5cqh)}
+.pv-tape{position:absolute;top:-10px;left:50%;width:30%;height:22px;transform:translateX(-50%) rotate(-3deg);background:#ffd3f5cc;border:1px solid #ff9fe5}
+
+.pv-chroma{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+
+/* ---------- phones: the window lies on its side, like a video in full screen (hers, 2026-12-17) ----------
+   Upright, it's turned a quarter so tilting the phone reads it, even with rotation locked; the drawing code
+   reads --turned to swap the pointer's axes. On its side, the phone shows it straight. */
+@media (max-width:600px) and (orientation:portrait){
+  .pw{--turned:1}
+}
+
+/* the tools' tooltips: plain help text beside the pointer (photoCaption.js moves it), small on white as the home
+   page's colophon box is (hers, 2026-12-18: the pink caption clashed): Desktop/Caption 2 size in DM Sans 14,
+   black/highlight, 1px tile border, radius 4, a faint shadow */
+.pw-cursor{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transform-origin:0 0;will-change:translate;width:max-content;padding:4px 8px;border-radius:4px;background:#fff;border:1px solid var(--color-tile-border);box-shadow:0 4px 16px #0000000d;color:var(--color-black-highlight);font-family:var(--font-sans);font-weight:400;font-size:14px;line-height:20px;white-space:nowrap}
