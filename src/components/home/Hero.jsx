@@ -70,7 +70,7 @@ function Hero({ revealed, heroRef, bflyRef, riseBfly }) {
         <nav className="links sans rise" style={{ animationDelay: '.45s' }} aria-label="Sections">
           <SectionLink name="work" to="/work" />
           <SectionLink name="about" to="/about" />
-          <SectionLink name="play" />
+          <SectionLink name="play" to="/play" />
         </nav>
         </>}
       </div>

@@ -28,6 +28,7 @@ const LOADERS = {
   '/work/fci': () => import('./cases/Fci'),
   // the fonts after the code: the italic is declared in About's own CSS, which comes with it
   '/about': () => import('./About').then((m) => fontsIn(ABOUT_FONTS).then(() => m)),
+  '/play': () => import('./Play'),
 }
 
 // pictures fetched and decoded ahead, kept referenced so the browser holds them for the page's <img>s

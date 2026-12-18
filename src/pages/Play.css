@@ -1,0 +1,33 @@
+/* ---------- the play page (Play.jsx) ----------
+   The window sits on the Work and About pages' 1252 column (hers, 2026-12-18) and is 85% of the screen tall (hers, 2026-12-18: 70% read short on her laptop), under the usual 132 / 56 top
+   padding; no footer for now (hers, 2026-12-18), 36 below, as the sides. */
+html:has(.play-page),html:has(.play-page) body{background:var(--color-white-default)}
+
+.play-page{padding-top:132px;min-height:100%;background:var(--color-white-default)}
+.pl-stage{
+  /* on the Work and About pages' column (1252 at most, sides clamp(20, 8.6vw, 128), as the nav bar), so every
+     page is the same width (hers, 2026-12-18: consistency); 85% of the screen tall, at most 836 */
+  --side:clamp(20px, 8.6vw, 128px);
+  --win-h:clamp(440px, 85svh, 836px);
+  position:relative;width:min(1252px, calc(100vw - 2 * var(--side)));height:var(--win-h);margin:0 auto 36px;
+}
+.pl-stage .nav-hide-line{position:absolute;left:0;bottom:-40px;width:1px;height:0;pointer-events:none}
+
+/* short screens (a phone on its side, a small laptop): the window takes the screen's height, starting under
+   the nav bar; a scroll down brings it into full view and the nav bar steps aside (useNavHidden, peek) */
+@media (max-height:560px) and (orientation:landscape){
+  .play-page{padding-top:112px}
+  .pl-stage{--win-h:calc(100svh - 24px);width:calc(100vw - 24px);margin-bottom:12px}
+}
+
+/* an upright phone: the window lies on its side, filling the screen between the top gap and the nav band,
+   so tilting the phone reads it (like a video in full screen). Its own width is the screen's height. */
+@media (max-width:600px) and (orientation:portrait){
+  .play-page{padding-top:56px}
+  .pl-stage{width:calc(100vw - 32px);height:calc(100svh - 56px - 88px);margin:0 16px 36px}
+  .pl-stage .pw{
+    position:absolute;left:50%;top:50%;
+    width:calc(100svh - 56px - 88px);height:calc(100vw - 32px);
+    transform:translate(-50%, -50%) rotate(90deg);
+  }
+}

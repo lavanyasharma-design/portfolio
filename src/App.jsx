@@ -29,7 +29,7 @@ function App() {
     return () => { gone = true; stop?.() }
   }, [])
   // smooth scrolling on every page but home (one screen, and the intro's scroll lock): smoothScroll.js
-  const home = SOON || !['/work', '/work/bolt', '/work/fci', '/about'].includes(path)
+  const home = SOON || !['/work', '/work/bolt', '/work/fci', '/about', '/play'].includes(path)
   useEffect(() => {
     if (home) stopSmoothScroll()
     else startSmoothScroll()

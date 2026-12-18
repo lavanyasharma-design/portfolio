@@ -118,7 +118,7 @@ function NavBar({ active, hidden = false }) {
         </a>
         <SectionLink name="work" to="/work" current={active === 'work'} />
         <SectionLink name="about" to="/about" current={active === 'about'} />
-        <SectionLink name="play" current={active === 'play'} />
+        <SectionLink name="play" to="/play" current={active === 'play'} />
       </nav>
     </div>
   )

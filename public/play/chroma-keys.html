@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chroma Keys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6E9FF;
+    --canvas-bg: #FFFFFF;
+    --canvas-border: #D5D5D5;
+    --text: #2A2438;
+    --text-dim: rgba(42,36,56,0.55);
+    --glass: rgba(255,255,255,0.6);
+    --glass-border: rgba(0,0,0,0.08);
+    --chip-bg: rgba(255,255,255,0.5);
+    --accent: #FFB4FE;
+    --accent-text: #3A1740;
+    --shadow: rgba(60, 30, 80, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background: var(--bg);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    color: var(--text);
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+
+  #page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px 110px;
+  }
+
+  #canvas {
+    border: 2px solid var(--canvas-border);
+    border-radius: 12px;
+    background: var(--canvas-bg);
+    max-width: 92vw;
+    box-shadow: 0 24px 60px var(--shadow);
+    transition: border-color 0.4s ease;
+  }
+
+  #settingsWrapper {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .settings-handle {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .settings-handle:hover { color: var(--text); }
+
+  .settings-panel {
+    margin-top: 8px;
+    width: 244px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 16px;
+    padding: 16px;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  #settingsWrapper.open .settings-panel {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .settings-panel::-webkit-scrollbar { width: 6px; }
+  .settings-panel::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 3px; }
+
+  .panel-section { margin-bottom: 16px; }
+  .panel-section:last-child { margin-bottom: 0; }
+
+  .panel-header {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .chip {
+    font-family: inherit;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--chip-bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .chip.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .mood-chip { display: flex; align-items: center; gap: 6px; }
+
+  .mood-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--glass-border);
+  }
+
+  #keyList {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 10px;
+  }
+
+  .key-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px var(--glass-border);
+  }
+
+  .seed-control label,
+  .hint {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+    line-height: 1.45;
+  }
+
+  #seedHex {
+    width: 100%;
+    background: var(--chip-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+
+  #splashSize {
+    width: 100%;
+    margin: 0 0 6px;
+    accent-color: var(--accent);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  #splashValue {
+    color: var(--text);
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #seedHex:focus { border-color: var(--text-dim); }
+  #seedHex::placeholder { color: var(--text-dim); }
+
+  #resetPalette {
+    margin-top: 8px;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #resetPalette:hover { color: var(--text); }
+
+  #bottomBar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(560px, calc(100vw - 48px));
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 16px;
+    padding: 8px 8px 8px 18px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #typeInput {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 17px;
+    letter-spacing: 0.01em;
+    padding: 10px 2px;
+  }
+
+  #typeInput::placeholder { color: var(--text-dim); }
+
+  #downloadBtn {
+    background: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter 0.15s ease;
+  }
+
+  #downloadBtn:hover { filter: brightness(0.95); }
+
+  /* Lives inside the bottom bar. As a fixed element in the bottom-right corner
+     it sat underneath the settings panel, which is tall enough to reach it. */
+  #clearBtn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    padding: 12px 6px;
+    white-space: nowrap;
+  }
+
+  #clearBtn:hover { color: var(--text); }
+
+  @media (max-width: 640px) {
+    #settingsWrapper { top: 16px; right: 16px; }
+    .settings-panel { width: min(240px, calc(100vw - 32px)); }
+    #page { padding: 80px 16px 110px; }
+  }
+
+  /* ?embed: inside the play window (lavanya's paint). The canvas fits the space above the input bar. */
+  html.embed, html.embed body { height: 100%; overflow: hidden; }
+  html.embed #page { min-height: 0; height: 100vh; padding: 16px 16px 84px; }
+  html.embed #canvas { width: auto !important; height: calc(100vh - 116px) !important; max-width: calc(100vw - 32px); box-shadow: 0 12px 32px var(--shadow); }
+  html.embed #settingsWrapper { top: 12px; right: 12px; }
+  html.embed #bottomBar { bottom: 12px; width: min(560px, calc(100vw - 24px)); }
+</style>
+</head>
+<body>
+<script>if (/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('embed')</script>
+
+<div id="page">
+  <canvas id="canvas"></canvas>
+</div>
+
+<div id="settingsWrapper">
+  <button class="settings-handle" id="settingsHandle" aria-expanded="false">Settings</button>
+  <div class="settings-panel">
+    <div class="panel-section">
+      <div class="panel-header">Mood</div>
+      <div class="chip-row" id="moodRow"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-header">Scale</div>
+      <div class="chip-row" id="scaleRow"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-header">Voice</div>
+      <div class="chip-row" id="timbreRow"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-header">Splash size <span id="splashValue">0.75</span></div>
+      <input type="range" id="splashSize" min="0.30" max="0.90" step="0.01" value="0.75">
+      <div class="hint">Smaller = tighter, more distinct splashes. Larger = broader, more blended.</div>
+    </div>
+    <div class="panel-section seed-control">
+      <label for="seedHex">Recolor from a hex code</label>
+      <input type="text" id="seedHex" placeholder="#36AFBF" maxlength="7">
+      <button id="resetPalette">Back to mood colors</button>
+    </div>
+    <div class="panel-section">
+      <div class="panel-header">Color key</div>
+      <div id="keyList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="bottomBar">
+  <input type="text" id="typeInput" placeholder="Type something..." autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button id="clearBtn">Clear</button>
+  <button id="downloadBtn">Save PNG</button>
+</div>
+
+<script>
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const BASE_NOTE = 261.63;      // C4 — the bottom of the playable range
+  const OCTAVE_SPAN = 3;         // octaves the alphabet cycles through
+  const STORE_KEY = 'chroma-keys-prefs';
+
+  /* These two govern how a splash looks and must be tuned together.
+     SIGMA_FACTOR sets how wide one blob reads: a gaussian carries to roughly
+     2.5 sigma, so a single letter spans about 5 x SIGMA_FACTOR x radius.
+     SPACING_SIGMAS then sizes the grid in sigmas. Gaussians only sum to an even
+     field when centres sit under ~2 sigma apart, so widening one without
+     shrinking the other either makes every letter a giant disc or leaves the
+     fill blotchy. */
+  let SIGMA_FACTOR = 0.75;          // live-adjustable from the Splash size slider
+  const SPACING_SIGMAS = 1.8;
+  /* Three different irrational strides. Each of hue, lightness and saturation
+     spreads evenly on its own, but because the strides are unrelated they never
+     line up — two letters that land close in hue separate in lightness instead.
+     A single stride cannot work here: a mood's hue band is only ~120 degrees
+     wide, so 26 letters sharing it are at best 4.6 degrees apart, which the eye
+     reads as the same colour. */
+  const STRIDE_HUE = 0.618033988749895;   // golden ratio
+  const STRIDE_LIGHT = 0.414213562373095; // sqrt(2) - 1
+  const STRIDE_SAT = 0.732050807568877;   // sqrt(3) - 1
+
+  /* ---------- Moods ---------------------------------------------------- */
+  /* Each mood owns both the interface colors and the rules the 26 letter
+     colors are generated from, so switching mood repaints existing artwork. */
+
+  const MOODS = {
+    bloom: {
+      label: 'Bloom',
+      dark: false,
+      pigment: 0.82,
+      ui: { bg:'#F6E9FF', paper:'#FFFFFF', border:'#D5D5D5', text:'#2A2438',
+            accent:'#FFB4FE', accentText:'#3A1740', shadow:'rgba(60,30,80,0.08)' },
+      // Blossom and foliage: rose, peony, coral, lilac, wisteria, buttercup,
+      // apricot, new leaf, spring green, forget-me-not.
+      palette: { hues: [
+        {h:342, s:78, l:70}, {h:325, s:70, l:64}, {h:  6, s:80, l:70},
+        {h:278, s:58, l:74}, {h:258, s:50, l:66}, {h: 48, s:88, l:70},
+        {h: 26, s:84, l:72}, {h:104, s:44, l:56}, {h:138, s:42, l:60},
+        {h:206, s:58, l:72}
+      ], hueJitter: 14, satVar: 18, lightVar: 22 }
+    },
+    dusk: {
+      label: 'Dusk',
+      dark: true,
+      pigment: 0.80,
+      ui: { bg:'#141024', paper:'#1B1533', border:'#332B4D', text:'#EDE7FA',
+            accent:'#9B8BF5', accentText:'#120C24', shadow:'rgba(0,0,0,0.5)' },
+      palette: { hues: [
+        {h:250, s:70, l:62}, {h:276, s:64, l:64}, {h:300, s:56, l:60},
+        {h:334, s:58, l:64}, {h:224, s:70, l:60}, {h:242, s:60, l:72},
+        {h:196, s:56, l:52}, {h: 28, s:64, l:60}
+      ], hueJitter: 12, satVar: 16, lightVar: 22 }
+    },
+    citrus: {
+      label: 'Citrus',
+      dark: false,
+      pigment: 0.80,
+      ui: { bg:'#FFF2DF', paper:'#FFFDF8', border:'#E8D6BC', text:'#3B2413',
+            accent:'#FF9F43', accentText:'#3B2413', shadow:'rgba(120,70,20,0.10)' },
+      palette: { hues: [
+        {h: 25, s:92, l:62}, {h: 52, s:95, l:66}, {h: 78, s:78, l:58},
+        {h:350, s:85, l:66}, {h: 12, s:88, l:58}, {h: 38, s:90, l:70},
+        {h: 45, s:86, l:74}, {h:332, s:78, l:60}
+      ], hueJitter: 12, satVar: 16, lightVar: 22 }
+    },
+    moss: {
+      label: 'Moss',
+      dark: false,
+      pigment: 0.76,
+      ui: { bg:'#E7EDE1', paper:'#FBFAF3', border:'#C9D4BE', text:'#232B1E',
+            accent:'#A8BE80', accentText:'#1D2418', shadow:'rgba(40,60,30,0.10)' },
+      // Woodland rather than just green: moss and fern, but also lake blue,
+      // deep water, slate, bark and lichen.
+      palette: { hues: [
+        {h: 95, s:46, l:48}, {h:128, s:42, l:52}, {h:158, s:40, l:44},
+        {h:182, s:44, l:50}, {h:200, s:50, l:56}, {h:214, s:48, l:48},
+        {h:228, s:36, l:58}, {h: 32, s:38, l:46}, {h: 74, s:44, l:58},
+        {h:112, s:24, l:64}
+      ], hueJitter: 12, satVar: 16, lightVar: 24 }
+    },
+    neon: {
+      label: 'Neon',
+      dark: true,
+      pigment: 0.86,
+      ui: { bg:'#06060B', paper:'#0A0A11', border:'#222230', text:'#E8E8FF',
+            accent:'#00E5C0', accentText:'#04120F', shadow:'rgba(0,0,0,0.7)' },
+      // The full neon sign, not just the cool half: hot pink and magenta
+      // through electric purple and blue to acid yellow and neon orange.
+      palette: { hues: [
+        {h:330, s:100, l:64}, {h:300, s: 96, l:60}, {h:274, s: 96, l:66},
+        {h:220, s:100, l:62}, {h:186, s:100, l:56}, {h:150, s: 96, l:56},
+        {h: 82, s: 96, l:60}, {h: 58, s:100, l:62}, {h: 24, s:100, l:60},
+        {h:350, s: 96, l:64}
+      ], hueJitter: 10, satVar: 10, lightVar: 20 }
+    }
+  };
+
+  /* ---------- Scales & voices ------------------------------------------ */
+
+  const SCALES = {
+    pentatonic: { label: 'Pentatonic', steps: [0,2,4,7,9] },
+    minor:      { label: 'Minor',      steps: [0,2,3,5,7,8,10] },
+    lydian:     { label: 'Lydian',     steps: [0,2,4,6,7,9,11] },
+    chromatic:  { label: 'Chromatic',  steps: [0,1,2,3,4,5,6,7,8,9,10,11] }
+  };
+
+  const TIMBRES = {
+    glass: {
+      label: 'Glass', gain: 0.22, attack: 0.06, release: 2.3, duration: 2.4,
+      cutoff: 1700, reverb: 0.40,
+      partials: [ {r:1, g:1, t:'sine'}, {r:1, g:0.5, t:'sine', d:5}, {r:2, g:0.1, t:'sine'} ]
+    },
+    bell: {
+      label: 'Bell', gain: 0.20, attack: 0.005, release: 3.2, duration: 3.4,
+      cutoff: 3200, reverb: 0.55,
+      partials: [ {r:1, g:1, t:'sine'}, {r:2.76, g:0.26, t:'sine'}, {r:5.4, g:0.10, t:'sine'} ]
+    },
+    pluck: {
+      label: 'Pluck', gain: 0.24, attack: 0.004, release: 0.85, duration: 1.0,
+      cutoff: 2600, reverb: 0.18,
+      partials: [ {r:1, g:1, t:'triangle'}, {r:2, g:0.18, t:'triangle'}, {r:3, g:0.06, t:'sine'} ]
+    },
+    pad: {
+      label: 'Pad', gain: 0.11, attack: 0.35, release: 3.0, duration: 3.2,
+      cutoff: 850, reverb: 0.60,
+      partials: [ {r:1, g:1, t:'sawtooth'}, {r:1, g:0.6, t:'sawtooth', d:-7}, {r:2, g:0.22, t:'sine', d:4} ]
+    }
+  };
+
+  /* Blob radius is a fraction of the canvas rather than a pixel count, so the
+     export size can change without altering how the picture looks. The value is
+     the original 11.5px radius on the original 48px canvas. */
+  const BLOB_RADIUS_FRACTION = 11.5 / 48;
+
+  /* `ss` supersamples: the wash is painted at ss times the export size and
+     scaled down when saving. It mattered at 48px, where a single thin pixel
+     magnified into a visible square; at 200px the wash is already smooth enough
+     that raising it only costs speed (measured: ss 2 is 4x slower for no
+     reduction in banding). Raise it only if the export size drops again. */
+  const CANVAS = { w: 200, h: 200, displayW: 480, ss: 1 };
+
+  /* ---------- State ----------------------------------------------------- */
+
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: false });
+  const keyList = document.getElementById('keyList');
+  const seedHexInput = document.getElementById('seedHex');
+  const typeInput = document.getElementById('typeInput');
+  const clearBtn = document.getElementById('clearBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const resetPaletteBtn = document.getElementById('resetPalette');
+  const splashSize = document.getElementById('splashSize');
+  const splashValue = document.getElementById('splashValue');
+  const settingsWrapper = document.getElementById('settingsWrapper');
+  const settingsHandle = document.getElementById('settingsHandle');
+  const moodRow = document.getElementById('moodRow');
+  const scaleRow = document.getElementById('scaleRow');
+  const timbreRow = document.getElementById('timbreRow');
+
+  let logicalWidth, logicalHeight;
+  let currentMood = 'bloom';
+  let currentScale = 'pentatonic';
+  let currentTimbre = 'glass';
+  let seedOverride = null;
+  let letterColors = {};
+  let noteFrequencies = {};
+
+  /* Every mark is remembered in normalized coordinates, so the artwork can be
+     recolored on a mood change, resized, or stepped back with backspace. */
+  let strokes = [];
+
+  let audioCtx = null, reverbNode = null, dryGain = null;
+
+  /* ---------- Color helpers -------------------------------------------- */
+
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100;
+    const k = n => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    const toHex = x => Math.round(255 * x).toString(16).padStart(2, '0');
+    return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+  }
+
+  function hexToHsl(hex) {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h, s;
+    const l = (max + min) / 2;
+    if (max === min) { h = s = 0; }
+    else {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        default: h = (r - g) / d + 4;
+      }
+      h /= 6;
+    }
+    return [h * 360, s * 100, l * 100];
+  }
+
+  /* Approximates how different two colours actually look, weighting green most
+     heavily. Two colours closer than about 30 read as the same colour once
+     they are washes on the canvas. */
+  function colorDistance(hexA, hexB) {
+    const p = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+    const [r1,g1,b1] = p(hexA), [r2,g2,b2] = p(hexB);
+    const rm = (r1 + r2) / 2, dr = r1 - r2, dg = g1 - g2, db = b1 - b2;
+    return Math.sqrt((2 + rm/256)*dr*dr + 4*dg*dg + (2 + (255-rm)/256)*db*db);
+  }
+
+  const MIN_SEPARATION = 34;
+
+  /* Spacing hue, lightness and saturation independently gets most of the way
+     there, but a few pairs still land on top of each other by chance. This
+     walks the closest pairs apart in lightness. Anchored letters hold still, so
+     the hand-picked associations survive and their neighbours move instead. */
+  function separatePalette(list) {
+    for (let pass = 0; pass < 40; pass++) {
+      let moved = false;
+      for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) {
+          const a = list[i], b = list[j];
+          if (a.locked && b.locked) continue;
+          if (colorDistance(hslToHex(a.h,a.s,a.l), hslToHex(b.h,b.s,b.l)) >= MIN_SEPARATION) continue;
+
+          const lo = a.l <= b.l ? a : b;
+          const hi = a.l <= b.l ? b : a;
+          if (!lo.locked) lo.l = Math.max(30, lo.l - 2.5);
+          if (!hi.locked) hi.l = Math.min(84, hi.l + 2.5);
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    return list;
+  }
+
+  /* Each mood carries a short list of named colours that give it its character.
+     Letters cycle through that list, and the three strides vary hue, lightness
+     and saturation around whichever colour they land on — so a mood keeps its
+     identity while still yielding 26 telling-apart-able colours. Generating
+     from one hue band instead is what made Bloom muddy and Moss all-green. */
+  function buildPalette() {
+    const spec = MOODS[currentMood].palette;
+    // A hex seed rotates the whole family, keeping its internal relationships.
+    const shift = seedOverride === null ? 0 : seedOverride - spec.hues[0].h;
+
+    const list = LETTERS.map((letter, i) => {
+      const base = spec.hues[i % spec.hues.length];
+      const th = (i * STRIDE_HUE) % 1;
+      const tl = (i * STRIDE_LIGHT) % 1;
+      const ts = (i * STRIDE_SAT) % 1;
+      return {
+        letter,
+        h: (base.h + shift + (th - 0.5) * spec.hueJitter + 360) % 360,
+        s: Math.min(100, Math.max(20, base.s + (ts - 0.5) * spec.satVar)),
+        l: Math.min(84, Math.max(30, base.l + (tl - 0.5) * spec.lightVar)),
+        locked: false
+      };
+    });
+
+    const palette = {};
+    separatePalette(list).forEach(c => { palette[c.letter] = hslToHex(c.h, c.s, c.l); });
+    return palette;
+  }
+
+  /* ---------- Pitch mapping -------------------------------------------- */
+
+  /* Each letter takes the next degree of the scale, climbing an octave every
+     time the scale runs out and folding back to the bottom after OCTAVE_SPAN.
+
+     The obvious alternative — spreading all 26 letters evenly across a fixed
+     pitch range and snapping to the nearest in-key note — sounds broken: every
+     scale then covers the same span, so a letter lands within a semitone of
+     where any other scale would put it and the choice is inaudible. Stepping by
+     degree means a five-note scale really does take five letters to reach the
+     octave while a twelve-note one takes twelve, which is what you hear. */
+  function buildNotes() {
+    const steps = SCALES[currentScale].steps;
+    noteFrequencies = {};
+    LETTERS.forEach((letter, i) => {
+      const degree = i % steps.length;
+      const octave = Math.floor(i / steps.length) % OCTAVE_SPAN;
+      noteFrequencies[letter] = BASE_NOTE * Math.pow(2, (steps[degree] + 12 * octave) / 12);
+    });
+  }
+
+  /* ---------- Painting -------------------------------------------------- */
+
+  /* Placement works in passes. The grid is sized so that one blob per cell
+     covers the canvas exactly once, and the cells are visited in an order that
+     stays evenly spread at every count — so the picture looks balanced after
+     three letters and is full after a complete pass. Only once every cell has
+     been used does a new pass begin and marks start layering over each other. */
+  let gridCols, gridRows, cellOrder = [], passIndex = 0;
+
+  function buildGrid() {
+    const radius = Math.min(logicalWidth, logicalHeight) * BLOB_RADIUS_FRACTION;
+    const spacing = radius * SIGMA_FACTOR * SPACING_SIGMAS;
+    gridCols = Math.max(2, Math.round(logicalWidth / spacing));
+    gridRows = Math.max(2, Math.round(logicalHeight / spacing));
+    cellOrder = buildSpreadOrder();
+    passIndex = 0;
+  }
+
+  /* Farthest-point ordering: start near the middle, then repeatedly take the
+     cell furthest from everything placed so far. */
+  function buildSpreadOrder() {
+    const centers = [];
+    for (let y = 0; y < gridRows; y++) {
+      for (let x = 0; x < gridCols; x++) {
+        centers.push({
+          x: (x + 0.5) / gridCols * logicalWidth,
+          y: (y + 0.5) / gridRows * logicalHeight
+        });
+      }
+    }
+
+    const order = [];
+    const used = new Array(centers.length).fill(false);
+    const midX = logicalWidth / 2, midY = logicalHeight / 2;
+
+    let start = 0, bestToMid = Infinity;
+    centers.forEach((c, i) => {
+      const d = (c.x - midX) ** 2 + (c.y - midY) ** 2;
+      if (d < bestToMid) { bestToMid = d; start = i; }
+    });
+    order.push(start);
+    used[start] = true;
+
+    // Distance to the nearest already-chosen cell, updated incrementally.
+    const nearest = centers.map(c => (c.x - centers[start].x) ** 2 + (c.y - centers[start].y) ** 2);
+
+    while (order.length < centers.length) {
+      let pick = -1, best = -1;
+      for (let i = 0; i < centers.length; i++) {
+        if (!used[i] && nearest[i] > best) { best = nearest[i]; pick = i; }
+      }
+      order.push(pick);
+      used[pick] = true;
+      for (let i = 0; i < centers.length; i++) {
+        if (used[i]) continue;
+        const d = (centers[i].x - centers[pick].x) ** 2 + (centers[i].y - centers[pick].y) ** 2;
+        if (d < nearest[i]) nearest[i] = d;
+      }
+    }
+    return order;
+  }
+
+  function pickBlobCenter() {
+    const cell = cellOrder[passIndex % cellOrder.length];
+    passIndex++;
+    const gx = cell % gridCols, gy = Math.floor(cell / gridCols);
+    // A little jitter keeps it from reading as a grid, but not enough to leave holes.
+    const jx = (Math.random() - 0.5) * 0.22;
+    const jy = (Math.random() - 0.5) * 0.22;
+    return {
+      nx: Math.min(1, Math.max(0, (gx + 0.5 + jx) / gridCols)),
+      ny: Math.min(1, Math.max(0, (gy + 0.5 + jy) / gridRows))
+    };
+  }
+
+  /* Pigment field.
+     Rather than compositing each blob onto the canvas, every letter deposits
+     pigment into an accumulation buffer: a running sum of colour weighted by
+     how much pigment landed there. A pixel's final colour is that weighted
+     average, so two letters overlapping give the *mix* of the two — the way
+     wet paint behaves — instead of multiply's slide toward mud. */
+  let accR, accG, accB, accW, imageData;
+
+  function initBuffers() {
+    const n = logicalWidth * logicalHeight;
+    accR = new Float32Array(n);
+    accG = new Float32Array(n);
+    accB = new Float32Array(n);
+    accW = new Float32Array(n);
+    imageData = ctx.createImageData(logicalWidth, logicalHeight);
+  }
+
+  function clearBuffers() {
+    accR.fill(0); accG.fill(0); accB.fill(0); accW.fill(0);
+  }
+
+  function depositStroke(stroke, index) {
+    const mood = MOODS[currentMood];
+    const cx = stroke.nx * logicalWidth;
+    const cy = stroke.ny * logicalHeight;
+
+    const hex = letterColors[stroke.letter];
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+
+    // A vivid colour reads as larger than a muted one painted to the same
+    // radius, so pull the vivid ones in to even out their visual weight.
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    const chroma = mx === 0 ? 0 : (mx - mn) / mx;
+    const vividScale = Math.min(1.10, Math.max(0.84, 1 - 0.55 * (chroma - 0.55)));
+
+    const radius = Math.min(logicalWidth, logicalHeight) * BLOB_RADIUS_FRACTION * vividScale;
+
+    // Once the canvas is covered, further letters glaze over the wash instead
+    // of splashing onto it — that keeps a long name from going lumpy.
+    const pass = cellOrder.length ? Math.floor(index / cellOrder.length) : 0;
+    const strength = mood.pigment / (1 + 1.15 * pass);
+
+    const sigma = radius * SIGMA_FACTOR;
+    const sigmaSq2 = 2 * sigma * sigma;
+    const reach = sigma * 3;                       // where the gaussian tail dies out
+    const reachSq = reach * reach;
+
+    // The wobble is sin(3θ+p1) and sin(5θ+p2), but calling atan2 and sin per
+    // pixel is far too slow on the wide canvas. Multiple-angle identities get
+    // the same values from sinθ and cosθ, which one sqrt already gives us.
+    const c1 = Math.cos(stroke.p1), s1 = Math.sin(stroke.p1);
+    const c2 = Math.cos(stroke.p2), s2 = Math.sin(stroke.p2);
+
+    let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+
+    function splat(ccx, ccy) {
+      const x0 = Math.max(0, Math.floor(ccx - reach));
+      const x1 = Math.min(logicalWidth - 1, Math.ceil(ccx + reach));
+      const y0 = Math.max(0, Math.floor(ccy - reach));
+      const y1 = Math.min(logicalHeight - 1, Math.ceil(ccy + reach));
+      if (x1 < x0 || y1 < y0) return;                 // this copy misses the canvas
+
+      if (x0 < bx0) bx0 = x0;
+      if (y0 < by0) by0 = y0;
+      if (x1 > bx1) bx1 = x1;
+      if (y1 > by1) by1 = y1;
+
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const dx = x + 0.5 - ccx, dy = y + 0.5 - ccy;
+          const d2raw = dx * dx + dy * dy;
+          if (d2raw > reachSq) continue;   // bounds are a square; the wash is round
+          const d = Math.sqrt(d2raw);
+          const s = d > 0 ? dy / d : 0;
+          const c = d > 0 ? dx / d : 1;
+
+          const ss = s * s, cc = c * c;
+          const sin3 = s * (3 - 4 * ss),        cos3 = c * (4 * cc - 3);
+          const sin5 = s * (16 * ss * ss - 20 * ss + 5);
+          const cos5 = c * (16 * cc * cc - 20 * cc + 5);
+
+          const wob = 1 + 0.17 * (sin3 * c1 + cos3 * s1)
+                        + 0.10 * (sin5 * c2 + cos5 * s2);
+
+          const w = strength * Math.exp(-(d2raw / (wob * wob)) / sigmaSq2);
+          if (w < 0.003) continue;
+          const i = y * logicalWidth + x;
+          accR[i] += r * w; accG[i] += g * w; accB[i] += b * w; accW[i] += w;
+        }
+      }
+    }
+
+    /* Reflect the wash back off the four edges. Paint that would spill past a
+       border folds inward instead of being lost, which is what stops the
+       corners coming out thinner than the middle. Copies that don't reach the
+       canvas cost nothing — splat() rejects them on the bounds check. */
+    const mirrorX = [cx, -cx, 2 * logicalWidth - cx];
+    const mirrorY = [cy, -cy, 2 * logicalHeight - cy];
+    for (const X of mirrorX) for (const Y of mirrorY) splat(X, Y);
+
+    return bx1 < bx0 ? null : { x0: bx0, y0: by0, x1: bx1, y1: by1 };
+  }
+
+  /* Recomposites a region only. A single keystroke passes the bounding box it
+     touched, which keeps the wide canvas responsive. */
+  function composite(box) {
+    const paper = MOODS[currentMood].ui.paper;
+    const pr = parseInt(paper.slice(1, 3), 16);
+    const pg = parseInt(paper.slice(3, 5), 16);
+    const pb = parseInt(paper.slice(5, 7), 16);
+
+    const x0 = box ? box.x0 : 0, x1 = box ? box.x1 : logicalWidth - 1;
+    const y0 = box ? box.y0 : 0, y1 = box ? box.y1 : logicalHeight - 1;
+    const d = imageData.data;
+
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const i = y * logicalWidth + x;
+        const w = accW[i];
+        const o = i * 4;
+        d[o + 3] = 255;
+        if (w <= 0.0001) { d[o] = pr; d[o + 1] = pg; d[o + 2] = pb; continue; }
+
+        // Colour is the weighted mean of everything deposited here...
+        const cr = accR[i] / w, cg = accG[i] / w, cb = accB[i] / w;
+        // ...and density saturates, so extra layers deepen the wash toward full
+        // opacity but can never push it past the pigment colour into black.
+        const a = 1 - Math.exp(-w * 2.3);
+        d[o]     = pr + (cr - pr) * a;
+        d[o + 1] = pg + (cg - pg) * a;
+        d[o + 2] = pb + (cb - pb) * a;
+      }
+    }
+    ctx.putImageData(imageData, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+  }
+
+  function repaint() {
+    buildGrid();
+    clearBuffers();
+    strokes.forEach((s, i) => depositStroke(s, i));
+    composite();
+    // Resume the pass where the existing marks left off, so undo and mood
+    // changes don't restart the fill.
+    passIndex = strokes.length;
+  }
+
+  function addLetter(letter) {
+    const { nx, ny } = pickBlobCenter();
+    const stroke = {
+      letter, nx, ny,
+      p1: Math.random() * Math.PI * 2,
+      p2: Math.random() * Math.PI * 2
+    };
+    strokes.push(stroke);
+    composite(depositStroke(stroke, strokes.length - 1));
+  }
+
+  function undoLetter() {
+    if (!strokes.length) return;
+    strokes.pop();
+    repaint();
+  }
+
+  function clearCanvas() {
+    strokes = [];
+    repaint();
+  }
+
+  function setUpCanvas() {
+    logicalWidth = CANVAS.w * CANVAS.ss;
+    logicalHeight = CANVAS.h * CANVAS.ss;
+    canvas.width = logicalWidth;
+    canvas.height = logicalHeight;
+    canvas.style.width = CANVAS.displayW + 'px';
+    canvas.style.aspectRatio = `${CANVAS.w} / ${CANVAS.h}`;
+    canvas.style.height = 'auto';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    initBuffers();
+    repaint();
+  }
+
+  function downloadImage() {
+    let source = canvas;
+
+    // The wash is painted supersampled; the file is saved at 48 x 48.
+    if (CANVAS.ss > 1) {
+      const out = document.createElement('canvas');
+      out.width = CANVAS.w;
+      out.height = CANVAS.h;
+      const octx = out.getContext('2d');
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(canvas, 0, 0, CANVAS.w, CANVAS.h);
+      source = out;
+    }
+
+    const link = document.createElement('a');
+    link.download = `chroma-keys-${currentMood}-${Date.now()}.png`;
+    link.href = source.toDataURL('image/png');
+    link.click();
+  }
+
+  /* ---------- Theming --------------------------------------------------- */
+
+  function applyMoodStyles() {
+    const mood = MOODS[currentMood];
+    const root = document.documentElement.style;
+    root.setProperty('--bg', mood.ui.bg);
+    root.setProperty('--canvas-bg', mood.ui.paper);
+    root.setProperty('--canvas-border', mood.ui.border);
+    root.setProperty('--text', mood.ui.text);
+    root.setProperty('--accent', mood.ui.accent);
+    root.setProperty('--accent-text', mood.ui.accentText);
+    root.setProperty('--shadow', mood.ui.shadow);
+    root.setProperty('--text-dim', mood.dark ? 'rgba(255,255,255,0.52)' : 'rgba(0,0,0,0.5)');
+    root.setProperty('--glass', mood.dark ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.6)');
+    root.setProperty('--glass-border', mood.dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.08)');
+    root.setProperty('--chip-bg', mood.dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.5)');
+  }
+
+  function applyMood(moodKey) {
+    currentMood = moodKey;
+    applyMoodStyles();
+    letterColors = buildPalette();
+    renderColorKey();
+    repaint();          // existing artwork is recolored into the new mood
+    updateChips();
+    savePrefs();
+  }
+
+  /* ---------- Audio ----------------------------------------------------- */
+
+  function createReverb(ac) {
+    const convolver = ac.createConvolver();
+    const rate = ac.sampleRate;
+    const length = Math.floor(rate * 2.2);
+    const impulse = ac.createBuffer(2, length, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.5);
+      }
+    }
+    convolver.buffer = impulse;
+    return convolver;
+  }
+
+  function ensureAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    reverbNode = createReverb(audioCtx);
+    const reverbOut = audioCtx.createGain();
+    reverbOut.gain.value = 0.9;
+    dryGain = audioCtx.createGain();
+    dryGain.gain.value = 0.72;
+    reverbNode.connect(reverbOut);
+    reverbOut.connect(audioCtx.destination);
+    dryGain.connect(audioCtx.destination);
+  }
+
+  function playNote(letter) {
+    ensureAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const voice = TIMBRES[currentTimbre];
+    const freq = noteFrequencies[letter];
+    const now = audioCtx.currentTime;
+
+    const lowpass = audioCtx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = voice.cutoff;
+    lowpass.Q.value = 0.3;
+
+    const highpass = audioCtx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.value = 110;
+
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(0, now);
+    master.gain.linearRampToValueAtTime(voice.gain, now + voice.attack);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + voice.attack + voice.release);
+
+    lowpass.connect(highpass);
+    highpass.connect(master);
+    master.connect(dryGain);
+
+    // Reverb send is per-note so each voice carries its own amount of space.
+    const send = audioCtx.createGain();
+    send.gain.value = voice.reverb;
+    master.connect(send);
+    send.connect(reverbNode);
+
+    const stopAt = now + voice.duration + voice.attack;
+    voice.partials.forEach(p => {
+      const osc = audioCtx.createOscillator();
+      osc.type = p.t;
+      osc.frequency.value = freq * p.r;
+      if (p.d) osc.detune.value = p.d;
+      const g = audioCtx.createGain();
+      g.gain.value = p.g;
+      osc.connect(g);
+      g.connect(lowpass);
+      osc.start(now);
+      osc.stop(stopAt);
+      osc.onended = () => { try { osc.disconnect(); g.disconnect(); } catch (e) {} };
+    });
+
+    setTimeout(() => {
+      try { lowpass.disconnect(); highpass.disconnect(); master.disconnect(); send.disconnect(); } catch (e) {}
+    }, (voice.duration + voice.attack + 0.5) * 1000);
+  }
+
+  /* ---------- Panel rendering ------------------------------------------ */
+
+  function renderColorKey() {
+    keyList.innerHTML = '';
+    LETTERS.forEach(letter => {
+      const item = document.createElement('div');
+      item.className = 'key-item';
+
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = letterColors[letter];
+
+      const label = document.createElement('span');
+      label.textContent = letter;
+
+      item.appendChild(swatch);
+      item.appendChild(label);
+      keyList.appendChild(item);
+    });
+  }
+
+  function buildChipRow(container, entries, getCurrent, onPick, decorate) {
+    container.innerHTML = '';
+    Object.entries(entries).forEach(([key, def]) => {
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.dataset.key = key;
+      if (decorate) decorate(btn, key, def); else btn.textContent = def.label;
+      btn.addEventListener('click', () => onPick(key));
+      container.appendChild(btn);
+    });
+  }
+
+  function updateChips() {
+    const mark = (row, current) => row.querySelectorAll('.chip')
+      .forEach(b => b.classList.toggle('active', b.dataset.key === current));
+    mark(moodRow, currentMood);
+    mark(scaleRow, currentScale);
+    mark(timbreRow, currentTimbre);
+  }
+
+  /* ---------- Persistence ----------------------------------------------- */
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        mood: currentMood, scale: currentScale, timbre: currentTimbre,
+        seed: seedOverride, splash: SIGMA_FACTOR
+      }));
+    } catch (e) { /* private browsing — preferences just won't stick */ }
+  }
+
+  function loadPrefs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      if (MOODS[saved.mood]) currentMood = saved.mood;
+      if (SCALES[saved.scale]) currentScale = saved.scale;
+      if (TIMBRES[saved.timbre]) currentTimbre = saved.timbre;
+      if (typeof saved.seed === 'number') seedOverride = saved.seed;
+      if (typeof saved.splash === 'number' && saved.splash >= 0.3 && saved.splash <= 0.9) {
+        SIGMA_FACTOR = saved.splash;
+      }
+    } catch (e) { /* ignore malformed state */ }
+  }
+
+  /* ---------- Wiring ---------------------------------------------------- */
+
+  typeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace') { undoLetter(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
+      const letter = e.key.toUpperCase();
+      addLetter(letter);
+      playNote(letter);
+    }
+  });
+
+  seedHexInput.addEventListener('input', () => {
+    const val = seedHexInput.value.trim();
+    if (/^#?[0-9a-fA-F]{6}$/.test(val)) {
+      const hex = val.startsWith('#') ? val : '#' + val;
+      seedOverride = hexToHsl(hex)[0];
+      letterColors = buildPalette();
+      renderColorKey();
+      repaint();
+      savePrefs();
+    }
+  });
+
+  splashSize.addEventListener('input', () => {
+    SIGMA_FACTOR = parseFloat(splashSize.value);
+    splashValue.textContent = SIGMA_FACTOR.toFixed(2);
+    // Existing marks keep their positions and are simply re-rendered at the new
+    // size, so you can watch one picture change instead of comparing two.
+    repaint();
+    savePrefs();
+  });
+
+  resetPaletteBtn.addEventListener('click', () => {
+    seedOverride = null;
+    seedHexInput.value = '';
+    letterColors = buildPalette();
+    renderColorKey();
+    repaint();
+    savePrefs();
+    typeInput.focus();
+  });
+
+  settingsHandle.addEventListener('click', () => {
+    const open = settingsWrapper.classList.toggle('open');
+    settingsHandle.setAttribute('aria-expanded', String(open));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!settingsWrapper.contains(e.target)) settingsWrapper.classList.remove('open');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') settingsWrapper.classList.remove('open');
+  });
+
+  clearBtn.addEventListener('click', () => { clearCanvas(); typeInput.focus(); });
+  downloadBtn.addEventListener('click', downloadImage);
+
+  loadPrefs();
+
+  buildChipRow(moodRow, MOODS, () => currentMood, applyMood, (btn, key, def) => {
+    btn.classList.add('mood-chip');
+    const dot = document.createElement('span');
+    dot.className = 'mood-dot';
+    dot.style.background = def.ui.accent;
+    btn.appendChild(dot);
+    btn.appendChild(document.createTextNode(def.label));
+  });
+
+  buildChipRow(scaleRow, SCALES, () => currentScale, (key) => {
+    currentScale = key; buildNotes(); updateChips(); savePrefs(); typeInput.focus();
+  });
+
+  buildChipRow(timbreRow, TIMBRES, () => currentTimbre, (key) => {
+    currentTimbre = key; updateChips(); savePrefs();
+    playNote('K');   // preview the voice you just picked
+    typeInput.focus();
+  });
+
+  splashSize.value = SIGMA_FACTOR;
+  splashValue.textContent = SIGMA_FACTOR.toFixed(2);
+
+  applyMoodStyles();
+  letterColors = buildPalette();
+  buildNotes();
+  setUpCanvas();
+  renderColorKey();
+  updateChips();
+  typeInput.focus();
+</script>
+
+</body>
+</html>

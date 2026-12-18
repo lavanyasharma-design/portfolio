@@ -1,0 +1,398 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { PixelIcon } from './pixelIcons'
+import { rng, stroke, STAMPS } from './crayon'
+import { STEPS, BOX } from './portrait'
+import { ALBUMS, BOOKS, POEMS, PHOTOS, TIPS, INSTAGRAM } from './playContent'
+import { sfx, setSound, soundOn } from './playSound'
+import { AlbumView, BookView, PoemView, PhotoView, ChromaView } from './PlayViews'
+import { mountPhotoCaptions } from '../about/photoCaption'
+import './PlayWindow.css'
+
+/*
+ * The play page's window (hers, 2026-12-17): Tux Paint's layout in the site's colours. Tools down the left
+ * switch what the canvas shows (her portrait, a blank canvas, albums, photos, poems, Chroma Keys, books);
+ * the right column lists the open section's items (or brushes and stamps when drawing); the colours along
+ * the bottom paint; the butterfly gives tips on the last line, where the sound switch sits (off at first).
+ * Visitors can draw on her portrait or a blank canvas, then save the drawing or send it to her (api/).
+ */
+
+const COLOURS = [
+  '#1a1a1a', '#616161', '#ffffff', '#6729ae', '#b892ff', '#e8dbff', '#46b2d7', '#d7f5ff',
+  '#ff33d0', '#ff9fe5', '#ffd3f5', '#ffd84a', '#9be3a1', '#ff9f6b', '#f3c7a5', '#6b4430',
+]
+const BRUSHES = [
+  { id: 'dot1', size: 0.012 }, { id: 'dot2', size: 0.028 }, { id: 'dot3', size: 0.055 },
+  { id: 'star', stamp: 'star' }, { id: 'heart', stamp: 'heart' }, { id: 'flower', stamp: 'flower' },
+  { id: 'swirl', stamp: 'swirl' }, { id: 'sparkle', stamp: 'sparkle' },
+  { id: 'rainbow', size: 0.04, rainbow: true }, { id: 'moon', stamp: 'moon' },
+]
+// `tip`: her words for each tool, in small letters, shown beside the pointer on desktop (hers, 2026-12-18)
+const TOOLS = [
+  { id: 'me', label: 'Me', tip: 'hello!' }, { id: 'paint', label: 'Paint', tip: 'lfg bob ross' },
+  { id: 'albums', label: 'Albums', tip: 'albums i love' }, { id: 'photos', label: 'Photos', tip: 'my visual memoirs' },
+  { id: 'poems', label: 'Poems', tip: 'poems i wrote' }, { id: 'books', label: 'Books', tip: 'books i adore' },
+  { id: 'chroma', label: 'Chroma Keys', tip: 'vibecoded experiment' }, { id: 'eraser', label: 'Eraser', tip: 'it’s ok' },
+  { id: 'undo', label: 'Undo', action: true, tip: 'go ahead' }, { id: 'new', label: 'New', action: true, tip: 'always good' },
+  { id: 'save', label: 'Save', action: true, tip: 'a copy for you' }, { id: 'send', label: 'Send', action: true, tip: 'share it with me!' },
+]
+// the rainbow crayon steps through these as it moves, a colour every few points
+const RAINBOW = ['#ff5fa8', '#ff9f6b', '#ffd84a', '#9be3a1', '#46b2d7', '#b892ff']
+const rainbowAt = (i) => RAINBOW[Math.floor(i / 4) % RAINBOW.length]
+const DRAW = new Set(['me', 'paint', 'eraser'])
+const RIGHT_LABEL = { me: 'Brushes', paint: 'Brushes', eraser: 'Brushes', albums: 'Albums', photos: 'Photos', poems: 'Poems', books: 'Books', chroma: 'Chroma Keys' }
+const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// the portrait, drawn once into its own picture at a fixed size and scaled onto the canvas after that
+let portrait = null
+function portraitCanvas() {
+  if (portrait) return portrait
+  const c = document.createElement('canvas')
+  const S = 2
+  c.width = BOX.w * S; c.height = BOX.h * S
+  const g = c.getContext('2d')
+  g.setTransform(S, 0, 0, S, 0, 0)
+  portrait = { canvas: c, ctx: g, done: 0, rand: rng(20261217) }
+  return portrait
+}
+function drawPortraitSteps(n) {
+  const p = portraitCanvas()
+  while (p.done < Math.min(n, STEPS.length)) STEPS[p.done++](p.ctx, p.rand)
+  return p.done >= STEPS.length
+}
+
+function PlayWindow() {
+  // a fresh portrait each time the play page opens, so it draws itself again for every visit (hers, 2026-12-18)
+  useState(() => { portrait = null })
+  const [tool, setTool] = useState('me')
+  const [surface, setSurface] = useState('me')           // which drawing the canvas shows: 'me' or 'paint'
+  const [brush, setBrush] = useState(BRUSHES[1])
+  const [colour, setColour] = useState('#ff33d0')
+  const [pick, setPick] = useState({ albums: 0, photos: 0, poems: 0, books: 0 })
+  const [tip, setTip] = useState(null)
+  const [sound, setSoundState] = useState(soundOn())
+  const [sent, setSent] = useState(0)
+  const [, bump] = useState(0)
+
+  const win = useRef(null), area = useRef(null), base = useRef(null), ink = useRef(null), list = useRef(null)
+  const ops = useRef({ me: [], paint: [] })
+  const live = useRef(null)
+  const size = useRef({ w: 1, h: 1, dpr: 1 })
+  const tipTimer = useRef(0)
+
+  const drawing = DRAW.has(tool)
+  const say = useCallback((text, ms = 3200) => {
+    clearTimeout(tipTimer.current)
+    setTip(text)
+    if (ms) tipTimer.current = setTimeout(() => setTip(null), ms)
+  }, [])
+
+  // her words for each tool ride beside the pointer, as the About photos' captions do (in pink here)
+  useEffect(() => mountPhotoCaptions(win.current, { item: '.pw-tool[data-caption]', className: 'pw-cursor' }), [])
+
+  /* ---------- painting the canvases ---------- */
+
+  const paintBase = useCallback(() => {
+    const c = base.current
+    if (!c) return
+    const { w, h, dpr } = size.current
+    const g = c.getContext('2d')
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    g.fillStyle = '#fff'
+    g.fillRect(0, 0, c.width, c.height)
+    if (surface === 'me') {
+      const s = Math.min(w / BOX.w, h / BOX.h) * 0.98
+      const ox = (w - BOX.w * s) / 2, oy = (h - BOX.h * s) / 2
+      g.drawImage(portraitCanvas().canvas, ox * dpr, oy * dpr, BOX.w * s * dpr, BOX.h * s * dpr)
+    }
+  }, [surface])
+
+  const replay = useCallback((op, g) => {
+    const { w, h } = size.current
+    const r = rng(op.seed)
+    if (op.stamp) STAMPS[op.stamp](g, op.x * w, op.y * h, op.s * h, r, op.colour)
+    else if (op.rainbow) {
+      // segment by segment, as it was drawn live
+      const P = op.pts.map(([x, y]) => [x * w, y * h])
+      let carry = stroke(g, [P[0]], { colour: rainbowAt(0), size: Math.max(2, op.size * h), rand: r, wobble: 0.4 })
+      for (let i = 1; i < P.length; i++) carry = stroke(g, [P[i - 1], P[i]], { colour: rainbowAt(i), size: Math.max(2, op.size * h), rand: r, wobble: 0.4, carry })
+    }
+    else stroke(g, op.pts.map(([x, y]) => [x * w, y * h]), { colour: op.colour, size: Math.max(2, op.size * h), rand: r, erase: op.erase, wobble: 0.4 })
+  }, [])
+
+  const paintInk = useCallback(() => {
+    const c = ink.current
+    if (!c) return
+    const g = c.getContext('2d')
+    const { dpr } = size.current
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    g.clearRect(0, 0, c.width, c.height)
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ops.current[surface].forEach((op) => replay(op, g))
+  }, [surface, replay])
+
+  // sizing: the canvases follow the canvas area, at the screen's sharpness (at most 2x)
+  useLayoutEffect(() => {
+    if (!drawing) return
+    const el = area.current
+    const fit = () => {
+      const w = el.clientWidth, h = el.clientHeight
+      const dpr = Math.min(2, devicePixelRatio || 1)
+      size.current = { w, h, dpr }
+      for (const c of [base.current, ink.current]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr) }
+      paintBase(); paintInk()
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [drawing, paintBase, paintInk])
+
+  // her portrait draws itself when the page opens, a step every few frames; leaving and coming back carries on
+  // where it stopped (finishing it at once on cleanup made it never play in development, which runs effects twice)
+  useEffect(() => {
+    if (!drawing || surface !== 'me') return
+    if (reduce()) { drawPortraitSteps(Infinity); paintBase(); return }
+    let raf = 0, n = portraitCanvas().done, last = 0
+    const tick = (t) => {
+      if (t - last > 70) { last = t; n += 1; const done = drawPortraitSteps(n); paintBase(); if (done) return }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [drawing, surface, paintBase])
+
+  /* ---------- drawing ---------- */
+
+  // where the pointer is on the canvas, in its own pixels; on an upright phone the window is turned a
+  // quarter (PlayWindow.css), so the axes swap
+  const local = (e) => {
+    const r = ink.current.getBoundingClientRect()
+    const turned = getComputedStyle(win.current).getPropertyValue('--turned').trim() === '1'
+    return turned ? [e.clientY - r.top, r.right - e.clientX] : [e.clientX - r.left, e.clientY - r.top]
+  }
+
+  const down = (e) => {
+    if (e.button > 0) return
+    e.preventDefault()
+    ink.current.setPointerCapture(e.pointerId)
+    const { w, h, dpr } = size.current
+    const [x, y] = local(e)
+    const g = ink.current.getContext('2d')
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const seed = (Math.random() * 1e9) | 0
+    if (brush.stamp && tool !== 'eraser') {
+      const op = { stamp: brush.stamp, x: x / w, y: y / h, s: 0.06, colour, seed }
+      ops.current[surface].push(op)
+      replay(op, g)
+      sfx('stamp')
+      bump((n) => n + 1)
+      return
+    }
+    const erase = tool === 'eraser'
+    const rainbow = !erase && !!brush.rainbow
+    const op = { pts: [[x / w, y / h]], colour, size: erase ? 0.06 : (brush.size ?? 0.028), erase, rainbow, seed }
+    live.current = { op, rand: rng(seed), carry: 0, g }
+    live.current.carry = stroke(g, [[x, y]], { colour: rainbow ? rainbowAt(0) : colour, size: Math.max(2, op.size * h), rand: live.current.rand, erase, wobble: 0.4 })
+  }
+  const move = (e) => {
+    const L = live.current
+    if (!L) return
+    const { w, h } = size.current
+    const [x, y] = local(e)
+    const prev = L.op.pts.at(-1)
+    L.op.pts.push([x / w, y / h])
+    L.carry = stroke(L.g, [[prev[0] * w, prev[1] * h], [x, y]], { colour: L.op.rainbow ? rainbowAt(L.op.pts.length - 1) : L.op.colour, size: Math.max(2, L.op.size * h), rand: L.rand, erase: L.op.erase, wobble: 0.4, carry: L.carry })
+    sfx(L.op.erase ? 'erase' : 'scratch')
+  }
+  const up = () => {
+    const L = live.current
+    if (!L) return
+    live.current = null
+    ops.current[surface].push(L.op)
+    // replay it, so what's on screen is exactly what an undo or a resize will draw
+    paintInk()
+    bump((n) => n + 1)
+  }
+
+  /* ---------- the drawing, as a picture ---------- */
+
+  const picture = (maxW) => {
+    const { w, h } = size.current
+    const k = Math.min(1, maxW / w)
+    const c = document.createElement('canvas')
+    c.width = Math.round(w * k); c.height = Math.round(h * k)
+    const g = c.getContext('2d')
+    g.drawImage(base.current, 0, 0, c.width, c.height)
+    g.drawImage(ink.current, 0, 0, c.width, c.height)
+    return c
+  }
+
+  const save = () => {
+    const a = document.createElement('a')
+    a.download = surface === 'me' ? 'lavanya-and-me.png' : 'my-drawing-for-lavanya.png'
+    a.href = picture(2400).toDataURL('image/png')
+    a.click()
+    sfx('save'); say(TIPS.saved)
+  }
+
+  const send = async () => {
+    if (performance.now() - sent < 15000) { say(TIPS.sent); return }
+    sfx('send'); say(TIPS.sending, 0)
+    try {
+      const res = await fetch('/api/send-drawing', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ image: picture(1400).toDataURL('image/png'), on: surface }),
+      })
+      if (!res.ok) throw new Error(String(res.status))
+      setSent(performance.now()); say(TIPS.sent, 5000)
+    } catch { say(TIPS.sendFailed, 6000) }
+  }
+
+  /* ---------- tools ---------- */
+
+  const choose = (id) => {
+    const t = TOOLS.find((x) => x.id === id)
+    if (t.action) {
+      if (!drawing) { setTool(surface) }
+      if (id === 'undo') { ops.current[surface].pop(); paintInk(); sfx('undo'); bump((n) => n + 1) }
+      if (id === 'new') { ops.current.paint = []; setSurface('paint'); setTool('paint'); if (surface === 'paint') paintInk(); sfx('new'); say(TIPS.cleared) }
+      if (id === 'save' || id === 'send') {
+        if (!ops.current[surface].length && surface === 'paint') { say(TIPS.empty); return }
+        if (id === 'save') save(); else send()
+      }
+      return
+    }
+    if (id === 'me' || id === 'paint') setSurface(id)
+    setTool(id)
+    setTip(null)
+    sfx('tool')
+  }
+
+  const chooseColour = (c) => {
+    setColour(c)
+    if (!drawing) { setTool(surface) }
+    else if (tool === 'eraser') setTool(surface)
+    sfx('colour')
+  }
+
+  const toggleSound = () => {
+    const next = !sound
+    setSound(next); setSoundState(next)
+    say(next ? TIPS.soundOn : TIPS.soundOff, 1600)
+    if (next) setTimeout(() => sfx('colour'), 30)
+  }
+
+  const scrollList = (dir) => {
+    const el = list.current
+    el.scrollBy({ top: dir * el.clientHeight * 0.75, behavior: reduce() ? 'auto' : 'smooth' })
+  }
+
+  const empty = !ops.current[surface].length
+  const disabled = { undo: empty, save: surface === 'paint' && empty, send: surface === 'paint' && empty }
+
+  /* ---------- the right column ---------- */
+
+  let items = null
+  if (drawing) {
+    items = BRUSHES.map((b) => (
+      <button key={b.id} type="button" className="pw-btn" aria-pressed={brush.id === b.id && tool !== 'eraser'} aria-label={b.stamp ? `${b.stamp} stamp` : b.rainbow ? 'rainbow crayon' : `crayon, size ${b.id.slice(-1)}`}
+        onClick={() => { setBrush(b); if (tool === 'eraser') setTool(surface); sfx('tool') }}>
+        <PixelIcon name={b.id} />
+      </button>
+    ))
+  } else if (tool === 'albums' || tool === 'books' || tool === 'photos') {
+    const src = { albums: ALBUMS, books: BOOKS, photos: PHOTOS }[tool]
+    items = src.map((x, i) => (
+      <button key={x.id} type="button" className={`pw-btn pw-thumb ${tool}`} aria-pressed={pick[tool] === i} aria-label={x.caption ?? `${x.title}, ${x.artist ?? x.author}`}
+        onClick={() => { setPick({ ...pick, [tool]: i }); sfx('item') }}>
+        <img src={x.src} alt="" loading="lazy" decoding="async" />
+      </button>
+    ))
+  } else if (tool === 'poems') {
+    const src = POEMS
+    items = src.map((x, i) => (
+      <button key={x.id} type="button" className="pw-btn pw-named" aria-pressed={pick[tool] === i}
+        onClick={() => { setPick({ ...pick, [tool]: i }); sfx('item') }}>
+        <PixelIcon name="poems" />
+        <span>{x.title}</span>
+      </button>
+    ))
+  } else {
+    items = Array.from({ length: 8 }, (_, i) => <span key={i} className="pw-btn pw-blank" aria-hidden="true" />)
+  }
+
+  /* ---------- the canvas ---------- */
+
+  let view = null
+  if (drawing) {
+    view = (
+      <>
+        <canvas ref={base} className="pw-canvas" aria-hidden="true" />
+        <canvas ref={ink} className="pw-canvas pw-ink" role="img"
+          aria-label={surface === 'me' ? 'A crayon drawing of Lavanya waving, which you can draw on' : 'A blank canvas to draw on'}
+          data-tool={tool} data-stamp={brush.stamp ? '' : undefined}
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+      </>
+    )
+  } else if (tool === 'albums') view = <AlbumView album={ALBUMS[pick.albums]} />
+  else if (tool === 'books') view = <BookView book={BOOKS[pick.books]} />
+  else if (tool === 'poems') view = <PoemView poem={POEMS[pick.poems]} instagram={INSTAGRAM} />
+  else if (tool === 'photos') view = <PhotoView photo={PHOTOS[pick.photos]} />
+  else if (tool === 'chroma') view = <ChromaView />
+
+  return (
+    <section ref={win} className="pw" aria-label="Lavanya’s quests: everything I love outside product design">
+      <div className="pw-title">
+        <span className="pw-dots" aria-hidden="true"><i /><i /><i /></span>
+        <span>Lavanya’s quests</span>
+      </div>
+      <div className="pw-body">
+        <div className="pw-left">
+          <span className="pw-pill">Tools</span>
+          <div className="pw-grid">
+            {TOOLS.map((t) => (
+              <button key={t.id} type="button" className={t.label.includes(' ') ? 'pw-btn pw-tool two' : 'pw-btn pw-tool'} disabled={disabled[t.id]} data-caption={t.tip}
+                aria-pressed={t.action ? undefined : tool === t.id}
+                onClick={() => choose(t.id)}>
+                <PixelIcon name={t.id} />
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="pw-area" ref={area} data-view={drawing ? 'draw' : tool}>{view}</div>
+
+        <div className="pw-right">
+          <span className="pw-pill">{RIGHT_LABEL[tool]}</span>
+          <button type="button" className="pw-arrow" aria-label="scroll up" onClick={() => scrollList(-1)}><PixelIcon name="up" /></button>
+          <div className="pw-grid pw-list" ref={list}>{items}</div>
+          <button type="button" className="pw-arrow" aria-label="scroll down" onClick={() => scrollList(1)}><PixelIcon name="down" /></button>
+        </div>
+
+        <div className="pw-colours">
+          <span className="pw-pill">Colours</span>
+          <div className="pw-swatches">
+            {COLOURS.map((c) => (
+              <button key={c} type="button" className="pw-btn pw-colour" aria-label={`colour ${c}`}
+                aria-pressed={drawing && tool !== 'eraser' && colour === c} onClick={() => chooseColour(c)}>
+                <i style={{ background: c }} />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="pw-tip">
+          <img className="pw-bfly" src="/assets/butterfly.png" alt="" width="669" height="373" decoding="async" />
+          <p aria-live="polite">{tip ?? TIPS[tool]}</p>
+          <button type="button" className="pw-sound" aria-pressed={sound} onClick={toggleSound}>
+            <PixelIcon name={sound ? 'soundOn' : 'soundOff'} />
+            <span>{sound ? 'sound on' : 'sound off'}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default PlayWindow
