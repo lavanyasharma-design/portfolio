@@ -248,7 +248,11 @@ function playNote(soundId, midi, when, level) {
   track(c.stop, c.end);
 }
 
-function canPlay() { return ctx && !muted && ready && ctx.state === 'running'; }
+// A place plays as soon as audio runs and *its own* recordings are in (2026-12-19: everything used to wait for every
+// recording, which wait in turn for the page's pictures, up to 10 s; on a phone's first visit the handpans, which need
+// no recordings at all, stayed silent until a reload had the pictures cached). The butterfly's piano still waits.
+const hasAll = (list) => list.every(([f, k]) => buffers[f]?.[k]);
+function canPlay(p) { return ctx && !muted && ctx.state === 'running' && hasAll(needs(p.sound, p.note, p.pattern)); }
 
 function playPattern(soundId, note, pattern) {
   const t = ctx.currentTime;
@@ -260,7 +264,7 @@ function playPattern(soundId, note, pattern) {
 // Plays a place (config PLACES). Returns false if sound wasn't ready (muted, locked, loading).
 export function playPlace(name) {
   const p = PLACES[name];
-  if (!p || !canPlay()) return false;
+  if (!p || !canPlay(p)) return false;
   const now = performance.now();
   if (now - (lastFired[name] || 0) < (p.countsOne ? LIMITS.butterflyRetriggerMs : LIMITS.retriggerMs)) return false;
   lastFired[name] = now;
