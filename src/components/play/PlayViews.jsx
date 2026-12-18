@@ -80,8 +80,9 @@ export function PoemView({ poem, instagram }) {
         <div className="pv-lines">
           {stanzas(poem.lines).map((s, i) => <p key={i}>{s.map((l, j) => <span key={j}>{l}</span>)}</p>)}
         </div>
+        {/* inside the page, so where the poem scrolls (a phone) it comes after the last line, not over the words */}
+        <a className="pv-handle" href={instagram.url} target="_blank" rel="noopener noreferrer">@{instagram.handle}</a>
       </div>
-      <a className="pv-handle" href={instagram.url} target="_blank" rel="noopener noreferrer">@{instagram.handle}</a>
     </div>
   )
 }

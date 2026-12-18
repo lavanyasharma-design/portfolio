@@ -298,6 +298,18 @@
   html.embed #canvas { width: auto !important; height: calc(100vh - 116px) !important; max-width: calc(100vw - 32px); box-shadow: 0 12px 32px var(--shadow); }
   html.embed #settingsWrapper { top: 12px; right: 12px; }
   html.embed #bottomBar { bottom: 12px; width: min(560px, calc(100vw - 24px)); }
+  /* a small window (a phone): a slimmer bar so "Type something..." shows whole (the input stays 16px, or iOS
+     zooms the page when it's tapped), the settings handle smaller and in the corner, clear of the canvas */
+  @media (max-width: 440px), (max-height: 320px) {
+    html.embed #page { padding: 28px 8px 60px; }
+    html.embed #canvas { height: calc(100vh - 88px) !important; max-width: calc(100vw - 16px); }
+    html.embed #bottomBar { bottom: 8px; width: calc(100vw - 16px); padding: 4px 4px 4px 12px; gap: 4px; border-radius: 12px; }
+    html.embed #typeInput { font-size: 16px; letter-spacing: 0; padding: 6px 0; }
+    html.embed #downloadBtn { padding: 6px 8px; font-size: 11px; border-radius: 8px; }
+    html.embed #clearBtn { padding: 6px 2px; font-size: 11px; }
+    html.embed #settingsWrapper { top: 4px; right: 4px; }
+    html.embed .settings-handle { padding: 4px 8px; font-size: 9px; border-radius: 8px; }
+  }
 </style>
 </head>
 <body>
