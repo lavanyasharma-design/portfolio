@@ -67,8 +67,9 @@ export function Statement({ children, as: Tag = 'p' }) {
  * only while on screen); without, a labelled placeholder holds its place.
  * kind: 'phone' (a phone clip in a single 4:5 panel; its caption sits beside it, as Mavis Lo's), 'wide' (a 2:1
  * picture), 'square', 'bare' (just the phone, no panel: the edge-case screens).
+ * long: a 1:2 panel on desktop, for phone screens three across (EMI Card's decision 01), so the UI stays readable.
  */
-export function Media({ kind = 'phone', src: wideSrc, srcPhone, poster: widePoster, posterPhone, label, caption, parallax = true }) {
+export function Media({ kind = 'phone', src: wideSrc, srcPhone, poster: widePoster, posterPhone, label, caption, parallax = true, long = false }) {
   // phones get the tall (4:5) recording when there is one: the 2:1 one leaves the phone tiny at 362 wide
   const phone = usePhone()
   const src = phone && srcPhone ? srcPhone : wideSrc
@@ -81,7 +82,7 @@ export function Media({ kind = 'phone', src: wideSrc, srcPhone, poster: widePost
         style={poster ? { background: `url(${poster}) center / cover no-repeat` } : undefined} />
     : <img className={`cs-clip ${kind}`} src={src} alt={label ?? ''} decoding="async" loading="lazy" />
   return (
-    <figure className={`cs-media ${kind}${kind === 'phone' && caption ? ' beside' : ''}${srcPhone ? ' has-tall' : ''}`} data-rise>
+    <figure className={`cs-media ${kind}${kind === 'phone' && caption ? ' beside' : ''}${srcPhone ? ' has-tall' : ''}${long ? ' long' : ''}`} data-rise>
       <div className="cs-panel">
         <div className="cs-panel-in" data-parallax={parallax ? '' : undefined}>{inner}</div>
       </div>
@@ -214,7 +215,7 @@ export function Decision({ n, question, answer, children, media, edges }) {
               {/* kind: 'phone' puts a screen in a 2:3 panel like the clips' (the edge cases, hers 2026-11-20) */}
               {(() => {
                 const kind = (phone && e.kindPhone) || e.kind || (e.bare ? 'bare' : 'square')
-                return <Media kind={kind} label={e.media} src={e.src} poster={e.poster} srcPhone={e.srcPhone} posterPhone={e.posterPhone} parallax={kind === 'phone'} />
+                return <Media kind={kind} label={e.media} src={e.src} poster={e.poster} srcPhone={e.srcPhone} posterPhone={e.posterPhone} long={e.long} parallax={kind === 'phone'} />
               })()}
               {/* an edge with no title is a second screen only (the terrain map view) */}
               {e.title && (

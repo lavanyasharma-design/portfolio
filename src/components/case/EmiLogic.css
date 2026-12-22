@@ -1,0 +1,33 @@
+/* EMI Card's moving infographic (EmiLogic.jsx): an amount on a track, over the two compare panels */
+.el{display:flex;flex-direction:column;gap:24px}
+.el-spend{display:flex;flex-direction:column;gap:16px;overflow-x:clip}  /* the runner is as wide as the track, so at its far end it reaches past the page */
+.el-amount{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.el-amount span{font-size:18px;color:var(--color-black-highlight)}  /* as the {labels} */
+.el-amount b{font-family:var(--font-serif);font-weight:500;font-size:48px;line-height:1;color:var(--color-purple-default)}  /* Desktop/H2 (48 on case studies) */
+
+/* the track is inset by half the marker, so its ends line up with the panels */
+.el-track{position:relative;height:16px;margin-inline:8px}
+.el-track::before{content:"";position:absolute;inset:7px -8px;border-radius:1px;background:var(--color-tile-border)}
+.el-track i{position:absolute;top:4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--color-tile-border)}
+.el-runner{position:absolute;inset:0;transition:transform var(--dur-slow) var(--ease-out)}
+.el-dot{position:absolute;left:-8px;top:0;width:16px;height:16px;border-radius:50%;background:var(--color-purple-default)}
+
+/* the rule that applies right now: a wash of the panel's colour behind it. The padding is always there, so
+   nothing moves when it lights */
+.case-page .el-rules{gap:4px;margin-inline:-8px}
+.el-rules li{text-wrap:balance;padding:4px 8px;border-radius:4px;color:var(--color-black-highlight);transition:color var(--dur-base) var(--ease-out),background-color var(--dur-base) var(--ease-out)}
+.el-rules li.lit{color:var(--color-black-default);background-color:color-mix(in srgb, var(--ig) 70%, transparent)}
+
+.el-answer{display:grid;font-family:var(--font-serif);font-weight:500;font-size:48px;line-height:1.1}
+.el-answer span{grid-area:1 / 1;opacity:0;transform:translateY(8px);transition:opacity var(--dur-quick) var(--ease-out),transform var(--dur-base) var(--ease-out)}
+.el-answer span.on{opacity:1;transform:none;transition-delay:var(--dur-quick)}
+
+@media (max-width:600px){
+  .el{gap:16px}
+  .el-spend{gap:12px}
+  .el-amount span{font-size:14px}
+  .el-amount b,.el-answer{font-size:36px}  /* Mobile/h4 */
+}
+@media (prefers-reduced-motion:reduce){
+  .el-runner,.el-rules li,.el-answer span{transition:none}
+}

@@ -50,6 +50,7 @@ export const VARIANTS = {
   wide: { w: 1600, h: 800, fill: 0.84 }, // 2:1 (no longer on the page: phone clips are all 4:5 now)
   tall: { w: 880, h: 1320, fill: 0.92 }, // 2:3: every phone clip's panel, taller so the UI reads (hers, 2026-11-19)
   square: { w: 1000, h: 1000, fill: 0.87 },
+  long: { w: 880, h: 1940, fill: 0.89 }, // 44:97: decision 01 of the EMI Card, three edge screens in a row on desktop (hers, 2026-12-22)
   phone: { w: 900, h: 1860, fill: 0.95 }, // just the phone, no panel: the edge-case screens
 };
 

@@ -67,6 +67,8 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
    Label to heading 12, heading to body 16, body paragraphs 12 apart (hers, 2026-11-15) */
 .cs-head{display:flex;flex-direction:column;gap:12px}
 .cs-head h2{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em}
+/* EMI Card: the question straight under {design}, then its clips */
+.case-page .cs-head + .cs-brief{margin-top:calc(12px - var(--gap))}
 /* heading to its first block: 16 to body, 32 to anything else (cards, callouts, stats).
    .case-page in front so it outranks the margin reset on lists (.case-page ol), which had left the
    why cards a full 56 under their heading (her catch, 2026-11-16) */
@@ -133,6 +135,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 .cs-media.square .cs-panel{aspect-ratio:1}
 /* a phone clip: one 4:5 panel, as the features; with a caption, the caption beside it (Mavis Lo's single panels) */
 .cs-media.phone .cs-panel{aspect-ratio:2 / 3}
+.cs-media.phone.long .cs-panel{aspect-ratio:44 / 97}  /* three across: a taller panel with the phone 12 off its sides, so the UI leads and not the words under it (hers, 2026-12-22, twice) */
 .cs-media.phone.beside{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:40px;align-items:center}
 .cs-media.phone.beside figcaption{font-size:18px;color:var(--color-black-default)}
 /* just the phone, no panel (the edge-case screens): long and clear */
@@ -157,6 +160,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
   background:var(--color-white-default);border:1px solid var(--color-tile-border);border-radius:22px;
   box-shadow:0 .6px 1px #4545452e, 1px 5px 8px #45454533;  /* shadow/mockup */
 }
+.cs-media.long .cs-ph.phone{height:90%}
 .cs-ph.wide{width:88%;height:80%;border:1px dashed var(--color-tile-border);border-radius:4px}
 .cs-ph-label{font-family:var(--font-serif);font-weight:600;font-size:16px;color:var(--color-black-default)} /* Desktop/Caption 2 */
 .cs-ph-note{font-size:12px}
@@ -231,6 +235,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 .cs-decision-row{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:40px;align-items:center}
 .cs-decision-side{display:flex;flex-direction:column;gap:12px}
 .cs-edges{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:40px}  /* 40, as a clip and its answer, so the edge-case panels are the clips' size */
+.cs-edges:has(> :nth-child(3)){grid-template-columns:repeat(3, minmax(0, 1fr));gap:24px}  /* three edge cases (EMI Card's decision 01): one row, as the cards */
 .cs-edge{display:flex;flex-direction:column;gap:24px}
 .cs-edge > div{display:flex;flex-direction:column;gap:12px}
 .cs-edge h4{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em}  /* Desktop/H7 */

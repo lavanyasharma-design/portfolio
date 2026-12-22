@@ -34,6 +34,7 @@ of main (see CLAUDE.md, and the junction to `node_modules`).
 | `about-box` | no words touch the Experience box at any width, 964 to 1728 | 2026-11-27: at 1247 its top corner sat in the intro's last line (50 widths affected) |
 | `slow-bolt` | at 1 Mbps, all 9 Bolt posters in by 15 s after the click, sound after the first poster, no other pages' pictures | 2026-11-26: a friend's slow line, posters 15 to 19 s after the click |
 | `slow-fci` | at 1 Mbps, all 8 FCI posters (6 phone, 2 wide on desktop) in by 15 s after the click, same rules as Bolt | added 2026-12-07 with the FCI case study (`slowCase()` in site.mjs serves both) |
+| `slow-emi` | at 1 Mbps, all 10 EMI Card posters in by 15 s after the click, same rules | added 2026-12-22 with its clips |
 | `home-sound` | the first key press loads the 4 piano samples her sounds use within 6 s (23 before the calm sounds of 2026-12-17) | the slow-line fix holds the samples back; home must still get them |
 | `garden-pace.mjs` | good devices (and hers at 30/s on battery) end fully sharp; his laptop ends at 1x | 2026-11-23: the garden blurred on her laptop on vercel ("make no mistake"); a friend's RTX 4080 laptop stuttered |
 

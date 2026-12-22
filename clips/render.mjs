@@ -18,6 +18,8 @@ import { toWebp } from './tools/webp.mjs';
 
 const [study, clip, ...shapes] = process.argv.slice(2);
 if (!study || !clip) throw new Error('which study and clip? e.g. npm run render -- bolt menu');
+// EMI's compositions are `emi-<clip>` (names must be unique across studies); its files drop the prefix
+const name = clip.startsWith(`${study}-`) ? clip.slice(study.length + 1) : clip;
 const OUT = `../public/work/${study}`;
 mkdirSync(OUT, { recursive: true });
 
@@ -25,9 +27,9 @@ for (const variant of shapes.length ? shapes : ['tall']) {
   const props = join(tmpdir(), `clip-props-${variant}.json`);
   writeFileSync(props, JSON.stringify({ variant }));
   const run = (...args) => execFileSync('npx', ['remotion', ...args], { stdio: 'inherit', shell: true });
-  run('render', clip, `${OUT}/${clip}-${variant}.mp4`, `--props=${props}`, '--scale=1.2', '--codec=h264',
+  run('render', clip, `${OUT}/${name}-${variant}.mp4`, `--props=${props}`, '--scale=1.2', '--codec=h264',
     '--crf=20', '--x264-preset=slow', '--color-space=bt709', '--concurrency=2');
   const still = join(tmpdir(), `${clip}-${variant}.png`);
   run('still', clip, still, `--props=${props}`, '--scale=1.2', '--frame=0', '--image-format=png');
-  toWebp(still, `${OUT}/${clip}-${variant}.webp`);
+  toWebp(still, `${OUT}/${name}-${variant}.webp`);
 }

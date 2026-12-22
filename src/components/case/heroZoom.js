@@ -10,6 +10,8 @@ export const HERO = {
   'bolt-1': { zoom: 0.74, x: 202, y: 301, rot: 0 },   // her values, 2026-11-19
   'bolt-2': { zoom: 0.74, x: 399, y: 94, rot: 0 },
   'fci-1': { zoom: 0.86, x: 377, y: 261, rot: 0 },   // FCI's laptop, her values (2026-11-23)
+  'emi-1': { zoom: 0.74, x: 202.5, y: 198, rot: 0 },   // EMI Card: her layout, whole and side by side (2026-12-22), centred exactly on the 606 x 396 tile
+  'emi-2': { zoom: 0.74, x: 403.5, y: 198, rot: 0 },
 }
 
 // each layer's width on the Work page tile and its height per unit of width (as in tiles.js)
@@ -17,8 +19,10 @@ const SIZE = {
   'bolt-1': { w: 243, h: 2069 / 1000 },
   'bolt-2': { w: 243, h: 2069 / 1000 },
   'fci-1': { w: 700, h: 1054 / 1600 },
+  'emi-1': { w: 235, h: 1364 / 640 },
+  'emi-2': { w: 235, h: 1364 / 640 },
 }
-const LABELS = { 'bolt-1': 'left phone', 'bolt-2': 'right phone', 'fci-1': 'laptop' }
+const LABELS = { 'bolt-1': 'left phone', 'bolt-2': 'right phone', 'fci-1': 'laptop', 'emi-1': 'left phone', 'emi-2': 'right phone' }
 
 const KEY = 'case-hero-v2'
 try {
