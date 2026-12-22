@@ -15,7 +15,7 @@ const ONLY = args.filter((a) => !/^https?:/.test(a))
 const LIVE = BASE.startsWith('https://')
 
 // every page on the site; add new ones here (a case study, the play page) so they're checked too
-const PAGES = ['/', '/work', '/work/bolt', '/work/fci', '/about', '/play']
+const PAGES = ['/', '/work', '/work/bolt', '/work/fci', '/work/emi', '/about', '/play']
 const DESKTOP = { width: 1512, height: 982 }
 // a slow line: about 1 Mbps down with 300 ms round trips (a friend's connection, 2026-11-26)
 const SLOW = { offline: false, latency: 300, downloadThroughput: (1000 * 1024) / 8, uploadThroughput: (300 * 1024) / 8 }
@@ -119,6 +119,8 @@ const checks = {
   'slow-bolt': () => slowCase('bolt', 9),
   // FCI's eight clips (2026-12-07): on desktop six phone posters and two wide ones
   'slow-fci': () => slowCase('fci', 8),
+  // the EMI Card's ten clips, all phones (2026-12-22)
+  'slow-emi': () => slowCase('emi', 10),
 
   // the first key press or click wakes the sound and its samples load (2026-11-26: they now wait for the
   // page's pictures; home has none pending, so they come straight away). Since the calm sounds (2026-12-17)

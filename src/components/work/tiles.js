@@ -83,6 +83,7 @@ export const TILES = [
   },
   {
     id: 'emi',
+    page: '/work/emi',   // the case study (first build, 2026-12-22)
     label: 'BharatPe, EMI credit card',
     title: 'End to end experience of BharatPe’s EMI Card for first time credit users',
     tags: ['0 to 1 launch', 'edge case mapping'],

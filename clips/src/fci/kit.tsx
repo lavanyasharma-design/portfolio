@@ -315,7 +315,7 @@ export const Expand: React.FC<{ closed: Frame; open: Frame; from: number; dy?: n
 
 /* ---------- before the first frame: fonts, colours ---------- */
 
-function useAsync<T>(make: () => Promise<T>, label: string): T | null {
+export function useAsync<T>(make: () => Promise<T>, label: string): T | null {
   const [value, setValue] = useState<T | null>(null);
   const [handle] = useState(() => delayRender(label));
   useEffect(() => {

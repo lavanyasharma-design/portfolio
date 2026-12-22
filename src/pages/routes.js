@@ -26,6 +26,7 @@ const LOADERS = {
   '/work': () => import('./Work'),
   '/work/bolt': () => import('./cases/Bolt'),
   '/work/fci': () => import('./cases/Fci'),
+  '/work/emi': () => import('./cases/Emi'),
   // the fonts after the code: the italic is declared in About's own CSS, which comes with it
   '/about': () => import('./About').then((m) => fontsIn(ABOUT_FONTS).then(() => m)),
   '/play': () => import('./Play'),

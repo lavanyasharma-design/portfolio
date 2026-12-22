@@ -49,6 +49,8 @@ export const IG = {
   mobile: 'peach fuzz',     // moments to act
   system: 'nyanza',         // FCI: the system enforces (Bolt's compare colours until she picks)
   interface: 'peach fuzz',  // FCI: the interface feels like the job
+  logic: 'nyanza',          // EMI Card: what the bank calculates (EmiLogic.jsx)
+  screen: 'peach fuzz',     // EMI Card: what the user sees
   // FCI's five roles, one pastel each (hers: her palette, not purple, 2026-11-23); deepened a little on the page
   role1: 'uranian blue',    // District Supply Manager
   role2: 'nyanza',          // Transporter
@@ -83,9 +85,9 @@ export const IG = {
 
 const GROUP = {
   why1: 'Why', why2: 'Why', why3: 'Why', insight1: 'Insight', insight2: 'Insight', insight3: 'Insight',
-  desktop: 'Compare', mobile: 'Compare', system: 'Compare', interface: 'Compare', callout: 'Callout', stats: 'Stats', miles: 'Flow', locks: 'Flow',
+  desktop: 'Compare', mobile: 'Compare', system: 'Compare', interface: 'Compare', logic: 'Compare', screen: 'Compare', callout: 'Callout', stats: 'Stats', miles: 'Flow', locks: 'Flow',
 }
-const COLOURS = ['why1', 'why2', 'why3', 'insight1', 'insight2', 'insight3', 'desktop', 'mobile', 'system', 'interface', 'role1', 'role2', 'role3', 'role4', 'role5', 'miles', 'locks', 'flow1', 'flow2', 'flow3', 'flow4', 'flow5', 'flow6', 'flow7', 'callout', 'calloutTo', 'stats', 'statsTo']
+const COLOURS = ['why1', 'why2', 'why3', 'insight1', 'insight2', 'insight3', 'desktop', 'mobile', 'system', 'interface', 'logic', 'screen', 'role1', 'role2', 'role3', 'role4', 'role5', 'miles', 'locks', 'flow1', 'flow2', 'flow3', 'flow4', 'flow5', 'flow6', 'flow7', 'callout', 'calloutTo', 'stats', 'statsTo']
 const DECOS = ['decoWhy', 'decoInsight', 'decoCompare', 'decoCallout', 'decoStats', 'decoFlow']
 const KEY = 'case-infographic-v2'
 
