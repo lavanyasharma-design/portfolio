@@ -44,6 +44,7 @@ function SectionLink({ name, sound = name, to, current = false }) {
   }
 
   const onClick = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return   // a new tab, as any link
     e.preventDefault()
     // a click that follows a press has already played; one without (keyboard) plays now
     const fromPress = performance.now() - pressed.current < 1500
@@ -69,7 +70,9 @@ function SectionLink({ name, sound = name, to, current = false }) {
   }
 
   return to
-    ? <a href={to} {...props}>{label}</a>
+    // data-nav: the page opens on the lift (lib/navPress.js); not draggable, or a click that moves a little
+    // with a mouse becomes a drag and is lost
+    ? <a href={to} data-nav={to} data-sound={sound} draggable={false} {...props}>{label}</a>
     : <button type="button" {...props}>{label}</button>
 }
 

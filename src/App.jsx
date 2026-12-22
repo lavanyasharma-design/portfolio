@@ -4,6 +4,8 @@ import { pages, preloadPagesWhenIdle } from './pages/routes'
 import { SOON } from './site'
 import { usePath } from './router'
 import { armUnlockOnFirstGesture, holdSoundUntil } from './lib/sound/engine'
+import { watchNavPresses } from './lib/navPress'
+import { play } from './lib/sound/notes'
 import { pageSettled } from './lib/pageSettled'
 import { startSmoothScroll, stopSmoothScroll } from './lib/smoothScroll'
 
@@ -14,6 +16,7 @@ function App() {
   // The Coming Soon face has nothing to play, so it never downloads the samples. The samples wait for the
   // page on screen to have its pictures (pageSettled), so a click that opens a page isn't queued behind them.
   useEffect(() => { if (!SOON) { holdSoundUntil(() => pageSettled()); armUnlockOnFirstGesture(); preloadPagesWhenIdle() } }, [])
+  useEffect(() => SOON ? undefined : watchNavPresses(play), [])
   // ?sound: the sound panel (lib/sound/soundPanel.js), on every page so the nav bar's sounds can be tried in place
   useEffect(() => {
     if (SOON || !new URLSearchParams(location.search).has('sound')) return

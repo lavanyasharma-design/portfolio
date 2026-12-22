@@ -23,27 +23,33 @@ export let navigatedInSite = false
    outside it, so its highlight's glide shows. React paints the new page inside the transition (flushSync),
    at the top of the page. Browsers without View Transitions (Firefox for now) and reduced motion: straight
    to the new page, as before. */
-let pending = null   // the page a click is waiting on, so only the last click wins
+const STALLED = 4000   // ms a click waits for a page's code; a download that never ends used to hold it for good (2026-12-23)
+let pending = null   // the page last asked for, so only the last click wins
 let changing = null  // that wait, until the new page is up (lib/pageSettled.js waits on it)
 export const pageChange = () => changing ?? Promise.resolve()
 
 export function navigate(path) {
-  if (getPath() === path) return
+  // already here: call off a change to another page that hasn't happened yet
+  if (getPath() === path) { pending = path; return }
+  if (changing && pending === path) return   // the same page asked for twice (a press and its click)
   navigatedInSite = true
   // pages load as their own files (pages/routes.js). Usually already fetched in the background, pictures
   // too; if not, the old page stays up (and usable) until the new one's code and first pictures have
   // arrived, then the change plays. If the code can't be fetched (a dropped connection, or a new deploy
   // replaced the file), load the page the ordinary way.
   const swap = () => {
+    if (pending !== target || getPath() === path) return   // another click came in before the change played
     history.pushState(null, '', path)
     flushSync(() => dispatchEvent(new PopStateEvent('popstate')))
     jumpToTop()
   }
   const target = path
-  const wait = changing = pageReady(path).then(() => {
+  let timer
+  const stalled = new Promise((_, no) => { timer = setTimeout(no, STALLED) })
+  const wait = changing = Promise.race([pageReady(path), stalled]).then(() => {
     if (pending !== target) return   // another click came in while this one waited
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap)
-    else swap()
-  }, () => location.assign(path)).finally(() => { if (changing === wait) changing = null })
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) return document.startViewTransition(swap).updateCallbackDone.catch(() => {})
+    swap()
+  }, () => { if (pending === target) location.assign(path) }).finally(() => { clearTimeout(timer); if (changing === wait) changing = null })
   pending = target
 }

@@ -40,6 +40,8 @@
   font-family:var(--font-sans);font-weight:400;font-variation-settings:"opsz" 14;font-size:20px;line-height:normal; /* Desktop/Button 3 */
 }
 .navbar a{text-decoration:none}
+/* a tap whose finger slides a little isn't taken for a scroll (lib/navPress.js) */
+.navbar{touch-action:pinch-zoom}
 /* each page's own colours; data-preview is the ?nav panel trying another page's */
 .navbar[data-section=about]{--tint:var(--color-teal-highlight);--deep:var(--color-teal-default);--depth:var(--nav-stroke-depth-about, 0%);--glowa:var(--nav-glow-a-about, 0%)}
 .navbar[data-section=play]{--tint:var(--color-pink-highlight);--deep:var(--color-pink-default);--depth:var(--nav-stroke-depth-play, 0%);--glowa:var(--nav-glow-a-play, 0%)}

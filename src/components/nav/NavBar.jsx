@@ -111,7 +111,7 @@ function NavBar({ active, hidden = false }) {
     <div className={`nav-dock${hidden ? ' hidden' : ''}`}>
       <nav ref={navRef} className="navbar" aria-label="Sections" data-section={section} data-no-motif>
         <span ref={pillRef} className="nav-pill" aria-hidden="true"><span className="nav-pill-from" /></span>
-        <a className="nav-logo" href="/" onClick={home} aria-label="Home">
+        <a className="nav-logo" href="/" data-nav="/" data-sound="butterfly" draggable={false} onClick={home} aria-label="Home">
           <span className="nav-logo-turn">
             <Butterfly bflyRef={bflyRef} onPress={() => play('butterfly')} />
           </span>

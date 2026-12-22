@@ -28,14 +28,19 @@ const readyListeners = [];
 
 /* ---------- graph ---------- */
 
-function makeImpulse(seconds) {
-  const len = Math.floor(ctx.sampleRate * seconds);
-  const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+// Kept once made. The small room is made ahead, while the page is idle (armUnlockOnFirstGesture), and the big hall
+// only if a sound asks for it: making both on the first press froze a phone for a third of a second (2026-12-23).
+const impulses = {};
+function makeImpulse(seconds, rate) {
+  const id = `${seconds}@${rate}`;
+  if (impulses[id]) return impulses[id];
+  const len = Math.floor(rate * seconds);
+  const ir = impulses[id] = new AudioBuffer({ numberOfChannels: 2, length: len, sampleRate: rate });
   for (let ch = 0; ch < 2; ch++) {
     const d = ir.getChannelData(ch);
     let z = 0;
     for (let i = 0; i < len; i++) {
-      const t = i / ctx.sampleRate;
+      const t = i / rate;
       // darker as it decays, like a real room
       z += ((Math.random() * 2 - 1) - z) * (0.22 + 0.5 * Math.exp(-t * 3));
       d[i] = z * Math.exp((-t * 6.9) / seconds) * (t < 0.015 ? t / 0.015 : 1);
@@ -51,18 +56,49 @@ function buildGraph() {
   comp = ctx.createDynamicsCompressor();
   out = ctx.createGain();
   post.connect(shelf); shelf.connect(comp); comp.connect(out); out.connect(ctx.destination);
-  for (const room of Object.keys(TONE.rooms)) {
-    const conv = ctx.createConvolver();
-    conv.buffer = makeImpulse(TONE.rooms[room]);
-    const send = ctx.createGain();
-    send.connect(conv); conv.connect(post);
-    reverbs[room] = { conv, send, seconds: TONE.rooms[room] };
-  }
   const n = Math.floor(ctx.sampleRate * 0.06);
   noise = ctx.createBuffer(1, n, ctx.sampleRate);
   const d = noise.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n / 5));
   retune();
+}
+
+function reverb(room) {
+  const name = TONE.rooms[room] ? room : 'room';
+  if (reverbs[name]) return reverbs[name];
+  const conv = ctx.createConvolver();
+  conv.buffer = makeImpulse(TONE.rooms[name], ctx.sampleRate);
+  const send = ctx.createGain();
+  send.connect(conv); conv.connect(post);
+  return reverbs[name] = { conv, send, seconds: TONE.rooms[name] };
+}
+
+/* ---------- audio that has died ----------
+   A phone can take audio away for good (a call, another app, a change of headphones): the context closes, stays
+   stopped however often it's asked to resume, or says it runs while its clock stands still. Every note after that
+   was silent until a reload (hers, 2026-12-23: "the sounds was completely off, right after working perfectly").
+   So each press checks a moment later that the clock moved, and starts a new context if it didn't. The recordings
+   and the reverb are kept: they work in any context. */
+const CHECK_MS = 1000;   // Bluetooth headphones can take most of a second to start
+let checking = false;
+
+function restart() {
+  try { if (ctx.state !== 'closed') ctx.close().catch(() => {}); } catch { /* already gone */ }
+  ctx = null;
+  active.length = 0;
+  for (const room of Object.keys(reverbs)) delete reverbs[room];
+  buildGraph();
+  ctx.resume().catch(() => {});   // where only a gesture may start audio, the lift or the next press does
+}
+
+function checkClock() {
+  if (checking || muted || !ctx) return;
+  checking = true;
+  const mine = ctx, from = ctx.currentTime;
+  setTimeout(() => {
+    checking = false;
+    if (ctx === mine && !muted && !document.hidden && ctx.currentTime === from) restart();
+  }, CHECK_MS);
 }
 
 // Re-applies TONE to the running graph, for the ?sound panel. A new reverb length builds a fresh
@@ -75,7 +111,7 @@ export function retune() {
   for (const [room, r] of Object.entries(reverbs)) {
     if (TONE.rooms[room] === r.seconds) continue;
     const next = ctx.createConvolver();
-    next.buffer = makeImpulse(TONE.rooms[room]);
+    next.buffer = makeImpulse(TONE.rooms[room], ctx.sampleRate);
     r.send.connect(next); next.connect(post);
     r.send.disconnect(r.conv); r.conv.disconnect();
     r.conv = next; r.seconds = TONE.rooms[room];
@@ -162,7 +198,7 @@ function chain(s, when, vel) {
   const dry = ctx.createGain(); dry.gain.value = 1 - s.echo * 0.55;
   const send = ctx.createGain(); send.gain.value = s.echo * 1.5;
   env.connect(lp); lp.connect(dry); dry.connect(post);
-  lp.connect(send); send.connect(reverbs[s.room]?.send ?? reverbs.room.send);
+  lp.connect(send); send.connect(reverb(s.room).send);
   const end = when + s.length + 0.4;
   const stop = () => {
     const now = ctx.currentTime;
@@ -295,6 +331,7 @@ let held = false, released = false;
 // Call from the first real gesture (the loader drag). Safe to call repeatedly.
 export async function unlockSound() {
   if (!ctx) buildGraph();
+  else if (ctx.state === 'closed') restart();
   if (ctx.state !== 'running' && !muted) {
     try { await ctx.resume(); } catch (e) { /* retried on next gesture */ }
   }
@@ -318,14 +355,12 @@ export function onSoundReady(fn) {
   else readyListeners.push(fn);
 }
 
-// Wires unlockSound to the first gesture anywhere. Call once when the app mounts.
+// Wires unlockSound to every gesture anywhere, for the whole visit (it used to stop after the first, so audio a
+// phone paused later wasn't woken by an ordinary tap). Call once when the app mounts.
 // touchend is included because some iOS versions only unlock audio on it.
 export function armUnlockOnFirstGesture() {
-  const events = ['pointerdown', 'touchend', 'keydown'];
-  const handler = () => {
-    unlockSound().then(() => {
-      if (ctx && ctx.state === 'running') events.forEach((e) => window.removeEventListener(e, handler, true));
-    });
-  };
-  events.forEach((e) => window.addEventListener(e, handler, true));
+  const wake = (e) => { unlockSound(); if (e.type !== 'touchend') checkClock(); };
+  ['pointerdown', 'touchend', 'keydown'].forEach((e) => window.addEventListener(e, wake, true));
+  const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500));
+  idle(() => { try { makeImpulse(TONE.rooms.room, 48000); } catch { /* made on the first press instead */ } });
 }
