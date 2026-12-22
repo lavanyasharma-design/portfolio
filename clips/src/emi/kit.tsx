@@ -7,7 +7,7 @@
  */
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { VARIANTS } from '../phone/engine';
+import { PHONE_SHADOW, VARIANTS } from '../phone/engine';
 import { Crop, Patch, useAsync, type Frame } from '../fci/kit';
 import type { ClipProps } from '../phone/schema';
 
@@ -25,6 +25,13 @@ export const useT = () => {
   return React.useContext(AtSecond) ?? t;
 };
 
+/** a clip opened `skip` seconds in, so its first tap comes about 0.6s after it starts: sitting still for longer
+ * read as not having begun (hers, 2026-12-22). The times in the T tables and contact sheets don't change */
+export const opened = (Clip: React.FC<ClipProps>, skip: number): React.FC<ClipProps> => function Opened(p) {
+  const t = useCurrentFrame() / useVideoConfig().fps;
+  return <AtSecond.Provider value={t + skip}><Clip {...p} /></AtSecond.Provider>;
+};
+
 /** the phone, whole and still, centred in its panel */
 export const EmiPhone: React.FC<{ p: ClipProps; children: React.ReactNode }> = ({ p, children }) => {
   useAsync(async () => {
@@ -39,7 +46,7 @@ export const EmiPhone: React.FC<{ p: ClipProps; children: React.ReactNode }> = (
       <div style={{
         position: 'absolute', left: 0, top: 0, width: DEVICE.w, height: DEVICE.h, transformOrigin: '0 0',
         transform: `translate(${(v.w - DEVICE.w * s) / 2}px, ${(v.h - DEVICE.h * s) / 2}px) scale(${s})`,
-        borderRadius: R + BEZEL, background: '#121212', boxShadow: '0 0 0 1.5px #3b3b3b inset, 0 1px 2px #4545452e, 0 18px 44px #45454530',
+        borderRadius: R + BEZEL, background: '#121212', boxShadow: PHONE_SHADOW,
       }}>
         <div style={{ position: 'absolute', left: BEZEL, top: BEZEL, width: W, height: H, borderRadius: R, overflow: 'hidden', background: '#121212', isolation: 'isolate' }}>
           {children}

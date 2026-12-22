@@ -45,6 +45,10 @@ export function keys<V extends Val>(t: number, list: [number, V][], e: Ease = ea
 export const pressed = (t: number, at: number, len = 0.22) =>
   t < at || t > at + len ? 0 : Math.sin(((t - at) / len) * Math.PI);
 
+/** every phone's metal edge and its drop shadow: Figma's shadow/mockup. It has to end within about 17px under the phone,
+ *  the room a phone panel leaves; the old 18 / 44 one pooled there and was cut off at the panel's edge (hers, 2026-12-22) */
+export const PHONE_SHADOW = '0 0 0 1.5px #3b3b3b inset, 0 0.6px 1px #4545452e, 1px 5px 8px #45454533';
+
 /** the panel shapes on the case study page */
 export const VARIANTS = {
   wide: { w: 1600, h: 800, fill: 0.84 }, // 2:1 (no longer on the page: phone clips are all 4:5 now)

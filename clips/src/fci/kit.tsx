@@ -6,6 +6,7 @@
  * 1440 web) instead of iOS's 393. Timing helpers (seg, keys, pressed) and push / pop come from src/phone.
  * Positions are Figma design px of the frame in question.
  */
+import { PHONE_SHADOW } from '../phone/engine';
 import React, { useEffect, useState } from 'react';
 import { AbsoluteFill, Img, cancelRender, continueRender, delayRender, staticFile } from 'remotion';
 
@@ -35,7 +36,7 @@ export const Android: React.FC<{ x: number; y: number; scale: number; style?: Re
   <div style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `translate(${x}px, ${y}px) scale(${scale})`, ...style }}>
     <div style={{
       position: 'absolute', left: 0, top: 0, width: DEVICE.w, height: DEVICE.h, borderRadius: PHONE.r + BEZEL,
-      background: '#121212', boxShadow: '0 0 0 1.5px #3b3b3b inset, 0 1px 2px #4545452e, 0 18px 44px #45454530',
+      background: '#121212', boxShadow: PHONE_SHADOW,
     }}>
       <div style={{
         position: 'absolute', left: BEZEL, top: BEZEL, width: PHONE.w, height: PHONE.h, borderRadius: PHONE.r,

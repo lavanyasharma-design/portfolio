@@ -74,8 +74,8 @@ function Emi() {
               <CaseTile tile={phone ? EMI : heroTile(EMI)} look={LOOK} bg={EMI.bg ?? DEFAULT_BG} />
             </figure>
             <Details items={[
-              ['Role', 'Product Design Intern'],
-              ['Industry', 'Fintech, Consumer Credit'],
+              ['Role', 'Product design intern'],
+              ['Industry', 'Fintech, consumer credit'],
               ['Project', '0 to 1 launch'],
             ]} />
 
@@ -113,7 +113,7 @@ function Emi() {
             <Cards numbered={false} items={[
               { ig: 'why1', title: 'No journey to benchmark', text: <>A new card has no <span style={{ whiteSpace: 'nowrap' }}>drop-offs</span> and no support tickets. Every decision started as a hypothesis.</> },
               { ig: 'why2', title: 'Unfamiliar credit terms', text: 'For a first time user, one confusing term is enough to leave, and not come back. We wanted to avoid this.' },
-              { ig: 'why3', title: 'Confusing Credit Logic', text: 'Unpaid spends, bill dates and tenures decide every EMI. Using the card should be easy to understand for everyone.' },
+              { ig: 'why3', title: 'Confusing credit logic', text: 'Unpaid spends, bill dates and tenures decide every EMI. Using the card should be easy to understand for everyone.' },
             ]} />
           </Section>
 
@@ -126,7 +126,7 @@ function Emi() {
               </p>
               <p>
                 I tested each hypothesis against the product logic and the PM’s feedback. Map the flow → find where
-                it breaks → refine → repeat
+                it breaks → refine → repeat.
               </p>
             </Copy>
             {/* INFOGRAPHIC (animated): an amount slides, the bank's rule lights, the user's answer changes */}

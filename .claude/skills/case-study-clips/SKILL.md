@@ -91,6 +91,14 @@ Every rule here is hers. Each one says why, so you can judge the cases it doesn'
   Why: the clip should read as a real product in use, not a template.
   <!-- 2026-11-19: "write the any hypothetical vehicle numbers running in India… I think the same vehicle number is being repeated" -->
 
+- **Something moves within about 0.6 s of a clip starting.** Skip a longer still opening (`opened` for EMI Card, `later` in Root.tsx for the others) instead of rewriting its times.
+  Why: a clip that starts on screen but sits still reads as not having begun.
+  <!-- 2026-12-22: "the clips should begin when they are in viewport, like all other clips do" (they did; they sat still for 1.2 to 1.6 s) -->
+
+- **One phone shadow for every study:** `PHONE_SHADOW` in `engine.ts` (Figma's shadow/mockup). It must end inside the gap a phone panel leaves under the device, about 10 px on screen.
+  Why: the old wide one pooled under the phone and was cut off at the panel's edge.
+  <!-- 2026-12-22: "the panels have a weird shadow on phone" -->
+
 - **Clips loop with a plain cut.** No fade or crossfade at the loop point.
   Why: a fade looked off next to the other clips.
   <!-- 2026-11-21: "remove the fade that we applied on this video because that looks really bad… keep it a normal loop as all the clips" -->
@@ -114,5 +122,6 @@ Every rule here is hers. Each one says why, so you can judge the cases it doesn'
   - Close browser tabs showing the case study first: Windows locks an mp4 a page has played, and the final rename fails. The `.remotion-in-progress` file is then the finished clip; check it plays and move it into place.
   - Concurrency stays at 2 (the machine ran out of memory once).
 - **EMI Card (2026-12-22), the quicker way to work:** `node render-emi.mjs [clip...]` bundles once, renders two clips at a time and makes every poster and edge screen from one browser start. `node tools/peek-all.mjs <outdir> emi-bills:13.7 ...` makes contact sheets of whole clips in about 15 seconds (`emi-bills@9` for one moment, full size): starting the headless browser is what costs 13 seconds or more on this machine, not drawing frames, so never start one per frame. Frames came from temporary sheets of clones far off canvas, exported with `download_assets` at `defaultScale: 2` (true 2x) and deleted after. On dark buttons a dark press can't be seen, so `Tap dark` lightens them.
+- **After changing the shared phone:** `node render-emi.mjs`, then `node render-studies.mjs bolt fci` (about 10 minutes in all; say so before starting).
 - **On the page:** `<Media src poster />` in the case study's blocks. The poster also sits behind the video, because iOS drops it while a clip starts. Each clip starts loading a screen ahead. It plays once about 90% of it is on screen and pauses when less than a quarter is left (`caseMotion.js`, hers 2026-11-21: at 35% a clip began before she reached it). Muted, looping, MP4, never GIF.
 - **Bolt specifics worth knowing:** the devices clip's frames had an Android status bar and a header 20 higher, both moved down 20 with `Screen dy`. Menu's floating Save Changes rises from behind the tab bar, with the band behind it taken from `edit.png`. Fleet holds the full sheet about 2.3s.

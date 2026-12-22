@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AbsoluteFill, Img, cancelRender, continueRender, delayRender, staticFile } from 'remotion';
-import { BEZEL, SCREEN, VARIANTS, type Variant } from './engine';
+import { PHONE_SHADOW, BEZEL, SCREEN, VARIANTS, type Variant } from './engine';
 
 /** an exported Figma frame (at 2x): its path under public/ and its design height */
 export type Frame = { src: string; h: number };
@@ -34,7 +34,7 @@ export const Stage: React.FC<{
           style={{
             position: 'absolute', left: 0, top: 0, width: dw, height: dh,
             borderRadius: SCREEN.r + BEZEL, background: '#121212',
-            boxShadow: '0 0 0 1.5px #3b3b3b inset, 0 1px 2px #4545452e, 0 18px 44px #45454530',
+            boxShadow: PHONE_SHADOW,
           }}
         >
           <div
