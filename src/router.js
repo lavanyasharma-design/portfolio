@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { jumpToTop } from './lib/smoothScroll'
 import { pageReady } from './pages/routes'
+import { DUR, EASE } from './lib/motion'
 
 // A minimal client-side router: no library, two pages. Moving between pages without a reload
 // keeps the AudioContext alive and means returning home doesn't replay the window intro.
@@ -23,6 +24,18 @@ export let navigatedInSite = false
    outside it, so its highlight's glide shows. React paints the new page inside the transition (flushSync),
    at the top of the page. Browsers without View Transitions (Firefox for now) and reduced motion: straight
    to the new page, as before. */
+/* Safari's engine (every browser on an iPhone, DuckDuckGo and Chrome included) doesn't use View Transitions:
+   in Playwright's WebKit, opening About inside one crashed the page every time (2026-12-23), and a crashed page
+   reloads itself, sound and all. There the new page rises in on its own, the same 8px over the same time; the
+   nav bar stays outside it, so its pill still glides. */
+const WEBKIT = 'GestureEvent' in window || (/AppleWebKit/.test(navigator.userAgent) && !/Chrom(e|ium)\//.test(navigator.userAgent))
+function riseIn() {
+  for (const el of document.querySelectorAll('main')) {
+    el.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+      { duration: DUR.base * 1000, easing: `cubic-bezier(${EASE})` })
+  }
+}
+
 const STALLED = 4000   // ms a click waits for a page's code; a download that never ends used to hold it for good (2026-12-23)
 let pending = null   // the page last asked for, so only the last click wins
 let changing = null  // that wait, until the new page is up (lib/pageSettled.js waits on it)
@@ -48,8 +61,10 @@ export function navigate(path) {
   const stalled = new Promise((_, no) => { timer = setTimeout(no, STALLED) })
   const wait = changing = Promise.race([pageReady(path), stalled]).then(() => {
     if (pending !== target) return   // another click came in while this one waited
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) return document.startViewTransition(swap).updateCallbackDone.catch(() => {})
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (document.startViewTransition && !WEBKIT && !still) return document.startViewTransition(swap).updateCallbackDone.catch(() => {})
     swap()
+    if (WEBKIT && !still && path !== '/') riseIn()   // home has its own rises
   }, () => { if (pending === target) location.assign(path) }).finally(() => { clearTimeout(timer); if (changing === wait) changing = null })
   pending = target
 }

@@ -330,6 +330,7 @@ let held = false, released = false;
 
 // Call from the first real gesture (the loader drag). Safe to call repeatedly.
 export async function unlockSound() {
+  if (!(window.AudioContext || window.webkitAudioContext)) return;   // no Web Audio: a silent site, not an error
   if (!ctx) buildGraph();
   else if (ctx.state === 'closed') restart();
   if (ctx.state !== 'running' && !muted) {

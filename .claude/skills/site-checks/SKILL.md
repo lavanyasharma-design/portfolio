@@ -17,6 +17,7 @@ npm run build && npm run preview                    # then, in another shell:
 node scripts/checks/site.mjs http://localhost:4173  # a build, before it goes live
 node scripts/checks/site.mjs <url> about-box        # only the named checks
 node scripts/checks/taps.mjs [url]                  # page links and sound under a finger (default: localhost:4190)
+node scripts/checks/webkit.mjs [url]                # the page links in Safari's engine (npx playwright install webkit, once)
 node scripts/checks/garden-pace.mjs                 # the garden's sharpness logic (no browser)
 ```
 
@@ -38,6 +39,7 @@ of main (see CLAUDE.md, and the junction to `node_modules`).
 | `slow-emi` | at 1 Mbps, all 10 EMI Card posters in by 15 s after the click, same rules | added 2026-12-22 with its clips |
 | `home-sound` | the first key press loads the 4 piano samples her sounds use within 6 s (23 before the calm sounds of 2026-12-17) | the slow-line fix holds the samples back; home must still get them |
 | `taps.mjs` | quick, sliding and 9px mouse presses all open their page; a stalled page file opens within ~5 s; the first press freezes under 150 ms; audio paused, closed or stuck plays again by the next press | 2026-12-23: 6 of 12 quick second taps and any 18px slide played the note and opened nothing; dead audio stayed dead until a reload |
+| `webkit.mjs` | every tap between pages opens its page in Safari's engine, no crash (no sound: its Windows build has none) | 2026-12-23: opening About inside a view transition crashed it every time |
 | `garden-pace.mjs` | good devices (and hers at 30/s on battery) end fully sharp; his laptop ends at 1x | 2026-11-23: the garden blurred on her laptop on vercel ("make no mistake"); a friend's RTX 4080 laptop stuttered |
 
 Results on 2026-12-18 (live, with /play): all passing; click to page change 7 ms, About words flow 0.7 s with fonts blocked, Bolt posters in by 6.1 s (sound 3.4 s), FCI by 3.7 s (sound 3.7 s), 4 samples, garden 12 of 12. A uniformity pass the same day: Work, About, Bolt, FCI and Play share the column (130 to 1382 at 1512, 334 to 1586 at 1920, 88 to 936 at 1024, 20 to 370 on phones; Play 16 on phones, its turned layout), the 132 / 56 top, the nav bar's place and the page colour.
