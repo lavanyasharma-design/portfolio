@@ -65,7 +65,7 @@ function WindowIntro({ heroRef, heroBflyRef, onReveal }) {
       sash.style.left = px(sx, W) + 'px'; sash.style.top = px(sy, H) + 'px'; sash.style.width = px(sw, W) + 'px'; sash.style.height = px(shh, H) + 'px'
       const sh = px(shh, H)
       // gx..gh is where the butterfly may roam (the glass), sh is the sash height, travel is how far it slides
-      return { W, H, gx: px(ox, W), gy: px(oy, H), gw: px(ow, W), gh: px(oh, H), sh, st: Math.round(W * 0.05), rail: Math.round(W * 0.07), travel: Math.round(sh * 0.96) }
+      return { W, H, gx: px(ox, W), gy: px(oy, H), gw: px(ow, W), gh: px(oh, H), sh, st: Math.round(W * 0.05), rail: Math.round(W * 0.07), travel: Math.round(sh * 0.8) }   // stops just inside the frame, the upper rail showing above it (hers, 2026-12-23)
     }
     function layout() {
       const W = Math.round(Math.min(360, innerWidth * 0.7, innerHeight * 0.54 / 1.4))
@@ -135,7 +135,7 @@ function WindowIntro({ heroRef, heroBflyRef, onReveal }) {
     /* ---------------- sash drag + spring (Motion) ---------------- */
     let dragging = false, startY = 0, startP = 0, lastY = 0, lastT = 0, vel = 0, opened = false, hinted = false, moved = false, sashAnim = null
     function setProgress(p) {
-      progress = p; sash.style.transform = `translateY(${-p * G.travel}px)`   // the view stays put; only the sash moves
+      progress = p = Math.min(1, p); sash.style.transform = `translateY(${-p * G.travel}px)`   // the view stays put; only the sash moves
     }
     function springTo(target, velocity, onDone) {
       sashAnim?.stop()
@@ -155,7 +155,7 @@ function WindowIntro({ heroRef, heroBflyRef, onReveal }) {
       vel = vel * 0.6 + ((lastY - e.clientY) / dt) * 0.4; lastY = e.clientY; lastT = now
       let raw = startP + (startY - e.clientY) / G.travel
       if (Math.abs(startY - e.clientY) > 3) moved = true
-      if (raw > 1) raw = 1 + (raw - 1) * 0.18; if (raw < 0) raw = raw * 0.18
+      if (raw < 0) raw = raw * 0.18
       setProgress(raw)
     }
     function endDrag() {

@@ -24,8 +24,10 @@
 .bfly .wing .holo{
   opacity:.001;will-change:opacity,background-position;mix-blend-mode:screen;
   -webkit-mask:url(/assets/butterfly.png) 0 0/100% 100% no-repeat;mask:url(/assets/butterfly.png) 0 0/100% 100% no-repeat;
-  background:linear-gradient(115deg,
-    #b9a2f0 0%, #9fc4f0 16%, #d7a6e6 32%, #b39af2 48%, #a6d6e8 64%, #cfa3ea 80%, #b9a2f0 100%) 0% 50%/260% 260%;
+  /* a picture of linear-gradient(115deg, #b9a2f0 0%, #9fc4f0 16%, #d7a6e6 32%, #b39af2 48%, #a6d6e8 64%, #cfa3ea 80%,
+     #b9a2f0 100%): the first time a page draws a CSS gradient, Chrome builds a graphics program for it, and this
+     one froze the landing and the page changes for up to 0.45 s (2026-12-23) */
+  background:url(/assets/shimmer.webp) 0% 50%/260% 260%;
 }
 
 /* ?tune panel */

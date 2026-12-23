@@ -154,11 +154,23 @@ function MotifField() {
 
     function blob(x, y, R, a) {
       if (R <= 0 || a <= 0) return
-      const g = ctx.createRadialGradient(x, y, R * (1 - cfg.soft), x, y, R)
-      g.addColorStop(0, `rgba(0,0,0,${a})`)
-      g.addColorStop(1, 'rgba(0,0,0,0)')
-      ctx.fillStyle = g
-      ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill()
+      ctx.globalAlpha = Math.min(1, a)
+      ctx.drawImage(softDot(), x - R, y - R, R * 2, R * 2)
+      ctx.globalAlpha = 1
+    }
+    // the blob's shape, solid then feathering out over `soft`, worked out once into a picture: a canvas gradient made
+    // Chrome build a graphics program on its first draw, a freeze of up to 0.5 s (2026-12-23)
+    let dot = null, dotSoft = null
+    function softDot() {
+      if (dot && dotSoft === cfg.soft) return dot
+      const N = 256, px = new ImageData(N, N)
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const d = Math.hypot(i + 0.5 - N / 2, j + 0.5 - N / 2) / (N / 2)
+        px.data[(j * N + i) * 4 + 3] = 255 * Math.max(0, Math.min(1, (1 - d) / Math.max(0.01, cfg.soft)))
+      }
+      dot = document.createElement('canvas'); dot.width = dot.height = N; dotSoft = cfg.soft
+      dot.getContext('2d', { willReadFrequently: true }).putImageData(px, 0, 0)
+      return dot
     }
 
     addEventListener('pointermove', onMove, { passive: true })

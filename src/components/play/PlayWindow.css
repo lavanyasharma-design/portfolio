@@ -8,9 +8,11 @@
   --ink:#7a1f5c;   /* a deep plum pink: the play page is pink (hers, 2026-12-18; purple was too much) */
   --edge:#f5b8e3;
   --face:#fff4fb;
-  --pill:linear-gradient(#ff9fe5, #f45fc4);
-  --btn:linear-gradient(#ffffff, #ffe8f7 55%, #ffd3f0);
-  --btn-on:linear-gradient(#fbf8ff, #e8dbff 55%, #cdb5f7);   /* the colours swapped: a picked button is lilac */
+  /* the gradients are 1 x 64 picture strips (their colours beside each): the first time a page draws a CSS gradient,
+     Chrome builds a graphics program for it, and that froze Play for 0.7 s as it opened (2026-12-23) */
+  --pill:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAA3ElEQVR42gXBBULDMABA0X9U3N3d3d0Zl2HO3IU5N2jTpGk73qP79UfX16H72cH7aOO9t/HeWnivLbyXJt5zE/epgfvYwH2o497Xce9quLc1nJtfnOsqzlUV57KCc1FBn5fRZ2X0aQl9UkIfF9FHRezDAvZBAXs/j72Xx97NYe/kUNtZ1FYWtZlBbWRQ62nUWhq5mkKupJDLSeRSErmYQC4ksObjWHNxrNkY1kwMa/oHMRVFTEYRExHEeAQxFkaMhjFHQpjDIcyhIOZgEHMggNkfwOjzY/T6MXq+/wH/yZNh1Y08igAAAABJRU5ErkJggg==) 0 0/100% 100% /* #ff9fe5, #f45fc4 */;
+  --btn:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAeUlEQVR42i3DBQ6EMBRF0bf/7Y27u0GhxbkT0n+SI0D0iK6P2140tu5EZctOFG0crG9EbrNGuGEt0lok9leJr/1U4j0sxasUT/soxN3eCnEN8SWIcxAnHx+9OHixz+NdLrZ2k4l1JlZ26cTCibmdpWJqJ6kYJ2KU/AFI1bgOglQWvgAAAABJRU5ErkJggg==) 0 0/100% 100% /* #ffffff, #ffe8f7 55%, #ffd3f0 */;
+  --btn-on:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAwElEQVR42iXDh07CYACF0e/9H0iNGjWOqFEEBGSVPUspLbR0/B3XkJ7kkCXCxMJEIj2LNBRJIOLLk4iOIvLF2auGBxG6ItiLwBGnXfVoC38r/I3w1sJbicPlUrgL4c7FflZ1psKZiN1Y2CNhW2J7ORSbvlj3SlbdkmWnZNEumbcKZs2CaaNgUs8Z13JG3znWV471mTH8yBi8Z/TfDL1XQ/fF8Pds6DyltB9TWg8pv/cpzbuExm1C/Sbh5zqmdhX/A1Vbr7IMxURjAAAAAElFTkSuQmCC) 0 0/100% 100% /* #fbf8ff, #e8dbff 55%, #cdb5f7 */;   /* the colours swapped: a picked button is lilac */
   width:100%;height:100%;box-sizing:border-box;
   container-type:size;   /* sizes inside measure the window (.pw-body can't measure itself) */
   display:grid;grid-template-rows:32px minmax(0, 1fr);
@@ -22,7 +24,7 @@
 .pw *{box-sizing:border-box}
 .pw :is(p,h3,figure){margin:0}
 
-.pw-title{display:flex;align-items:center;gap:12px;padding:0 12px;background:linear-gradient(#ffeaf7, #ffd3f0);border-bottom:2px solid var(--ink);font-size:14px;font-weight:500;color:var(--ink)}
+.pw-title{display:flex;align-items:center;gap:12px;padding:0 12px;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAATUlEQVR42k3DNw6AMBAEwPv/98g5x8rkctHJWOxII1gfwUJnfdsTHemgL0FPO9q6p6D51rSi5fEvaP7N9G6nNKGx3gQRDWngGoFPPfMCyga0QfxWGVEAAAAASUVORK5CYII=) 0 0/100% 100% /* #ffeaf7, #ffd3f0 */;border-bottom:2px solid var(--ink);font-size:14px;font-weight:500;color:var(--ink)}
 .pw-dots{display:flex;gap:8px}
 .pw-dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:#ff9fe5}
 .pw-dots i:nth-child(2){background:#ffd84a}
@@ -83,7 +85,7 @@
 .pw-named svg{flex:none}
 .pw-named span{font-size:clamp(10px, calc(var(--b) * .2), 14px);text-align:left;line-height:1.15}
 
-.pw-arrow{height:calc(var(--b) * .5);border:2px solid #a983ec;border-radius:999px;background:linear-gradient(#f6f0ff, #cdb5f7);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pw-arrow{height:calc(var(--b) * .5);border:2px solid #a983ec;border-radius:999px;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAy0lEQVR42hXDB3KCUABAwXf/+6RX05sFVERREbuiYkv4nYw7s/xtC36zguOm4LguOKwc+9SxXzp2C8du7tjOHNnUkU0cm7FlfTqyrIaWNLGkA8sytiz7lkXPMO8a5pFh1jFM24ZpaJiEhnHLMA40o6Zm2NAM65rE1ySeZlDTxFVNXFH0y4re6Y+i+62IvhTRp6LzoWi/S9pvkvBVEr5IWs+S4EkSlCTNkqTxKGg8COr3Av9O4N8KvBuBdy2oXQmqlznVi5zKeU75LP8HIOSrwbFsvBgAAAAASUVORK5CYII=) 0 0/100% 100% /* #f6f0ff, #cdb5f7 */;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .pw-arrow svg{height:100%;width:auto}
 
 .pw-colours{grid-area:colours;display:flex;align-items:center;gap:8px;min-width:0}

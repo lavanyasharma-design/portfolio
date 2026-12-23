@@ -135,6 +135,8 @@ html:has(.site.soon),html:has(.site.soon) body{overscroll-behavior:none}
   .site:not(.soon){height:100vh;height:100svh;min-height:0;overflow:hidden;touch-action:none}
 }
 
-.rise{opacity:0;transform:translateY(14px);filter:blur(4px)}
+/* no blur: the first time it plays, Chrome builds its graphics programs mid-rise and the words hung blurred, then
+   jumped to full (hers, 2026-12-23: about 1.7 s of stalls coming home in a new browser, 0.5 s without it) */
+.rise{opacity:0;transform:translateY(14px)}
 .site.in .rise{animation:rise .9s var(--ease-out) forwards}
-@keyframes rise{to{opacity:1;transform:none;filter:none}}
+@keyframes rise{to{opacity:1;transform:none}}
