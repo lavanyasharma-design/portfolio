@@ -22,12 +22,11 @@ const COLOURS = [
 ]
 const BRUSHES = [
   { id: 'dot1', size: 0.012 }, { id: 'dot2', size: 0.028 }, { id: 'dot3', size: 0.055 },
-  { id: 'rainbow', size: 0.04, rainbow: true },
-  // the pixel stamps (hers, 2026-12-24), in their own colours; then the crayon ones, in the picked colour
-  ...[['fawn', 'fawn'], ['matcha', 'iced matcha'], ['coffee', 'coffee'], ['bolt', 'lightning'], ['ghost', 'ghost'], ['lolly', 'lollipop'], ['cherries', 'cherries'], ['starry', 'sleepy star'], ['love', 'heart in a speech bubble'], ['flutter', 'butterfly']]
-    .map(([id, name]) => ({ id, stamp: id, name, pixel: true })),
   { id: 'star', stamp: 'star' }, { id: 'heart', stamp: 'heart' }, { id: 'flower', stamp: 'flower' },
   { id: 'swirl', stamp: 'swirl' }, { id: 'sparkle', stamp: 'sparkle' }, { id: 'moon', stamp: 'moon' },
+  // then the pixel stamps, in their own colours (hers, 2026-12-24)
+  ...[['rainbow', 'rainbow'], ['fawn', 'fawn'], ['mistletoe', 'mistletoe'], ['coffee', 'coffee'], ['bolt', 'lightning'], ['ghost', 'ghost'], ['lolly', 'lollipop'], ['cherries', 'cherries'], ['starry', 'sleepy star'], ['love', 'heart in a speech bubble'], ['flutter', 'butterfly']]
+    .map(([id, name]) => ({ id, stamp: id, name, pixel: true })),
 ]
 const TOOLS = [
   { id: 'me', label: 'Me' }, { id: 'paint', label: 'Paint' },
@@ -37,9 +36,6 @@ const TOOLS = [
   { id: 'undo', label: 'Undo', action: true }, { id: 'new', label: 'New', action: true },
   { id: 'save', label: 'Save', action: true }, { id: 'send', label: 'Send', action: true },
 ]
-// the rainbow crayon steps through these as it moves, a colour every few points
-const RAINBOW = ['#ff5fa8', '#ff9f6b', '#ffd84a', '#9be3a1', '#46b2d7', '#b892ff']
-const rainbowAt = (i) => RAINBOW[Math.floor(i / 4) % RAINBOW.length]
 const DRAW = new Set(['me', 'paint', 'eraser'])
 const RIGHT_LABEL = { me: 'Brushes', paint: 'Brushes', eraser: 'Brushes', albums: 'Albums', photos: 'Photos', poems: 'Poems', books: 'Books', chroma: 'Chroma Keys' }
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -114,12 +110,6 @@ function PlayWindow() {
     const r = rng(op.seed)
     if (op.pixel) stampPixels(g, op.stamp, op.x * w, op.y * h, op.s * h * 2)
     else if (op.stamp) STAMPS[op.stamp](g, op.x * w, op.y * h, op.s * h, r, op.colour)
-    else if (op.rainbow) {
-      // segment by segment, as it was drawn live
-      const P = op.pts.map(([x, y]) => [x * w, y * h])
-      let carry = stroke(g, [P[0]], { colour: rainbowAt(0), size: Math.max(2, op.size * h), rand: r, wobble: 0.4 })
-      for (let i = 1; i < P.length; i++) carry = stroke(g, [P[i - 1], P[i]], { colour: rainbowAt(i), size: Math.max(2, op.size * h), rand: r, wobble: 0.4, carry })
-    }
     else stroke(g, op.pts.map(([x, y]) => [x * w, y * h]), { colour: op.colour, size: Math.max(2, op.size * h), rand: r, erase: op.erase, wobble: 0.4 })
   }, [])
 
@@ -196,10 +186,9 @@ function PlayWindow() {
       return
     }
     const erase = tool === 'eraser'
-    const rainbow = !erase && !!brush.rainbow
-    const op = { pts: [[x / w, y / h]], colour, size: erase ? 0.06 : (brush.size ?? 0.028), erase, rainbow, seed }
+    const op = { pts: [[x / w, y / h]], colour, size: erase ? 0.06 : (brush.size ?? 0.028), erase, seed }
     live.current = { op, rand: rng(seed), carry: 0, g }
-    live.current.carry = stroke(g, [[x, y]], { colour: rainbow ? rainbowAt(0) : colour, size: Math.max(2, op.size * h), rand: live.current.rand, erase, wobble: 0.4 })
+    live.current.carry = stroke(g, [[x, y]], { colour, size: Math.max(2, op.size * h), rand: live.current.rand, erase, wobble: 0.4 })
   }
   const move = (e) => {
     const L = live.current
@@ -208,7 +197,7 @@ function PlayWindow() {
     const [x, y] = local(e)
     const prev = L.op.pts.at(-1)
     L.op.pts.push([x / w, y / h])
-    L.carry = stroke(L.g, [[prev[0] * w, prev[1] * h], [x, y]], { colour: L.op.rainbow ? rainbowAt(L.op.pts.length - 1) : L.op.colour, size: Math.max(2, L.op.size * h), rand: L.rand, erase: L.op.erase, wobble: 0.4, carry: L.carry })
+    L.carry = stroke(L.g, [[prev[0] * w, prev[1] * h], [x, y]], { colour: L.op.colour, size: Math.max(2, L.op.size * h), rand: L.rand, erase: L.op.erase, wobble: 0.4, carry: L.carry })
     sfx(L.op.erase ? 'erase' : 'scratch')
   }
   const up = () => {
@@ -302,7 +291,7 @@ function PlayWindow() {
   let items = null
   if (drawing) {
     items = BRUSHES.map((b) => (
-      <button key={b.id} type="button" className={b.pixel ? 'pw-btn pw-pix' : 'pw-btn'} aria-pressed={brush.id === b.id && tool !== 'eraser'} aria-label={b.stamp ? `${b.name ?? b.stamp} stamp` : b.rainbow ? 'rainbow crayon' : `crayon, size ${b.id.slice(-1)}`}
+      <button key={b.id} type="button" className={b.pixel ? 'pw-btn pw-pix' : 'pw-btn'} aria-pressed={brush.id === b.id && tool !== 'eraser'} aria-label={b.stamp ? `${b.name ?? b.stamp} stamp` : `crayon, size ${b.id.slice(-1)}`}
         onClick={() => { setBrush(b); if (tool === 'eraser') setTool(surface); sfx('tool') }}>
         <PixelIcon name={b.id} />
       </button>

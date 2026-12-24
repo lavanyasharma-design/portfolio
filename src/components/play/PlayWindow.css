@@ -17,7 +17,6 @@
   container-type:size;   /* sizes inside measure the window (.pw-body can't measure itself) */
   display:grid;grid-template-rows:32px minmax(0, 1fr);
   background:var(--face);border:2px solid var(--ink);border-radius:12px;overflow:hidden;
-  box-shadow:0 4px 0 #7a1f5c22, 0 12px 32px #ff33d01f;
   font-family:var(--font-sans);color:var(--color-black-default);
   user-select:none;-webkit-user-select:none;
 }

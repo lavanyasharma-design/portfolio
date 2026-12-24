@@ -185,14 +185,6 @@ const SHAPES = {
   moon(x, y) {
     return hyp(x - 8, y - 8) < 6 && hyp(x - 10.8, y - 6.6) > 4.6 ? 'y' : null
   },
-  rainbow(x, y) { // three arcs
-    const d = hyp(x - 8, y - 12.5)
-    if (y > 12.5) return null
-    if (d > 5.6 && d < 7) return 'r'
-    if (d > 4.2 && d < 5.6) return 'y'
-    if (d > 2.8 && d < 4.2) return 'b'
-    return null
-  },
   sparkle(x, y) {
     const u = Math.abs(x - 8), v = Math.abs(y - 8)
     return (u < 1 && v < 6.5) || (v < 1 && u < 6.5) || (u + v < 3) ? 'v' : null

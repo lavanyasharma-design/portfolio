@@ -76,24 +76,42 @@ const DRAWINGS = {
     })
   }],
 
-  // iced matcha on a wooden coaster
-  matcha: [24, (G) => {
-    const O = '#33451a'
-    G.part('#5a3416', () => { G.ell(12, 19.5, 10.4, 3.4, '#b9743a'); G.ell(12, 18.6, 10.4, 3, '#dc9a58') })
-    G.part(O, () => G.ell(12, 5, 8, 3.1, '#d8ecab'))
-    G.part(O, () => {
-      const glass = [[4, 5], [20, 5], [20, 19], [18, 21], [6, 21], [4, 19]]
-      G.poly(glass, '#fbf8ea')
-      G.poly([[4, 4], [20, 4], [20, 13], [15, 14], [12, 12.4], [8, 14.4], [4, 12]], '#86b13f', true)
-      G.poly([[4, 4], [20, 4], [20, 9.4], [14, 10.4], [9, 9.2], [4, 10]], '#6a9a2c', true)
-      G.set('#c3d98a', [6, 14], [7, 15], [10, 13], [11, 14], [13, 14], [14, 15], [16, 15], [17, 14], [12, 15], [9, 15])
-      G.rect(5, 9, 1, 9, '#e6f2c4'); G.set('#ffffff', [5, 10], [5, 11], [6, 18])
-      G.rect(18, 8, 1, 9, '#557f22', true); G.rect(18, 16, 1, 3, '#e6e2c8')
+  // a sprig of mistletoe, tied with a red bow (hers, 2026-12-24, in place of an iced matcha)
+  mistletoe: [30, (G) => {
+    const O = '#1f3d1c', B = '#5da345', D = '#3f7d33', L = '#93cf68'
+    // a long leaf from its stem end to its tip, half in shade, with a light vein
+    const leaf = (x0, y0, x1, y1, w) => G.part(O, () => {
+      const len = hyp(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len
+      const at = (x, y) => [(x - x0) * ux + (y - y0) * uy, (y - y0) * ux - (x - x0) * uy]
+      const inside = (x, y) => { const [t, s] = at(x, y); return t > 0 && t < len && Math.abs(s) < w * Math.sin(Math.PI * (t / len) ** 0.75) }
+      G.area(inside, B)
+      G.area((x, y) => inside(x, y) && at(x, y)[1] * (ux < 0 ? -1 : 1) > 0.7, D)
+      G.area((x, y) => { const [t, s] = at(x, y); return inside(x, y) && t > len * 0.25 && t < len * 0.8 && Math.abs(s) < 0.5 }, L)
     })
-    // the rim: one with the glass, no line under it (it read as a lid)
-    G.ell(12, 5, 8, 3.1, '#d8ecab'); G.ell(12, 5, 6.9, 2.2, '#5f8f27')
-    G.part('#7fa845', () => { G.rect(7, 3, 4, 3, '#eef8d6'); G.set('#ffffff', [7, 3], [8, 3], [7, 4]) })
-    G.part('#7fa845', () => { G.rect(13, 4, 4, 3, '#dff0b8'); G.set('#ffffff', [13, 4], [14, 4]) })
+    leaf(14, 9, 1.4, 14.4, 3); leaf(16, 9, 28.6, 14.4, 3)
+    leaf(13.4, 10, 5, 27.4, 3.3); leaf(16.6, 10, 25, 27.4, 3.3)
+    // round white berries, on whole pixels so they stay round
+    const berry = (x, y) => G.part('#566a8c', () => {
+      G.rect(x - 1, y - 2, 3, 5, '#ffffff'); G.rect(x - 2, y - 1, 5, 3, '#ffffff')
+      G.set('#cdd8ea', [x + 2, y + 1], [x + 1, y + 2], [x, y + 2], [x + 2, y], [x + 1, y + 1])
+    })
+    berry(15, 23); berry(11, 17); berry(18, 17)
+    G.part('#5c0f24', () => {
+      for (const m of [(x) => x, (x) => 30 - x]) { G.poly([[15, 6], [10, 2], [7, 2.4], [7, 9], [10, 9.6]].map(([x, y]) => [m(x), y]), '#e0313f'); G.poly([[15, 6.4], [7, 8], [7, 9], [10, 9.6]].map(([x, y]) => [m(x), y]), '#a81840') }
+      G.set('#ff9aa6', [8, 3], [9, 3], [8, 4], [20, 3], [21, 3])
+    })
+    G.part('#5c0f24', () => { G.rect(13, 4, 4, 4, '#ff5b6a'); G.set('#ffc2c8', [13, 4], [14, 4], [13, 5]) })
+  }],
+
+  rainbow: [24, (G) => {
+    G.part('#4a2a5e', () => ['#ff6f7d', '#ffab5c', '#ffe066', '#8fd98a', '#6cc6ee', '#b892ff'].forEach((c, i) => {
+      const R = 10.6 - i * 1.25
+      G.area((x, y) => y < 17 && hyp(x - 12, (y - 15) * 1.02) < R && hyp(x - 12, (y - 15) * 1.02) >= R - 1.3 || (y >= 15 && y < 17 && Math.abs(x - 12) < R && Math.abs(x - 12) >= R - 1.3), c)
+    }))
+    for (const m of [(x) => x, (x) => 24 - x]) G.part('#6d7fa6', () => {
+      G.ell(m(2.8), 18, 1.9, 1.6, '#ffffff'); G.ell(m(5), 17, 2.6, 2.7, '#ffffff'); G.ell(m(7.6), 18, 1.6, 1.6, '#ffffff'); G.poly([[m(1.5), 18], [m(8.6), 18], [m(8.6), 20], [m(1.5), 20]], '#ffffff')
+      G.area((x, y) => y > 18.9, '#d9e4f7', true)
+    })
   }],
 
   // a takeaway coffee with a heart on its sleeve
