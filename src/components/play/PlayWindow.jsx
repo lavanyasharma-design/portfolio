@@ -25,7 +25,7 @@ const BRUSHES = [
   { id: 'star', stamp: 'star' }, { id: 'heart', stamp: 'heart' }, { id: 'flower', stamp: 'flower' },
   { id: 'swirl', stamp: 'swirl' }, { id: 'sparkle', stamp: 'sparkle' }, { id: 'moon', stamp: 'moon' },
   // then the pixel stamps, in their own colours (hers, 2026-12-24)
-  ...[['rainbow', 'rainbow'], ['fawn', 'fawn'], ['mistletoe', 'mistletoe'], ['coffee', 'coffee'], ['bolt', 'lightning'], ['ghost', 'ghost'], ['lolly', 'lollipop'], ['cherries', 'cherries'], ['starry', 'sleepy star'], ['love', 'heart in a speech bubble'], ['flutter', 'butterfly']]
+  ...[['ghost', 'ghost'], ['flutter', 'butterfly'], ['mistletoe', 'mistletoe'], ['rainbow', 'rainbow'], ['fawn', 'fawn'], ['coffee', 'coffee'], ['bolt', 'lightning'], ['lolly', 'lollipop'], ['cherries', 'cherries'], ['starry', 'sleepy star'], ['love', 'heart in a speech bubble']]
     .map(([id, name]) => ({ id, stamp: id, name, pixel: true })),
 ]
 const TOOLS = [
