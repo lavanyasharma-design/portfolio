@@ -84,3 +84,6 @@ button,
 [role="button"] {
   touch-action: manipulation;
 }
+
+/* the hover captions' words, on their crayon label (lib/captionLabel.js; hers, 2026-12-24) */
+.ab-cursor,.ab-chip,.wk-cursor,.wk-chip{padding:4px 8px;isolation:isolate}

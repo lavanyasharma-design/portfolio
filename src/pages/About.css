@@ -135,12 +135,11 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 .ab-frame.picked{outline:2px dashed var(--color-pink-default);outline-offset:6px}   /* ?about: the photo being fitted */
 
 /* the caption (her hover style): beside the pointer on desktop (.ab-cursor, photoCaption.js), on the photo
-   after a tap on phones or when tabbed to (.ab-chip). Desktop/H5 (Cormorant SemiBold 20) in deep teal on
-   teal/highlight, radius 2, padding 4 (her Figma's 2, onto the grid) */
+   after a tap on phones or when tabbed to (.ab-chip). DM Sans 16, 14 on phones (hers, 2026-12-24; was the serif) in deep teal on
+   a crayon label in --crayon (lib/captionLabel.js) */
 .ab-cursor,.ab-chip{
-  padding:4px;border-radius:2px;
-  background:var(--color-teal-highlight);color:#33778f;
-  font-family:var(--font-serif);font-weight:600;font-size:20px;line-height:normal;white-space:nowrap;
+  --crayon:#d7f5ff;color:#33778f;   /* teal/highlight */
+  font-family:var(--font-sans);font-weight:400;font-size:16px;line-height:normal;white-space:nowrap;
 }
 .ab-cursor{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transform-origin:0 0;will-change:translate}
 /* a long caption wraps (hers, 2026-11-23) onto balanced lines rather than running wide; short ones stay one line */
@@ -194,7 +193,7 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
   .ab-group{gap:16px}
   .ab-label{font-size:16px}
   .ab-group-label{font-size:20px;letter-spacing:0}  /* Mobile/h5 */
-  .ab-chip{font-size:16px;letter-spacing:.01em;left:8px;bottom:8px;max-width:calc(100% - 16px)}   /* Mobile/caption 2 */
+  .ab-chip{font-size:14px;left:8px;bottom:8px;max-width:calc(100% - 16px)}   /* Mobile/Caption */
   /* the gallery corners closer on phones, the line 2 off the photos (hers, 2026-11-23; 4 on desktop) */
   .ab-frame .ab-corner.tr{top:-3px;right:-3px}
   .ab-frame .ab-corner.bl{bottom:-3px;left:-3px}

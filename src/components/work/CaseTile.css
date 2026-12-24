@@ -87,11 +87,15 @@
 .case-tile.tuning .layer.selected { outline: 2px dashed #ff33d0; }
 
 /* a tile without a case study yet (BBPS, `soon` in tiles.js; hers, 2026-12-07): on hover, or a tap on phones
-   (.shown, photoCaption.js), the picture goes monochrome and "Goes live asap!" shows: beside the pointer on
-   desktop (.wk-cursor), on the tile on phones (.wk-chip). The About photos' caption, in purple: Desktop/H5
-   (Cormorant SemiBold 20) in purple/pressed on purple/highlight, radius 2, padding 4 */
+   (.shown, photoCaption.js), the picture goes monochrome and "coming soon!" shows: beside the pointer on
+   desktop (.wk-cursor), on the tile on phones (.wk-chip). The About photos' caption, in purple: DM Sans
+   16 in purple/pressed on a pale purple crayon label (lib/captionLabel.js; hers, 2026-12-24). Nothing else moves or glows: no
+   zoom, no lift, no shadow, so it reads as not available yet (hers, 2026-12-24) */
+.tile-fx.soon .case-tile,.tile-fx.soon .case-tile:hover{box-shadow:none}
+.tile-fx.soon .case-tile .tile-stage,.tile-fx.soon .case-tile:not(.tuning):hover .tile-stage{transform:none}
+.tile-fx.soon .case-tile:not(.tuning):hover .layer{transform:rotate(calc(var(--rot) * 1deg))}
 .tile-fx.soon .tile-stage {
-  transition: transform var(--fx-zoom-time, var(--dur-base)) var(--ease-out), filter var(--dur-base) var(--ease-out);
+  transition: filter var(--dur-base) var(--ease-out);
 }
 @media (hover: hover) {
   .tile-fx.soon:hover .tile-stage { filter: grayscale(1); }
@@ -99,9 +103,8 @@
 .tile-fx.soon.shown .tile-stage { filter: grayscale(1); }
 
 .wk-cursor,.wk-chip{
-  padding:4px;border-radius:2px;
-  background:var(--color-purple-highlight);color:var(--color-purple-pressed);
-  font-family:var(--font-serif);font-weight:600;font-size:20px;line-height:normal;white-space:nowrap;
+  --crayon:#e8dbff;color:var(--color-purple-pressed);   /* purple/highlight */
+  font-family:var(--font-sans);font-weight:400;font-size:16px;line-height:normal;white-space:nowrap;
 }
 .wk-cursor{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transform-origin:0 0;will-change:translate;width:max-content}
 .wk-chip{
@@ -110,5 +113,5 @@
 }
 .tile-fx.soon.shown .wk-chip{opacity:1;translate:0 0}
 @media (max-width:600px){
-  .wk-chip{font-size:16px;letter-spacing:.01em}   /* Mobile/caption 2, as About's */
+  .wk-chip{font-size:14px}   /* Mobile/Caption, as About's */
 }

@@ -212,14 +212,15 @@ export const PHOTOS = [
 ]
 
 // what the butterfly says on the bottom line, per tool
+// the butterfly’s lines, her words (2026-12-24)
 export const TIPS = {
   me: 'Here’s everything that I love! Have fun exploring :)',
-  paint: 'A blank canvas, all yours. Draw something and send it to me!',
-  eraser: 'Rub out what you don’t like.',
-  albums: 'Albums on repeat. Pick one, then click the cover to play it on Spotify.',
-  photos: 'Moments I caught on camera.',
-  poems: `Words I write sometimes. More on Instagram, @${INSTAGRAM.handle}`,
-  chroma: 'Type anything: every letter paints a colour and plays a note.',
+  paint: 'Let your inner Bob Ross come alive and you can share it with me!',
+  eraser: 'You can begin again and again.',
+  albums: 'Music that keeps me going all day and every day.',
+  photos: 'Every time I was awestruck, I wanted to remember it.',
+  poems: 'Began writing at 13. Complex words for simple thoughts.',
+  chroma: 'Type anything and every letter paints a colour and plays a note.',
   books: 'Books that stayed with me.',
   sent: 'Sent! Thank you, it’ll make my day.',
   sending: 'Sending it over…',

@@ -4,6 +4,8 @@
  * automatically: any empty pixel touching a painted one turns dark. Drawn as SVG squares, crisp at any size.
  */
 
+import { pixelStamp } from './pixelStamps'
+
 const PAL = {
   k: '#7a1f5c',   // outline, a deep plum pink (the play page is pink)
   e: '#2a1f3d',   // near black
@@ -209,28 +211,29 @@ function grid(fn) {
 }
 
 // one path per colour, in horizontal runs
-function paths(g) {
+function paths(g, n = N) {
   const by = {}
-  for (let y = 0; y < N; y++) {
+  for (let y = 0; y < n; y++) {
     let x = 0
-    while (x < N) {
+    while (x < n) {
       const c = g[y][x]
       if (!c) { x++; continue }
       let end = x
-      while (end < N && g[y][end] === c) end++
+      while (end < n && g[y][end] === c) end++
       by[c] = (by[c] ?? '') + `M${x} ${y}h${end - x}v1h${x - end}z`
       x = end
     }
   }
-  return Object.entries(by).map(([c, d]) => ({ fill: PAL[c], d }))
+  return Object.entries(by).map(([c, d]) => ({ fill: PAL[c] ?? c, d }))
 }
 
 const CACHE = {}
-const iconPaths = (name) => (CACHE[name] ??= paths(grid(SHAPES[name])))
+const iconPaths = (name) => (CACHE[name] ??= pixelStamp(name) ? paths(pixelStamp(name), pixelStamp(name).length) : paths(grid(SHAPES[name])))
 
 export function PixelIcon({ name, className }) {
+  const n = pixelStamp(name)?.length ?? N
   return (
-    <svg className={className} viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+    <svg className={className} viewBox={`0 0 ${n} ${n}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
       {iconPaths(name).map((p) => <path key={p.fill} fill={p.fill} d={p.d} />)}
     </svg>
   )

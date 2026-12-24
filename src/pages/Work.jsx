@@ -56,7 +56,7 @@ function Work() {
     const panel = new URLSearchParams(location.search).has('hover') ? mountFxPanel() : null
     return () => panel?.remove()
   }, [])
-  // "Goes live asap!" beside the pointer over a tile without a case study yet (BBPS), the About photos'
+  // "coming soon!" beside the pointer over a tile without a case study yet (BBPS), the About photos'
   // caption in purple; a tap shows it on the tile on phones (photoCaption.js)
   useEffect(() => TUNE ? undefined : mountPhotoCaptions(cases.current, { item: '.tile-fx.soon', className: 'wk-cursor' }), [])
   // hover on desktop; phones have no hover, so a tap gives the zoom and glow for a moment

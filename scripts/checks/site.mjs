@@ -97,6 +97,7 @@ const checks = {
     const page = await newPage({ width: 1247, height: 1000 })
     await page.goto(BASE + '/about', { waitUntil: 'load' })
     await page.waitForFunction(() => document.querySelector('.ab-flow.flowing'))
+    await page.waitForTimeout(2000)   // let it settle: a resize while it still loads takes up to 0.4 s to lay out (2026-12-24)
     const bad = []
     for (let w = 964; w <= 1728; w += 4) {
       await page.setViewportSize({ width: w, height: 1000 })

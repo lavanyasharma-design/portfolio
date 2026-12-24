@@ -65,7 +65,7 @@ function WindowIntro({ heroRef, heroBflyRef, onReveal }) {
       sash.style.left = px(sx, W) + 'px'; sash.style.top = px(sy, H) + 'px'; sash.style.width = px(sw, W) + 'px'; sash.style.height = px(shh, H) + 'px'
       const sh = px(shh, H)
       // gx..gh is where the butterfly may roam (the glass), sh is the sash height, travel is how far it slides
-      return { W, H, gx: px(ox, W), gy: px(oy, H), gw: px(ow, W), gh: px(oh, H), sh, st: Math.round(W * 0.05), rail: Math.round(W * 0.07), travel: Math.round(sh * 0.8) }   // stops just inside the frame, the upper rail showing above it (hers, 2026-12-23)
+      return { W, H, gx: px(ox, W), gy: px(oy, H), gw: px(ow, W), gh: px(oh, H), sh, st: Math.round(W * 0.05), rail: Math.round(W * 0.07), travel: Math.round(sh * 0.94) }   // rests with its top peeking about 20px over the upper frame (hers, 2026-12-24)
     }
     function layout() {
       const W = Math.round(Math.min(360, innerWidth * 0.7, innerHeight * 0.54 / 1.4))
@@ -134,12 +134,18 @@ function WindowIntro({ heroRef, heroBflyRef, onReveal }) {
 
     /* ---------------- sash drag + spring (Motion) ---------------- */
     let dragging = false, startY = 0, startP = 0, lastY = 0, lastT = 0, vel = 0, opened = false, hinted = false, moved = false, sashAnim = null
+    // past fully open it gives a little and springs back, however hard it's flicked: at most OVER more, so its top never
+    // peeks past about 30px (hers, 2026-12-24; unlimited, a fast flick threw it 100 to 230px over the frame)
+    const OVER = 0.05
+    let rawP = 0   // before that limit, so a spring picks up exactly where the drag left it
     function setProgress(p) {
-      progress = p = Math.min(1, p); sash.style.transform = `translateY(${-p * G.travel}px)`   // the view stays put; only the sash moves
+      rawP = p
+      if (p > 1) p = 1 + OVER * Math.tanh((p - 1) / (OVER * 3))
+      progress = p; sash.style.transform = `translateY(${-p * G.travel}px)`   // the view stays put; only the sash moves
     }
     function springTo(target, velocity, onDone) {
       sashAnim?.stop()
-      sashAnim = run(progress, target, { type: 'spring', stiffness: 170, damping: 22, velocity, onUpdate: setProgress, onComplete: () => { setProgress(target); onDone?.() } })
+      sashAnim = run(rawP, target, { type: 'spring', stiffness: 170, damping: 22, velocity, onUpdate: setProgress, onComplete: () => { setProgress(target); onDone?.() } })
     }
     function showHint() { if (hinted || opened) return; hinted = true; hint.classList.add('show') }
     later(showHint, Math.max(0, 1000 - performance.now()))   // 1s from page load, not from when this setup finishes

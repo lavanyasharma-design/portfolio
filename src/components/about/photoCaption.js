@@ -1,5 +1,6 @@
 import { animate } from 'motion'
 import { DUR, EASE } from '../../lib/motion'
+import { paintLabel } from '../../lib/captionLabel'
 
 /**
  * The About photos' captions, after Rachel Chen's about page (her reference, 2026-11-21): on desktop the
@@ -11,7 +12,7 @@ import { DUR, EASE } from '../../lib/motion'
  *   another photo is tapped;
  * - keyboard: tabbing to a photo shows its caption on the photo (CSS, :focus-visible).
  * `?caption` opens a live panel with "copy values".
- * The Work page reuses it for the BBPS tile's "Goes live asap!" (2026-12-07): `item` is what carries a
+ * The Work page reuses it for the BBPS tile's "coming soon!" (2026-12-07): `item` is what carries a
  * data-caption, `className` the label's look (purple there).
  */
 export const CAPTION = {
@@ -24,10 +25,32 @@ export const CAPTION = {
 
 const HOVER = '(hover: hover) and (pointer: fine)'
 
+// a wrapped caption's box would stay at its max-width (CSS sizes it before wrapping), leaving a gap on the
+// right; narrow it to its widest line, on the pointer's label and on the photo's own (phones; hers, 2026-12-24).
+// The pop's scale is divided out of the measured widths.
+function fit(box, words) {
+  box.style.width = ''
+  const range = document.createRange()
+  range.selectNodeContents(words)
+  const lines = [...range.getClientRects()]
+  const outer = box.getBoundingClientRect()
+  if (lines.length < 2 || !outer.width) return
+  const scale = outer.width / box.offsetWidth
+  const cs = getComputedStyle(box)
+  const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
+  box.style.width = `${Math.ceil(Math.max(...lines.map((r) => r.width)) / scale + pad)}px`
+}
+
 /** wires the captions for every `item` (with a data-caption) inside root; returns a cleanup */
 export function mountPhotoCaptions(root, { item = '.ab-photo', className = 'ab-cursor' } = {}) {
   const stops = []
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // the caption on the picture itself (a tap, or the keyboard) gets its crayon fill the first time it's needed
+  const fillChip = (fig) => { const chip = fig?.querySelector('.ab-chip,.wk-chip'); if (chip) { fit(chip, chip.lastChild); paintLabel(chip, fig.dataset.caption) } }
+  const onFocus = (e) => fillChip(e.target.closest?.(item))
+  root.addEventListener('focusin', onFocus)
+  stops.push(() => root.removeEventListener('focusin', onFocus))
 
   // ---------- phones: tap to show it on the photo ----------
   let tapTimer = 0
@@ -37,6 +60,7 @@ export function mountPhotoCaptions(root, { item = '.ab-photo', className = 'ab-c
     root.querySelectorAll(`${item}.shown`).forEach(f => f !== fig && f.classList.remove('shown'))
     clearTimeout(tapTimer)
     if (!fig) return
+    fillChip(fig)
     fig.classList.add('shown')
     tapTimer = setTimeout(() => fig.classList.remove('shown'), CAPTION.tapHold)
   }
@@ -47,6 +71,8 @@ export function mountPhotoCaptions(root, { item = '.ab-photo', className = 'ab-c
   const label = document.createElement('div')
   label.className = className
   label.setAttribute('aria-hidden', 'true')
+  const words = document.createElement('span')
+  label.append(words)
   document.body.append(label)
   stops.push(() => label.remove())
 
@@ -75,28 +101,14 @@ export function mountPhotoCaptions(root, { item = '.ab-photo', className = 'ab-c
   }
   const run = () => { if (!raf) raf = requestAnimationFrame(tick) }
 
-  // a wrapped caption's box would stay at its max-width (CSS sizes it before wrapping), leaving a gap on
-  // the right; narrow it to its widest line. The pop's scale is divided out of the measured widths.
-  const fit = () => {
-    label.style.width = ''
-    const range = document.createRange()
-    range.selectNodeContents(label)
-    const lines = [...range.getClientRects()]
-    const box = label.getBoundingClientRect()
-    if (lines.length < 2 || !box.width) return
-    const scale = box.width / label.offsetWidth
-    const cs = getComputedStyle(label)
-    const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
-    label.style.width = `${Math.ceil(Math.max(...lines.map((r) => r.width)) / scale + pad)}px`
-  }
-
   const show = (fig) => {
     const text = fig.dataset.caption
     if (current === fig) return
     const wasOn = !!current
     current = fig
-    label.textContent = text
-    fit()
+    words.textContent = text
+    fit(label, words)
+    paintLabel(label, text)
     if (wasOn) return   // moving straight to the next photo: the label stays up, only its words change
     const [tx, ty] = target()  // appears at the pointer, not sliding in from where it was
     x = tx; y = ty

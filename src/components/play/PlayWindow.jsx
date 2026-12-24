@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PixelIcon } from './pixelIcons'
 import { rng, stroke, STAMPS } from './crayon'
+import { stampPixels } from './pixelStamps'
 import { STEPS, BOX } from './portrait'
 import { ALBUMS, BOOKS, POEMS, PHOTOS, TIPS, INSTAGRAM } from './playContent'
 import { sfx, setSound, soundOn } from './playSound'
 import { AlbumView, BookView, PoemView, PhotoView, ChromaView } from './PlayViews'
-import { mountPhotoCaptions } from '../about/photoCaption'
 import './PlayWindow.css'
 
 /*
@@ -22,18 +22,20 @@ const COLOURS = [
 ]
 const BRUSHES = [
   { id: 'dot1', size: 0.012 }, { id: 'dot2', size: 0.028 }, { id: 'dot3', size: 0.055 },
+  { id: 'rainbow', size: 0.04, rainbow: true },
+  // the pixel stamps (hers, 2026-12-24), in their own colours; then the crayon ones, in the picked colour
+  ...[['fawn', 'fawn'], ['matcha', 'iced matcha'], ['coffee', 'coffee'], ['bolt', 'lightning'], ['ghost', 'ghost'], ['lolly', 'lollipop'], ['cherries', 'cherries'], ['starry', 'sleepy star'], ['love', 'heart in a speech bubble'], ['flutter', 'butterfly']]
+    .map(([id, name]) => ({ id, stamp: id, name, pixel: true })),
   { id: 'star', stamp: 'star' }, { id: 'heart', stamp: 'heart' }, { id: 'flower', stamp: 'flower' },
-  { id: 'swirl', stamp: 'swirl' }, { id: 'sparkle', stamp: 'sparkle' },
-  { id: 'rainbow', size: 0.04, rainbow: true }, { id: 'moon', stamp: 'moon' },
+  { id: 'swirl', stamp: 'swirl' }, { id: 'sparkle', stamp: 'sparkle' }, { id: 'moon', stamp: 'moon' },
 ]
-// `tip`: her words for each tool, in small letters, shown beside the pointer on desktop (hers, 2026-12-18)
 const TOOLS = [
-  { id: 'me', label: 'Me', tip: 'hello!' }, { id: 'paint', label: 'Paint', tip: 'lfg bob ross' },
-  { id: 'albums', label: 'Albums', tip: 'albums i love' }, { id: 'photos', label: 'Photos', tip: 'my visual memoirs' },
-  { id: 'poems', label: 'Poems', tip: 'poems i wrote' }, { id: 'books', label: 'Books', tip: 'books i adore' },
-  { id: 'chroma', label: 'Chroma Keys', tip: 'vibecoded experiment' }, { id: 'eraser', label: 'Eraser', tip: 'it’s ok' },
-  { id: 'undo', label: 'Undo', action: true, tip: 'go ahead' }, { id: 'new', label: 'New', action: true, tip: 'always good' },
-  { id: 'save', label: 'Save', action: true, tip: 'a copy for you' }, { id: 'send', label: 'Send', action: true, tip: 'share it with me!' },
+  { id: 'me', label: 'Me' }, { id: 'paint', label: 'Paint' },
+  { id: 'albums', label: 'Albums' }, { id: 'photos', label: 'Photos' },
+  { id: 'poems', label: 'Poems' }, { id: 'books', label: 'Books' },
+  { id: 'chroma', label: 'Chroma Keys' }, { id: 'eraser', label: 'Eraser' },
+  { id: 'undo', label: 'Undo', action: true }, { id: 'new', label: 'New', action: true },
+  { id: 'save', label: 'Save', action: true }, { id: 'send', label: 'Send', action: true },
 ]
 // the rainbow crayon steps through these as it moves, a colour every few points
 const RAINBOW = ['#ff5fa8', '#ff9f6b', '#ffd84a', '#9be3a1', '#46b2d7', '#b892ff']
@@ -90,9 +92,6 @@ function PlayWindow() {
     if (ms) tipTimer.current = setTimeout(() => setTip(null), ms)
   }, [])
 
-  // her words for each tool ride beside the pointer, as the About photos' captions do (in pink here)
-  useEffect(() => mountPhotoCaptions(win.current, { item: '.pw-tool[data-caption]', className: 'pw-cursor' }), [])
-
   /* ---------- painting the canvases ---------- */
 
   const paintBase = useCallback(() => {
@@ -113,7 +112,8 @@ function PlayWindow() {
   const replay = useCallback((op, g) => {
     const { w, h } = size.current
     const r = rng(op.seed)
-    if (op.stamp) STAMPS[op.stamp](g, op.x * w, op.y * h, op.s * h, r, op.colour)
+    if (op.pixel) stampPixels(g, op.stamp, op.x * w, op.y * h, op.s * h * 2)
+    else if (op.stamp) STAMPS[op.stamp](g, op.x * w, op.y * h, op.s * h, r, op.colour)
     else if (op.rainbow) {
       // segment by segment, as it was drawn live
       const P = op.pts.map(([x, y]) => [x * w, y * h])
@@ -188,7 +188,7 @@ function PlayWindow() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     const seed = (Math.random() * 1e9) | 0
     if (brush.stamp && tool !== 'eraser') {
-      const op = { stamp: brush.stamp, x: x / w, y: y / h, s: 0.06, colour, seed }
+      const op = { stamp: brush.stamp, pixel: brush.pixel, x: x / w, y: y / h, s: brush.pixel ? 0.085 : 0.06, colour, seed }
       ops.current[surface].push(op)
       replay(op, g)
       sfx('stamp')
@@ -302,7 +302,7 @@ function PlayWindow() {
   let items = null
   if (drawing) {
     items = BRUSHES.map((b) => (
-      <button key={b.id} type="button" className="pw-btn" aria-pressed={brush.id === b.id && tool !== 'eraser'} aria-label={b.stamp ? `${b.stamp} stamp` : b.rainbow ? 'rainbow crayon' : `crayon, size ${b.id.slice(-1)}`}
+      <button key={b.id} type="button" className={b.pixel ? 'pw-btn pw-pix' : 'pw-btn'} aria-pressed={brush.id === b.id && tool !== 'eraser'} aria-label={b.stamp ? `${b.name ?? b.stamp} stamp` : b.rainbow ? 'rainbow crayon' : `crayon, size ${b.id.slice(-1)}`}
         onClick={() => { setBrush(b); if (tool === 'eraser') setTool(surface); sfx('tool') }}>
         <PixelIcon name={b.id} />
       </button>
@@ -358,7 +358,7 @@ function PlayWindow() {
           <span className="pw-pill">Tools</span>
           <div className="pw-grid">
             {TOOLS.map((t) => (
-              <button key={t.id} type="button" className={t.label.includes(' ') ? 'pw-btn pw-tool two' : 'pw-btn pw-tool'} disabled={disabled[t.id]} data-caption={t.tip}
+              <button key={t.id} type="button" className={t.label.includes(' ') ? 'pw-btn pw-tool two' : 'pw-btn pw-tool'} disabled={disabled[t.id]}
                 aria-pressed={t.action ? undefined : tool === t.id}
                 onClick={() => choose(t.id)}>
                 <PixelIcon name={t.id} />

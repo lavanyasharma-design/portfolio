@@ -100,7 +100,7 @@ export const TILES = [
     title: 'Audit and redesign of bill payments on BharatPe’s UPI app for consistency',
     // no case study yet: on hover (a tap on phones) the picture goes monochrome and a purple caption beside
     // the pointer says so (hers, 2026-12-07; Work.jsx, photoCaption.js)
-    soon: 'Goes live asap!',
+    soon: 'coming soon!',
     tags: ['legacy revamp', 'journey optimisation'],
     // scale: the recharge plans large behind, bill payments smaller in front, overlapping 15
     layers: [
