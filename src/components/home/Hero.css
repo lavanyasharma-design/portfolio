@@ -140,3 +140,4 @@ html:has(.site.soon),html:has(.site.soon) body{overscroll-behavior:none}
 .rise{opacity:0;transform:translateY(14px)}
 .site.in .rise{animation:rise .9s var(--ease-out) forwards}
 @keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){ .site.in .rise{animation:none;opacity:1;transform:none} }

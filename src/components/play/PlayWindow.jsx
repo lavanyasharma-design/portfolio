@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { animate } from 'motion'
+import { DUR, EASE } from '../../lib/motion'
 import { PixelIcon } from './pixelIcons'
 import { rng, stroke, STAMPS } from './crayon'
 import { stampPixels } from './pixelStamps'
@@ -72,11 +74,13 @@ function PlayWindow() {
   const [pick, setPick] = useState({ albums: 0, photos: 0, poems: 0, books: 0 })
   const [tip, setTip] = useState(null)
   const [sound, setSoundState] = useState(soundOn())
-  const [sent, setSent] = useState(0)
+  const [sent, setSent] = useState(-Infinity)   // when the last one went; 0 made Send claim "Sent!" in the first 15 s of a visit (2026-12-25)
   const [, bump] = useState(0)
 
   const win = useRef(null), area = useRef(null), base = useRef(null), ink = useRef(null), list = useRef(null)
   const ops = useRef({ me: [], paint: [] })
+  const wiped = useRef(null)   // the painting the last "New" cleared, so Undo can bring it back
+  const bfly = useRef(null)
   const live = useRef(null)
   const size = useRef({ w: 1, h: 1, dpr: 1 })
   const tipTimer = useRef(0)
@@ -241,6 +245,8 @@ function PlayWindow() {
       })
       if (!res.ok) throw new Error(String(res.status))
       setSent(performance.now()); say(TIPS.sent, 5000)
+      // one small hop from the butterfly as the drawing goes through
+      if (!reduce()) animate(bfly.current, { y: [0, -8, 0], rotate: [0, -6, 0] }, { duration: DUR.base, ease: EASE })
     } catch { say(TIPS.sendFailed, 6000) }
   }
 
@@ -250,8 +256,12 @@ function PlayWindow() {
     const t = TOOLS.find((x) => x.id === id)
     if (t.action) {
       if (!drawing) { setTool(surface) }
-      if (id === 'undo') { ops.current[surface].pop(); paintInk(); sfx('undo'); bump((n) => n + 1) }
-      if (id === 'new') { ops.current.paint = []; setSurface('paint'); setTool('paint'); if (surface === 'paint') paintInk(); sfx('new'); say(TIPS.cleared) }
+      if (id === 'undo') {
+        if (ops.current[surface].length) ops.current[surface].pop()
+        else if (surface === 'paint' && wiped.current) { ops.current.paint = wiped.current; wiped.current = null }
+        paintInk(); sfx('undo'); bump((n) => n + 1)
+      }
+      if (id === 'new') { if (ops.current.paint.length) wiped.current = ops.current.paint; ops.current.paint = []; bump((n) => n + 1); setSurface('paint'); setTool('paint'); if (surface === 'paint') paintInk(); sfx('new'); say(TIPS.cleared) }
       if (id === 'save' || id === 'send') {
         if (!ops.current[surface].length && surface === 'paint') { say(TIPS.empty); return }
         if (id === 'save') save(); else send()
@@ -284,7 +294,7 @@ function PlayWindow() {
   }
 
   const empty = !ops.current[surface].length
-  const disabled = { undo: empty, save: surface === 'paint' && empty, send: surface === 'paint' && empty }
+  const disabled = { undo: empty && !(surface === 'paint' && wiped.current), save: surface === 'paint' && empty, send: surface === 'paint' && empty }
 
   /* ---------- the right column ---------- */
 
@@ -379,7 +389,7 @@ function PlayWindow() {
         </div>
 
         <div className="pw-tip">
-          <img className="pw-bfly" src="/assets/butterfly.png" alt="" width="669" height="373" decoding="async" />
+          <img ref={bfly} className="pw-bfly" src="/assets/butterfly.png" alt="" width="669" height="373" decoding="async" />
           <p aria-live="polite">{tip ?? TIPS[tool]}</p>
           <button type="button" className="pw-sound" aria-pressed={sound} onClick={toggleSound}>
             <PixelIcon name={sound ? 'soundOn' : 'soundOff'} />

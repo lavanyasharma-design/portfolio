@@ -3,7 +3,8 @@ import { EASE } from '../../lib/motion'   // the site's ease out (--ease-out)
 
 /**
  * Motion on a case study page, set up once per page (imperative, like the rest of the site):
- * - blocks marked data-rise rise in as they reach the screen (opacity, 12px, 3px blur, 0.4s;
+ * - blocks marked data-rise rise in as they reach the screen (opacity, 12px, 0.4s; no blur since
+ *   2026-12-25: on a first visit Chrome stalled building its graphics program, 183 to 200 ms on Bolt, 83 to 117 without;
  *   her values from ?parallax, 2026-11-19);
  * - panels' contents marked data-parallax drift against the scroll, so the clips and pictures
  *   move a touch slower than the words around them;
@@ -15,7 +16,6 @@ export const CASE_MOTION = {
   drift: 10,        // px each way the panel contents travel across a full pass of the screen
   driftMax: 0.05,   // ...but never more than this share of the panel's height (small panels on phones)
   rise: 12,         // px a block rises from
-  blur: 3,          // px of blur it sharpens from
   riseTime: 0.4,    // s
   riseAt: 0.05,     // how far up from the bottom of the screen a block starts rising (fraction)
 }
@@ -34,7 +34,7 @@ export function mountCaseMotion(root) {
 
   if (!reduce) {
     root.classList.add('cs-motion')
-    const rise = (el) => animate(el, { opacity: [0, 1], y: [M.rise, 0], filter: [`blur(${M.blur}px)`, 'blur(0px)'] },
+    const rise = (el) => animate(el, { opacity: [0, 1], y: [M.rise, 0] },
       { duration: M.riseTime, ease: EASE })
     // a block already on the first screen when the page opens, even only its top edge, rises with the page;
     // the rest wait until they're `riseAt` up the screen (hers, 2026-12-07: About's gallery title sat at the
@@ -101,7 +101,6 @@ export function mountCaseMotionPanel() {
     ['drift', 'drift (px each way)', 0, 80, 1],
     ['driftMax', 'drift cap (of panel)', 0, 0.3, 0.01],
     ['rise', 'rise (px)', 0, 40, 1],
-    ['blur', 'blur (px)', 0, 12, 0.5],
     ['riseTime', 'rise time (s)', 0.2, 1.6, 0.05],
     ['riseAt', 'rise starts (screen)', 0, 0.4, 0.01],
   ]
