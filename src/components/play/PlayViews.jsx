@@ -87,16 +87,43 @@ export function PoemView({ poem, instagram }) {
   )
 }
 
+/* how each photo is stuck down, every one differently, as by hand (hers, 2026-12-24). A tape is
+   [piece, across, down, turn in degrees, mirrored]; piece 1 and 3 are long and creased, 2 is short (scripts/play-tape.mjs).
+   across / down: [% of the photo's card, plus so many tape widths], the middle of the tape. */
+const TAPING = {
+  ph1: { tilt: 1.5, tapes: [[2, [0, 0.55], [0, 0.65], -42], [2, [100, -0.5], [0, 0.65], 40, true]] },     // both top corners
+  ph2: { tilt: -1.5, tapes: [[1, [50, -0.3], [0, 0.1], -4]] },                                          // one long strip
+  ph3: { tilt: -1, tapes: [[2, [0, 0.5], [0, 0.5], -38], [2, [100, -0.4], [100, -0.5], -44, true]] },   // opposite corners
+  ph4: { tilt: 1.8, tapes: [[3, [100, -1], [0, 0.8], 32]] },                                            // one corner
+  ph5: { tilt: 1, tapes: [[2, [18, 0], [0, 0.65], 82], [2, [82, 0], [0, 0.65], 97, true]] },              // hung by two
+  ph6: { tilt: 1.2, tapes: [[2, [0, 0], [42, 0], -6], [2, [100, 0], [34, 0], 5, true]] },               // by its sides
+  ph7: { tilt: -1.5, tapes: [[3, [64, 0], [0, 0.1], 3]] },
+  ph8: { tilt: 1, tapes: [[2, [30, 0], [0, 0.15], 11, true]] },                                        // one short, off to the left
+  ph9: { tilt: 1.2, tapes: [[2, [100, -0.5], [0, 0.5], 42], [2, [0, 0.5], [100, -0.5], 38, true]] },
+  ph10: { tilt: -1.8, tapes: [[3, [0, 0.9], [0, 0.8], -30]] },
+  ph11: { tilt: 1.6, tapes: [[2, [48, 0], [0, 0.4], 86]] },                                             // one short, upright
+  ph12: { tilt: -0.8, tapes: [[2, [0, 0.4], [0, 0.45], -48], [3, [100, -1.1], [0, 0.75], 24]] },
+  ph13: { tilt: 1.8, tapes: [[1, [38, 0], [0, 0.05], 5, true]] },
+  ph14: { tilt: -1.2, tapes: [[2, [0, 0], [20, 0], 8], [2, [100, 0], [62, 0], -7, true]] },
+  ph15: { tilt: 1, tapes: [[2, [40, 0], [0, 0], -9], [2, [58, 0], [0, 0.1], 6, true]] },                // two, overlapping
+  ph16: { tilt: -1.4, tapes: [[2, [0, 0.5], [0, 0.5], -45], [2, [100, 0], [52, 0], 9, true]] },
+}
+const at = ([pct, n]) => `calc(${pct}% + var(--t) * ${n})`
+
 export function PhotoView({ photo }) {
+  const { tilt, tapes } = TAPING[photo.id]
   const edge = { backgroundImage: `url(${photo.src})` }
   return (
     <div className="pv pv-photo" key={photo.id}>
       <i className="pv-edge pv-edge-l" style={edge} aria-hidden="true" />
       <i className="pv-edge pv-edge-r" style={edge} aria-hidden="true" />
-      <figure className="pv-polaroid">
+      <figure className="pv-polaroid" style={{ rotate: `${tilt}deg` }}>
         <img src={photo.src} alt={photo.caption} decoding="async" />
         <figcaption>{photo.caption}</figcaption>
-        <i className="pv-tape" aria-hidden="true" />
+        {tapes.map(([piece, x, y, turn, flip], i) => (
+          <i key={i} className={`pv-tape t${piece}`} aria-hidden="true"
+            style={{ left: at(x), top: at(y), transform: `translate(-50%, -50%) rotate(${turn}deg)${flip ? ' scaleX(-1)' : ''}` }} />
+        ))}
       </figure>
     </div>
   )

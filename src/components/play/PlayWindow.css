@@ -156,11 +156,14 @@
 .pv-photo .pv-edge{opacity:.28}
 .pv-photo > :not(.pv-edge){position:relative}
 /* the polaroid takes the photo's own shape (portrait or landscape), so nothing is cropped (hers, 2026-12-18) */
-.pv-polaroid{position:relative;width:max-content;padding:3cqh 3cqh 0;background:#fff;border:2px solid var(--edge);box-shadow:0 8px 20px #2a1f3d26;transform:rotate(1.5deg);display:flex;flex-direction:column}
+.pv-polaroid{--t:clamp(24px, 8.5cqh, 56px);position:relative;width:max-content;padding:3cqh 3cqh 0;background:#fff;border:2px solid var(--edge);box-shadow:0 8px 20px #2a1f3d26;display:flex;flex-direction:column}
 .pv-polaroid img{display:block;height:72cqh;width:auto;max-width:84cqw;object-fit:cover}
 .pv-polaroid figcaption{height:12cqh;display:flex;align-items:center;justify-content:center;font-weight:400;font-size:min(18px, 4.6cqh)}   /* DM Sans, Desktop/Body (hers, 2026-12-24: the serif spoiled the mood) */
-/* paper tape, drawn by scripts/play-tape.mjs; its picture is 908 x 228 with a 14 margin for the shadow */
-.pv-tape{position:absolute;top:0;left:50%;height:clamp(28px, 8.5cqh, 56px);aspect-ratio:908/228;transform:translate(-50%, -52%) rotate(-3deg);background:url(/play/tape/pink.webp) 0 0/100% 100%}
+/* paper tape, three pieces drawn by scripts/play-tape.mjs (228 tall with a 14 margin for the shadow); where and how each
+   photo wears them, and its tilt, is TAPING in PlayViews.jsx */
+.pv-tape{position:absolute;height:var(--t);aspect-ratio:908/228;background:url(/play/tape/pink-1.webp) 0 0/100% 100%}
+.pv-tape.t2{aspect-ratio:520/228;background-image:url(/play/tape/pink-2.webp)}
+.pv-tape.t3{aspect-ratio:840/228;background-image:url(/play/tape/pink-3.webp)}
 
 .pv-chroma{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 
