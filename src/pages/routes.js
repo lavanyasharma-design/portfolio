@@ -57,7 +57,9 @@ function page(load, { first, rest }) {
     const pics = Promise.race([warmImages('high'), new Promise((r) => setTimeout(r, WAIT_FOR_IMAGES))])
     return preload().then(() => pics)
   }
-  const Lazy = lazy(() => preload().then(() => ({ default: Loaded })))
+  // a file that fails is asked for once more, half a second later, before PageGuard steps in
+  const retry = () => preload().catch(() => new Promise((r) => setTimeout(r, 500)).then(preload))
+  const Lazy = lazy(() => retry().then(() => ({ default: Loaded })))
   // already downloaded: render it straight away, so the page change can paint it in the same frame
   const Page = (props) => createElement(Loaded ?? Lazy, props)
   Object.assign(Page, { preload, ready, warmImages })

@@ -1,5 +1,6 @@
-import { Suspense, useEffect } from 'react'
+import { useEffect } from 'react'
 import Home from './pages/Home'
+import PageGuard from './components/PageGuard'
 import { pages, preloadPagesWhenIdle } from './pages/routes'
 import { SOON } from './site'
 import { usePath } from './router'
@@ -41,9 +42,10 @@ function App() {
   // a mistyped address goes home quietly (hers, 2026-11-23: no "not found" page), and the address bar says so
   const lost = !SOON && !Page && path !== '/'
   useEffect(() => { if (lost) history.replaceState(null, '', '/' + location.search) }, [lost])
-  if (!Page) return <Home />
-  // only waits on a first visit straight to a page (a link or a reload), for its own file
-  return <Suspense fallback={null}><Page /></Suspense>
+  if (!Page) return <PageGuard key="/"><Home /></PageGuard>
+  // only waits on a first visit straight to a page (a link or a reload), for its own file; a page that fails
+  // reloads itself rather than leaving a blank screen (PageGuard.jsx)
+  return <PageGuard key={path}><Page /></PageGuard>
 }
 
 export default App

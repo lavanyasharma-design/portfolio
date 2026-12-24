@@ -1,0 +1,5 @@
+/* "This page didn't load" (PageGuard.jsx): Desktop/Body in the middle of the screen, the link underlined as "my resume" is */
+.page-lost{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;background:var(--color-white-default);font-family:var(--font-sans);font-size:18px;line-height:24px;text-align:center;color:var(--color-black-highlight)}
+.page-lost p{margin:0}
+.page-lost button{padding:8px;border:0;background:none;font:inherit;color:var(--color-black-default);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.page-lost button:focus-visible{outline:1px solid currentColor;outline-offset:2px;border-radius:2px}
