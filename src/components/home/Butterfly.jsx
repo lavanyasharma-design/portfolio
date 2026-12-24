@@ -28,6 +28,9 @@ const TWITCH = {
   lift: 0.08,        // how much brighter the butterfly gets at the peak, like the intro's lit one
 }
 
+const AGAIN = 450   // ms, the butterfly sound's own guard
+let runs = 0
+
 const Wing = ({ side, wingRef }) => (
   <div ref={wingRef} className={`wing ${side}`}>
     <img src="/assets/butterfly.png" alt="" width="669" height="373" decoding="async" draggable="false" />
@@ -37,7 +40,8 @@ const Wing = ({ side, wingRef }) => (
 
 function Butterfly({ bflyRef, onPress, onHover, className = '', style }) {
   const bodyRef = useRef(null), leftRef = useRef(null), rightRef = useRef(null)
-  const busy = useRef(false)
+  const run = useRef(0)          // the twitch now playing, 0 when it's at rest
+  const touched = useRef(-1e9)   // when the pointer last set one off
 
   // a mouse coming over it (a finger landing is a press, below)
   const hover = (e) => {
@@ -50,9 +54,19 @@ function Butterfly({ bflyRef, onPress, onHover, className = '', style }) {
     twitch(e)
   }
 
+  // A touch always moves it, even mid-twitch: it flinches again from wherever it is. It used to wait for the
+  // glow to fade (1.05 s, the wings stop at 0.6), so a hover just after the landing played its sound and
+  // nothing moved (hers, 2026-12-25). Only a second touch within AGAIN of the last is let go, as the sound does.
   const twitch = (e) => {
-    if (busy.current) return
-    busy.current = true
+    if (e) {
+      const now = performance.now()
+      if (now - touched.current < AGAIN) return
+      touched.current = now
+    }
+    const mid = run.current !== 0
+    const id = run.current = ++runs
+    const from = (rest) => (mid ? null : rest)   // null: from where it is now
+    const done = () => { if (run.current === id) run.current = 0 }
     const box = bflyRef.current, body = bodyRef.current
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     const { fold, flutter, scrunch, jolt, duration, glowTime, glow, lift } = TWITCH
@@ -62,29 +76,29 @@ function Butterfly({ bflyRef, onPress, onHover, className = '', style }) {
     const glowAt = { duration: glowTime, times: [0, 0.15, 0.5, 1], ease: ['easeOut', 'linear', 'easeIn'] }
     const lit = filter(1 + lift, 1 + lift * 3)
     const glowing = Promise.all([
-      animate(box.querySelectorAll('.wing img'), { filter: [filter(1, 1), lit, lit, filter(1, 1)] }, glowAt),
+      animate(box.querySelectorAll('.wing img'), { filter: [from(filter(1, 1)), lit, lit, filter(1, 1)] }, glowAt),
       animate(box.querySelectorAll('.holo'), {
-        opacity: [0.001, glow, glow * 0.8, 0.001],   // never quite 0, so it stays painted (see Butterfly.css)
-        backgroundPosition: ['0% 50%', '35% 50%', '65% 50%', '100% 50%'],   // the colours drift as it glows
+        opacity: [from(0.001), glow, glow * 0.8, 0.001],   // never quite 0, so it stays painted (see Butterfly.css)
+        backgroundPosition: [from('0% 50%'), '35% 50%', '65% 50%', '100% 50%'],   // the colours drift as it glows
       }, glowAt),
     ])
-    if (reduce) { glowing.then(() => { busy.current = false }); return }
+    if (reduce) { glowing.then(done); return }
 
     // jolt away from where the pointer came in (no pointer, e.g. the panel button: to the right)
     const r = box.getBoundingClientRect()
     const dir = e && e.clientX < r.left + r.width / 2 ? 1 : -1
     const times = [0, 0.18, 0.42, 0.62, 1]
     const ease = ['easeOut', 'easeIn', 'easeOut', 'easeInOut']
-    const deg = [0, fold, 6, flutter, 0]
+    const deg = [from(0), fold, 6, flutter, 0]
 
     animate(leftRef.current, { rotateY: deg }, { duration, times, ease })
-    animate(rightRef.current, { rotateY: deg.map((d) => -d) }, { duration, times, ease })
+    animate(rightRef.current, { rotateY: deg.map((d) => (d === null ? d : -d)) }, { duration, times, ease })
     const move = animate(body, {
-      scale: [1, scrunch, 1.03, 0.97, 1],
-      x: [0, dir * jolt * u, -dir * jolt * 0.4 * u, dir * jolt * 0.2 * u, 0],
-      rotate: [0, dir * 4, -dir * 2, dir * 1, 0],
+      scale: [from(1), scrunch, 1.03, 0.97, 1],
+      x: [from(0), dir * jolt * u, -dir * jolt * 0.4 * u, dir * jolt * 0.2 * u, 0],
+      rotate: [from(0), dir * 4, -dir * 2, dir * 1, 0],
     }, { duration, times, ease })
-    Promise.all([move, glowing]).then(() => { busy.current = false })
+    Promise.all([move, glowing]).then(done)
   }
 
   const twitchRef = useRef(twitch)
