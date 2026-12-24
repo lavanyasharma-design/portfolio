@@ -87,26 +87,33 @@ export function PoemView({ poem, instagram }) {
   )
 }
 
-/* how each photo is stuck down, every one differently, as by hand (hers, 2026-12-24). A tape is
-   [piece, across, down, turn in degrees, mirrored]; piece 1 and 3 are long and creased, 2 is short (scripts/play-tape.mjs).
+/* how each photo is stuck down, varied as by hand (hers, 2026-12-24). The photo is the highlight, so the tape stays on
+   the white border as far as it can, and only two ways are allowed (hers, 2026-12-25; upright strips and tape on the
+   sides hid the pictures): a short piece across a corner, or one piece along the top edge. A tape is
+   [piece, across, down, turn in degrees, mirrored]; piece 2 is short, 3 long and creased (scripts/play-tape.mjs).
    across / down: [% of the photo's card, plus so many tape widths], the middle of the tape. */
+const TL = (turn = -42) => [2, [0, 0.35], [0, 0.45], turn]
+const TR = (turn = 42) => [2, [100, -0.35], [0, 0.45], turn, true]
+const BR = (turn = -42) => [2, [100, -0.35], [100, -0.35], turn, true]
+const BL = (turn = 42) => [2, [0, 0.35], [100, -0.35], turn]
+const TOP = (across, turn, flip) => [2, [across, 0], [0, 0.1], turn, flip]
 const TAPING = {
-  ph1: { tilt: 1.5, tapes: [[2, [0, 0.55], [0, 0.65], -42], [2, [100, -0.5], [0, 0.65], 40, true]] },     // both top corners
-  ph2: { tilt: -1.5, tapes: [[1, [50, -0.3], [0, 0.1], -4]] },                                          // one long strip
-  ph3: { tilt: -1, tapes: [[2, [0, 0.5], [0, 0.5], -38], [2, [100, -0.4], [100, -0.5], -44, true]] },   // opposite corners
-  ph4: { tilt: 1.8, tapes: [[3, [100, -1], [0, 0.8], 32]] },                                            // one corner
-  ph5: { tilt: 1, tapes: [[2, [18, 0], [0, 0.65], 82], [2, [82, 0], [0, 0.65], 97, true]] },              // hung by two
-  ph6: { tilt: 1.2, tapes: [[2, [0, 0], [42, 0], -6], [2, [100, 0], [34, 0], 5, true]] },               // by its sides
-  ph7: { tilt: -1.5, tapes: [[3, [64, 0], [0, 0.1], 3]] },
-  ph8: { tilt: 1, tapes: [[2, [30, 0], [0, 0.15], 11, true]] },                                        // one short, off to the left
-  ph9: { tilt: 1.2, tapes: [[2, [100, -0.5], [0, 0.5], 42], [2, [0, 0.5], [100, -0.5], 38, true]] },
-  ph10: { tilt: -1.8, tapes: [[3, [0, 0.9], [0, 0.8], -30]] },
-  ph11: { tilt: 1.6, tapes: [[2, [48, 0], [0, 0.4], 86]] },                                             // one short, upright
-  ph12: { tilt: -0.8, tapes: [[2, [0, 0.4], [0, 0.45], -48], [3, [100, -1.1], [0, 0.75], 24]] },
-  ph13: { tilt: 1.8, tapes: [[1, [38, 0], [0, 0.05], 5, true]] },
-  ph14: { tilt: -1.2, tapes: [[2, [0, 0], [20, 0], 8], [2, [100, 0], [62, 0], -7, true]] },
-  ph15: { tilt: 1, tapes: [[2, [40, 0], [0, 0], -9], [2, [58, 0], [0, 0.1], 6, true]] },                // two, overlapping
-  ph16: { tilt: -1.4, tapes: [[2, [0, 0.5], [0, 0.5], -45], [2, [100, 0], [52, 0], 9, true]] },
+  ph1: { tilt: 0.7, tapes: [TL(-40), TR(40)] },
+  ph2: { tilt: -1.5, tapes: [TOP(50, -4)] },
+  ph3: { tilt: -1, tapes: [TL(-38), BR(-44)] },
+  ph4: { tilt: 1.8, tapes: [TR(38)] },
+  ph5: { tilt: 1, tapes: [TR(44), BL(39)] },
+  ph6: { tilt: -1.2, tapes: [TL(-40)] },
+  ph7: { tilt: -1.5, tapes: [[3, [64, 0], [0, 0.1], 3]] },             // hers to keep
+  ph8: { tilt: 1, tapes: [[2, [30, 0], [0, 0.15], 11, true]] },        // hers to keep
+  ph9: { tilt: -0.6, tapes: [TL(-44), TR(37)] },
+  ph10: { tilt: -1.8, tapes: [TOP(54, 5, true)] },
+  ph11: { tilt: 1.6, tapes: [TR(47)] },
+  ph12: { tilt: -0.8, tapes: [TOP(36, -7)] },
+  ph13: { tilt: -1.6, tapes: [TL(-46)] },
+  ph14: { tilt: -1.2, tapes: [TOP(62, 8, true)] },
+  ph15: { tilt: 0.8, tapes: [TL(-43), TR(38)] },
+  ph16: { tilt: -1.4, tapes: [TOP(48, -3, true)] },
 }
 const at = ([pct, n]) => `calc(${pct}% + var(--t) * ${n})`
 
