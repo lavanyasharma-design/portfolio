@@ -10,7 +10,7 @@ import { play } from './lib/sound/notes'
 import { pageSettled } from './lib/pageSettled'
 import { startSmoothScroll, stopSmoothScroll } from './lib/smoothScroll'
 
-// lavanyaaa.com shows Coming Soon on every path, so unfinished pages never reach it
+// ?soon shows the Coming Soon face on every path (site.js)
 function App() {
   const path = usePath()
   // sound wakes on the first click, tap or key (dragging the window open counts) and loads then.

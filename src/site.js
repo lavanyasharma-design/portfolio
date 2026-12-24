@@ -1,4 +1,3 @@
-// Which face of the site to show. lavanyaaa.com gets the "coming soon" home while the portfolio
-// is built; the vercel.app address keeps the full site. Add ?soon to preview it anywhere.
-export const SOON =
-  /(^|\.)lavanyaaa\.com$/.test(location.hostname) || new URLSearchParams(location.search).has('soon')
+// Which face of the site to show. The full site everywhere since the launch (2026-12-25); lavanyaaa.com showed the
+// "coming soon" home until then. Add ?soon to any address to see that one.
+export const SOON = new URLSearchParams(location.search).has('soon')

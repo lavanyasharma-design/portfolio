@@ -37,10 +37,9 @@ const preloads = () => ({
       const chunk = chunks.find((c) => c.facadeModuleId?.replaceAll('\\', '/').endsWith(src))
       map[path] = [...files(chunk).map((f) => `/${f}`), ...PAGE_IMAGES[path].first]
     }
-    // lavanyaaa.com shows Coming Soon on every path, so it never needs them
     tags.push({
       tag: 'script', injectTo: 'head-prepend',   // ahead of the stylesheet: an inline script waits for stylesheets above it
-      children: `(function(){if(/(^|\\.)lavanyaaa\\.com$/.test(location.hostname))return;var l=${JSON.stringify(map)}[location.pathname.replace(/\\/$/,'')];if(!l)return;l.forEach(function(h){var e=document.createElement('link');if(/\\.js$/.test(h)){e.rel='modulepreload';e.crossOrigin=''}else{e.rel='preload';e.as=/\\.css$/.test(h)?'style':'image';if(e.as==='image')e.fetchPriority='high'}e.href=h;document.head.appendChild(e)})})()`,
+      children: `(function(){var l=${JSON.stringify(map)}[location.pathname.replace(/\\/$/,'')];if(!l)return;l.forEach(function(h){var e=document.createElement('link');if(/\\.js$/.test(h)){e.rel='modulepreload';e.crossOrigin=''}else{e.rel='preload';e.as=/\\.css$/.test(h)?'style':'image';if(e.as==='image')e.fetchPriority='high'}e.href=h;document.head.appendChild(e)})})()`,
     })
     return tags
   },
