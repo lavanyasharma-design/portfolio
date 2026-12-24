@@ -358,10 +358,11 @@ function PlayWindow() {
           <div className="pw-grid">
             {TOOLS.map((t) => (
               <button key={t.id} type="button" className={t.label.includes(' ') ? 'pw-btn pw-tool two' : 'pw-btn pw-tool'} disabled={disabled[t.id]}
-                aria-pressed={t.action ? undefined : tool === t.id}
+                aria-pressed={t.action ? undefined : tool === t.id} aria-label={t.label}
                 onClick={() => choose(t.id)}>
                 <PixelIcon name={t.id} />
-                <span>{t.label}</span>
+                {/* on a phone's short buttons only the first word shows ("Chroma"), so its icon fits */}
+                <span>{t.label.split(' ')[0]}{t.label.includes(' ') && <span className="pw-more"> {t.label.split(' ')[1]}</span>}</span>
               </button>
             ))}
           </div>

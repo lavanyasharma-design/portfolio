@@ -23,8 +23,11 @@ export function useNavHidden(lineRef, { peek = false } = {}) {
       const line = lineRef.current
       const dock = document.querySelector('.nav-dock')
       const foot = document.querySelector('.page-foot')
-      // clamped, so iOS's bounce past the bottom doesn't read as scrolling up
-      const y = Math.min(scrollY, document.documentElement.scrollHeight - innerHeight)
+      // clamped at both ends, so iOS's bounces don't count: past the bottom one read as scrolling up, and pulling
+      // the page down at the top sprang back as scrolling down and hid the bar; on an upright phone's play page,
+      // with nothing to scroll, it never came back (hers, 2026-12-25)
+      const room = document.documentElement.scrollHeight - innerHeight
+      const y = Math.max(0, Math.min(scrollY, room))
       const up = y < lastY - 1, down = y > lastY + 1
       if (up || down) lastY = y
       const near = !line || !dock || !foot ? false
@@ -32,7 +35,7 @@ export function useNavHidden(lineRef, { peek = false } = {}) {
         : phone.matches ? line.getBoundingClientRect().top <= innerHeight - dock.offsetHeight
         // desktop: the footer is in view
         : foot.getBoundingClientRect().top < innerHeight
-      if (up || (!near && !peek)) hid = false
+      if (up || y === 0 || (!near && !peek)) hid = false   // at the top (or with no room to scroll) it's always there
       else if (down) hid = true
       setHidden(hid)
     }
