@@ -24,13 +24,18 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 /* rise-in (caseMotion.js) starts hidden only once the motion script has taken over */
 .about-page.cs-motion [data-rise]{opacity:0}
 
-/* her wavy teal underlines (Figma: wavy, teal/pressed, offset 12%) and the book title in italic */
+/* one teal to the eye (hers, 2026-12-25: "the teal color has variations here"): it was teal/pressed everywhere,
+   but thin letters and waves blend with the page and read 11 to 16% lighter than the photos' solid 2px
+   brackets. Words and waves take this deeper teal, measured on screen to match the brackets */
+.about-page{--teal-ink:#3392b4}
+
+/* her wavy teal underlines and the book title in italic. A small picture, not CSS's wavy underline: that drew
+   thin and pale, and the first time Chrome drew it the page froze 0.15 to 0.3 s building its graphics program */
 .about-page .u{
-  text-decoration:underline wavy var(--color-teal-pressed);
-  text-decoration-thickness:1px;text-underline-offset:.16em;text-decoration-skip-ink:auto;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='5' viewBox='0 0 6 5'%3E%3Cpath d='M-3 2.5Q-1.5 .3 0 2.5T3 2.5T6 2.5T9 2.5' fill='none' stroke='%233392b4' stroke-width='1.6'/%3E%3C/svg%3E") 0 100%/6px 5px repeat-x;padding-bottom:1px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
 }
-.about-page .ab-intro .u{text-decoration-thickness:1.25px;text-underline-offset:.12em
-}
+.about-page .ab-intro .u{background-size:8.4px 7px}
 .about-page .i{font-style:italic;font-variation-settings:"opsz" 9}
 
 /* ---------- her photo, the intro and the words ---------- */
@@ -105,7 +110,7 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
   -webkit-tap-highlight-color:transparent;transition:color var(--dur-quick) var(--ease-out);
 }
 /* no ripple and no hover: only the colour, turning teal as it's clicked (hers, 2026-11-22) */
-.ab-resume:active{color:var(--color-teal-pressed)}
+.ab-resume:active{color:var(--teal-ink)}
 .ab-resume:focus-visible{outline:1px solid currentColor;outline-offset:3px;border-radius:2px}
 .ab-resume-icon{width:.95em;height:.95em;flex:none}
 
@@ -113,7 +118,7 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 .ab-gallery{position:relative;margin-top:var(--throw-top, 56px);display:flex;flex-direction:column;gap:var(--group-gap, 56px)}
 .ab-gallery > .ab-label + *{margin-top:calc(var(--throw-gap, 32px) - var(--group-gap, 56px))}
 /* Desktop/Button 3, teal/pressed */
-.ab-label{font-size:20px;font-weight:400;color:var(--color-teal-pressed)}
+.ab-label{font-size:20px;font-weight:400;color:var(--teal-ink)}
 
 /* a row of one or two groups, at her widths (shares of the 1252 column, About.jsx) */
 .ab-row{display:flex;align-items:flex-start;column-gap:var(--row-gap, 0)}
@@ -202,10 +207,9 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 /* the line under the pointer turns the teal of her wriggles, one line at a time (after Pretext's dynamic-layout
    demo); the page's one hover on its words (the ripple went, 2026-11-22) */
 .ab-line{transition:color var(--dur-quick) var(--ease-out)}
-.ab-line.lit{color:var(--color-teal-pressed)}
+.ab-line.lit{color:var(--teal-ink)}
 /* on the lit line her teal wriggles turn grey, the inverse (hers) */
-.ab-line .u{transition:text-decoration-color var(--dur-quick) var(--ease-out)}
-.ab-line.lit .u{text-decoration-color:var(--color-black-highlight)}
+.ab-line.lit .u{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='5' viewBox='0 0 6 5'%3E%3Cpath d='M-3 2.5Q-1.5 .3 0 2.5T3 2.5T6 2.5T9 2.5' fill='none' stroke='%23616161' stroke-width='1.6'/%3E%3C/svg%3E")}
 
 /* the footer's links in her teal on this page, not [work]'s purple (hers, 2026-11-22) */
-.about-page .pf-hi a{color:var(--color-teal-pressed)}
+.about-page .pf-hi a{color:var(--teal-ink)}
