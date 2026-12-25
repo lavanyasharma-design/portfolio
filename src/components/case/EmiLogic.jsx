@@ -50,10 +50,14 @@ export default function EmiLogic() {
 
   // the amount counts to its new value as the marker slides (written straight to the page, not through state)
   const shown = useRef(STEPS[step].amount)
+  // (`el` is held here, never read from the ref as it runs: stop() writes the number one last time, and when the page
+  // is left mid-count the ref is already empty by then. That threw, and took the whole site off the screen: the blank
+  // About page of 2026-12-25)
   useEffect(() => {
+    const el = number.current
     const run = animate(shown.current, STEPS[step].amount, {
       duration: DUR.slow, ease: EASE,
-      onUpdate: (v) => { shown.current = v; number.current.textContent = rupees(v) },
+      onUpdate: (v) => { shown.current = v; el.textContent = rupees(v) },
     })
     return () => run.stop()
   }, [step])

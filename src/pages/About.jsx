@@ -6,7 +6,7 @@ import CaseFooter from '../components/case/CaseFooter'
 import { mountCaseMotion } from '../components/case/caseMotion'
 import { mountPhotoCaptions, mountCaptionPanel } from '../components/about/photoCaption'
 import { applyLayout, mountLayoutPanel } from '../components/about/aboutLayout'
-import { mountTextFlow } from '../components/about/textFlow'
+import { mountTextFlow, measureAhead } from '../components/about/textFlow'
 import { Corner } from '../components/about/Wobble'
 import { HELLO, INTRO, PARAGRAPHS, plain, EXPERIENCE, RESUME_URL, GALLERY_TITLE, GALLERY } from '../components/about/aboutContent'
 import { useNavHidden } from '../lib/useNavHidden'
@@ -149,5 +149,8 @@ function About() {
     </>
   )
 }
+
+// run while another page is idle, once this one's code is in (routes.js); 16 on phones, 18 above, as .ab-paras in About.css
+About.warm = () => measureAhead(PARAGRAPHS, matchMedia('(max-width:600px)').matches ? 16 : 18)
 
 export default About

@@ -51,7 +51,7 @@ function page(load, { first, rest }) {
   const Lazy = lazy(() => retry().then(() => ({ default: Loaded })))
   // already downloaded: render it straight away, so the page change can paint it in the same frame
   const Page = (props) => createElement(Loaded ?? Lazy, props)
-  Object.assign(Page, { preload, ready, warmImages })
+  Object.assign(Page, { preload, ready, warmImages, warm: () => Loaded?.warm?.() })
   return Page
 }
 
@@ -69,7 +69,8 @@ export function preloadPagesWhenIdle() {
   const go = () => {
     const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500))
     idle(() => {
-      for (const p of Object.values(pages)) { p.preload().catch(() => {}); if (!slow) p.warmImages('low') }
+      // (and anything a page can work out before it's opened: About's words)
+      for (const p of Object.values(pages)) { p.preload().then(() => idle(() => p.warm()), () => {}); if (!slow) p.warmImages('low') }
       import('lenis').catch(() => {})   // the other pages' smooth scrolling (lib/smoothScroll.js)
     }, { timeout: 4000 })
   }

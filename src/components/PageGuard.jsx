@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useState } from 'react'
+import { Component, Fragment, Suspense, useEffect, useState } from 'react'
 import './PageGuard.css'
 
 /**
@@ -36,6 +36,30 @@ function Waiting() {
     return () => clearTimeout(t)
   }, [])
   return late ? <Message /> : null
+}
+
+/**
+ * Round the whole site, and never replaced (main.jsx). PageGuard is keyed by path, so it goes with the page it guards:
+ * an error thrown while an old page is being taken down has no guard left to land in, and React empties the site for
+ * good (hers, 2026-12-25: leaving EMI while its number counted, About came up blank, on her laptop and her iPhone).
+ * Here the site is put straight back, on the page asked for, sound and all; if it fails again at once, the message.
+ */
+export class SiteGuard extends Component {
+  state = { failed: false, lost: false, n: 0 }
+  at = -Infinity
+
+  static getDerivedStateFromError() { return { failed: true } }
+
+  componentDidCatch() {
+    const now = performance.now(), again = now - this.at < 1000
+    this.at = now
+    this.setState((s) => (again ? { lost: true } : { failed: false, n: s.n + 1 }))
+  }
+
+  render() {
+    if (this.state.lost) return <Message />
+    return this.state.failed ? null : <Fragment key={this.state.n}>{this.props.children}</Fragment>
+  }
 }
 
 export default class PageGuard extends Component {

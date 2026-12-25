@@ -38,6 +38,20 @@ function cut(spans, a, b) {
   return out
 }
 
+const fontsFor = (size) => ({
+  regular: `400 ${size}px "DM Sans Variable"`,
+  italic: `italic 400 ${size}px "DM Sans Variable"`,
+})
+const prepareRuns = (runs, f) => prepareRichInline(runs.map(r => (typeof r === 'string' ? { text: r, font: f.regular } : { text: r.t, font: r.i ? f.italic : f.regular })))
+
+/** Measures the words before the page is opened (Pretext keeps what it has measured), so the click that opens About
+    doesn't wait on it: it stuck for a moment the first time (hers, 2026-12-25). Only with the real fonts in. */
+export function measureAhead(paragraphs, size) {
+  const f = fontsFor(size)
+  if (!document.fonts.check(f.regular) || !document.fonts.check(f.italic)) return
+  paragraphs.forEach((runs) => prepareRuns(runs, f))
+}
+
 /**
  * root: .ab-flow (photo group, intro, the real paragraphs, the lines layer); box: the Experience box.
  * paragraphs: run lists (aboutContent.js). Returns a cleanup.
@@ -56,11 +70,6 @@ export function mountTextFlow(root, box, paragraphs) {
   let alive = true
 
   // ---------- fonts and measuring ----------
-  const fontsFor = (size) => ({
-    regular: `400 ${size}px "DM Sans Variable"`,
-    italic: `italic 400 ${size}px "DM Sans Variable"`,
-  })
-
   function prep() {
     const cs = getComputedStyle(firstP)
     const size = parseFloat(cs.fontSize)
@@ -68,10 +77,7 @@ export function mountTextFlow(root, box, paragraphs) {
     const key = `${size}`
     if (key === preparedFor) return
     const f = fontsFor(size)
-    prepared = paragraphs.map((runs) => {
-      const items = runs.map(r => (typeof r === 'string' ? { text: r, font: f.regular } : { text: r.t, font: r.i ? f.italic : f.regular }))
-      return { runs, prep: prepareRichInline(items) }
-    })
+    prepared = paragraphs.map((runs) => ({ runs, prep: prepareRuns(runs, f) }))
     // the correction for opsz: all the words on one line, in the page and on Pretext's canvas
     const probe = document.createElement('span')
     probe.className = 'ab-line ab-probe'
