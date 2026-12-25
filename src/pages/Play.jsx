@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import NavBar from '../components/nav/NavBar'
-import PlayWindow from '../components/play/PlayWindow'
+import PlayWindow, { warmPortrait } from '../components/play/PlayWindow'
 import { useNavHidden } from '../lib/useNavHidden'
 import './Play.css'
 
@@ -26,5 +26,7 @@ function Play() {
     </>
   )
 }
+
+Play.warm = warmPortrait
 
 export default Play

@@ -5,7 +5,7 @@ import { warm, fetchAhead, line } from '../../lib/warm'
 import { PixelIcon } from './pixelIcons'
 import { rng, stroke, STAMPS } from './crayon'
 import { stampPixels } from './pixelStamps'
-import { STEPS, BOX } from './portrait'
+import { STEPS, BOX } from './portraitSteps'
 import { ALBUMS, BOOKS, POEMS, PHOTOS, TIPS, INSTAGRAM } from './playContent'
 import { sfx, setSound, soundOn } from './playSound'
 import { AlbumView, BookView, PoemView, PhotoView, ChromaView } from './PlayViews'
@@ -48,27 +48,18 @@ const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const DRAW_MS = 3400
 const STEP_MS = DRAW_MS / (STEPS.length - 1)
 
-// the portrait, drawn once into its own picture at a fixed size and scaled onto the canvas after that
-let portrait = null
-function portraitCanvas() {
-  if (portrait) return portrait
-  const c = document.createElement('canvas')
-  const S = 2
-  c.width = BOX.w * S; c.height = BOX.h * S
-  const g = c.getContext('2d')
-  g.setTransform(S, 0, 0, S, 0, 0)
-  portrait = { canvas: c, ctx: g, done: 0, rand: rng(20261217) }
-  return portrait
-}
-function drawPortraitSteps(n) {
-  const p = portraitCanvas()
-  while (p.done < Math.min(n, STEPS.length)) STEPS[p.done++](p.ctx, p.rand)
-  return p.done >= STEPS.length
-}
+// each step of it is a ready-made picture (scripts/play-portrait.mjs), laid on the canvas in order. Drawn live it was
+// 65,939 specks of crayon, and leaving while it drew stuck for half a second on her iPhone (2026-12-25)
+let drawn = 0   // steps showing so far
+const PORTRAIT = `/play/portrait-${matchMedia('(max-width:600px), (max-height:560px)').matches ? 1 : 2}x.webp`   // a phone's canvas is under 1000 px wide
+
+// fetched while another page is idle, once this one's code is in (routes.js)
+export const warmPortrait = () => { if (!line().slow) warm(PORTRAIT) }
 
 function PlayWindow() {
   // a fresh portrait each time the play page opens, so it draws itself again for every visit (hers, 2026-12-18)
-  useState(() => { portrait = null })
+  useState(() => { drawn = 0; warm(PORTRAIT, 'high') })
+  const sheet = useRef(null)
   const [tool, setTool] = useState('me')
   const [surface, setSurface] = useState('me')           // which drawing the canvas shows: 'me' or 'paint'
   const [brush, setBrush] = useState(BRUSHES[1])
@@ -123,20 +114,28 @@ function PlayWindow() {
 
   /* ---------- painting the canvases ---------- */
 
+  // steps `from` to `to` of the portrait, over what's there
+  const paintSteps = useCallback((from, to) => {
+    const img = sheet.current, c = base.current
+    if (!img || !c) return
+    const { w, h, dpr } = size.current
+    const g = c.getContext('2d')
+    const s = Math.min(w / BOX.w, h / BOX.h) * 0.98
+    const k = img.naturalWidth / 1024   // the sheet's pixels to a unit of the drawing
+    g.imageSmoothingQuality = 'high'
+    g.setTransform(s * dpr, 0, 0, s * dpr, ((w - BOX.w * s) / 2) * dpr, ((h - BOX.h * s) / 2) * dpr)
+    for (const [fx, fy, sw, sh, x, y] of STEPS.slice(from, to)) g.drawImage(img, fx * k, fy * k, sw * k, sh * k, x, y, sw, sh)
+  }, [])
+
   const paintBase = useCallback(() => {
     const c = base.current
     if (!c) return
-    const { w, h, dpr } = size.current
     const g = c.getContext('2d')
     g.setTransform(1, 0, 0, 1, 0, 0)
     g.fillStyle = '#fff'
     g.fillRect(0, 0, c.width, c.height)
-    if (surface === 'me') {
-      const s = Math.min(w / BOX.w, h / BOX.h) * 0.98
-      const ox = (w - BOX.w * s) / 2, oy = (h - BOX.h * s) / 2
-      g.drawImage(portraitCanvas().canvas, ox * dpr, oy * dpr, BOX.w * s * dpr, BOX.h * s * dpr)
-    }
-  }, [surface])
+    if (surface === 'me') paintSteps(0, drawn)
+  }, [surface, paintSteps])
 
   const replay = useCallback((op, g) => {
     const { w, h } = size.current
@@ -178,18 +177,24 @@ function PlayWindow() {
   // where it stopped (finishing it at once on cleanup made it never play in development, which runs effects twice)
   useEffect(() => {
     if (!drawing || surface !== 'me') return
-    if (reduce()) { drawPortraitSteps(Infinity); paintBase(); return }
     // steps follow the clock, not the frames, so it takes DRAW_MS on any screen (60 or 120 a second)
-    let raf = 0, n = portraitCanvas().done
-    const start = performance.now() - n * STEP_MS
+    let raf = 0, start = 0, gone = false
     const tick = (t) => {
-      const due = Math.floor((t - start) / STEP_MS) + 1
-      if (due > n) { n = due; const done = drawPortraitSteps(n); paintBase(); if (done) return }
-      raf = requestAnimationFrame(tick)
+      const due = Math.min(STEPS.length, Math.floor((t - start) / STEP_MS) + 1)
+      if (due > drawn) { paintSteps(drawn, due); drawn = due }
+      if (drawn < STEPS.length) raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [drawing, surface, paintBase])
+    // (one more try if the picture didn't come; without it the canvas is blank, and still there to draw on)
+    warm(PORTRAIT, 'high').then((img) => img ?? warm(PORTRAIT, 'high')).then((img) => {
+      if (gone || !img) return
+      sheet.current = img
+      if (reduce()) drawn = STEPS.length
+      paintBase()
+      start = performance.now() - drawn * STEP_MS
+      raf = requestAnimationFrame(tick)
+    })
+    return () => { gone = true; cancelAnimationFrame(raf) }
+  }, [drawing, surface, paintBase, paintSteps])
 
   /* ---------- drawing ---------- */
 

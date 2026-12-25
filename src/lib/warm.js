@@ -13,8 +13,7 @@ export function warm(src, priority = 'low') {
 }
 
 /* Only downloaded, not decoded, one after another: for pictures that may never be opened. Decoding a batch of them as
-   the play window opened is the likeliest cause of About sticking for a third of a second on her iPhone, on the two
-   taps that left Play 0.6 s after it opened (2026-12-25). `warm` decodes one when it's about to show. */
+   the play window opens is work its first moments don't need (2026-12-25). `warm` decodes one when it's about to show. */
 const fetched = new Map()
 export function fetchAhead(src) {
   if (warmed.has(src)) return Promise.resolve()

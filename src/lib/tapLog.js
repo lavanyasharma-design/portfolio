@@ -19,7 +19,7 @@ export function mountTapLog() {
   document.body.append(el)
   let lines = []
   try { lines = JSON.parse(sessionStorage.getItem(KEY)) ?? [] } catch { /* private mode */ }
-  let tap = null, moved = 0, path = location.pathname, last = performance.now(), raf = 0, count = lines.filter((l) => /^\d/.test(l)).length
+  let tap = null, moved = 0, path = location.pathname, last = performance.now(), raf = 0, touched = '', count = lines.filter((l) => /^\d/.test(l)).length
   const show = () => {
     text.textContent = lines.slice(-8).reverse().join('\n') || 'tap a page link'
     try { sessionStorage.setItem(KEY, JSON.stringify(lines.slice(-200))) } catch { /* private mode */ }
@@ -33,7 +33,7 @@ export function mountTapLog() {
     scroll: () => { moved = performance.now() },
     pointerdown: (e) => {
       const link = e.target.closest?.('[data-nav]')
-      if (!link) { tap = null; return }
+      if (!link) { tap = null; touched = (e.target.closest?.('button, a')?.innerText || e.target.className || e.target.tagName).toString().trim().slice(0, 24); return }
       const now = performance.now(), before = notesPlayed()
       tap = { t: now, i: lines.length, line: `${++count}. ${path} > ${link.dataset.nav} ${place(e)} page moved ${Math.round(now - moved)} ago, late ${Math.round(now - e.timeStamp)}${e.isPrimary ? '' : ', not primary'}` }
       step('down')
@@ -56,7 +56,7 @@ export function mountTapLog() {
   const frame = (t) => {
     const now = performance.now(), gap = now - last
     last = now
-    if (gap > STUCK && !document.hidden && t) note(`stuck ${Math.round(gap)} ms on ${path}${tap ? `, ${since()} after tap ${count}` : ''}`)
+    if (gap > STUCK && !document.hidden && t) note(`stuck ${Math.round(gap)} ms on ${path}${tap ? `, ${since()} after tap ${count}` : touched ? `, last touched ${touched}` : ''}`)
     raf = requestAnimationFrame(frame)
   }
   const onShow = () => { last = performance.now() }   // away in another app isn't a freeze
