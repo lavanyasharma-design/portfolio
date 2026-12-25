@@ -32,6 +32,13 @@ function App() {
     import('./lib/perfProbe').then(({ mountPerfProbe }) => { if (!gone) stop = mountPerfProbe() })
     return () => { gone = true; stop?.() }
   }, [])
+  // ?taps: what the browser reports of each tap on the page links (lib/tapLog.js), to read off a phone
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has('taps')) return
+    let stop = null, gone = false
+    import('./lib/tapLog').then(({ mountTapLog }) => { if (!gone) stop = mountTapLog() })
+    return () => { gone = true; stop?.() }
+  }, [])
   // smooth scrolling on every page but home (one screen, and the intro's scroll lock): smoothScroll.js
   const home = SOON || !['/work', '/work/bolt', '/work/fci', '/work/emi', '/about', '/play'].includes(path)
   useEffect(() => {

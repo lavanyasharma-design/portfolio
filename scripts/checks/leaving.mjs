@@ -3,7 +3,7 @@
 //   counting  EMI is left while its number is between two amounts, over and over
 //   crash     something is made to throw during that clean-up: the site must come back by itself, on the new page
 //   taken     a tap on [about] that the browser takes back to stop a glide opens the page on the lift; one the phone
-//             ends, or that lifts far away, doesn't (made-up events: only a real iPhone glides)
+//             ends, or that lifts far away, doesn't; one that lands on a glide opens it at once (made-up events: only a real iPhone glides)
 //   wander    pages opened at uneven moments, mid scroll, every page to every other
 // node scripts/checks/leaving.mjs [url] [chrome|webkit] [counting|crash|taken|wander] [0|1|2]
 import { chromium, webkit } from 'playwright'
@@ -63,12 +63,21 @@ const T = {
   },
   async taken(b) {
     const errs = [], p = await open(b, '/work/emi', errs), out = []
-    for (const [how, want] of [['lift', '/about'], ['far', '/work/emi'], ['phone', '/work/emi']]) {
+    for (const [how, want] of [['lift', '/about'], ['far', '/work/emi'], ['phone', '/work/emi'], ['glide', '/about'], ['shifted', '/about'], ['swiped', '/work/emi']]) {
       await p.evaluate(() => window.__go('/work/emi')); await wait(600)
       const got = await p.evaluate(async (how) => {
         const el = document.querySelector('.navbar .sec.about'), r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2
-        const pointer = (t) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, clientX: x, clientY: y }))
+        const pointer = (t, at) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, clientX: x, clientY: y, ...at }))
         const touch = (t, y) => { const e = new Event(t, { bubbles: true }); Object.assign(e, { touches: [], changedTouches: [{ clientX: x, clientY: y }] }); el.dispatchEvent(e) }
+        if (how === 'glide') {   // lands on a glide, and the lift never comes
+          scrollBy(0, 400); await new Promise((r) => setTimeout(r, 60)); pointer('pointerdown')
+          await new Promise((r) => setTimeout(r, 900)); return location.pathname
+        }
+        if (how === 'shifted' || how === 'swiped') {   // the lift is told 300 px off: the finger still, or really gone
+          pointer('pointerdown', { screenX: 200, screenY: 700 })
+          pointer('pointerup', { clientY: y - 300, screenX: 200, screenY: how === 'swiped' ? 400 : 702 })
+          await new Promise((r) => setTimeout(r, 900)); return location.pathname
+        }
         pointer('pointerdown'); pointer('pointercancel')
         if (how === 'phone') touch('touchcancel', y)
         touch('touchend', how === 'far' ? y - 200 : y)
