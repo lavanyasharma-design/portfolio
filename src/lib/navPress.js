@@ -5,6 +5,9 @@ import { navigate } from '../router'
    - the finger slides ~15px as it taps (it counts as a scroll: `touch-action` in NavBar.css stops that part),
    - the page changes under the finger, so the bar it came down on has been replaced by the next page's,
    - a page change is playing: its pictures cover the page, and presses land on <html>.
+   - the page is still gliding from a scroll on an iPhone: Safari may take the press back (pointercancel) to stop
+     the glide (hers, 2026-12-25: EMI needed two taps). The finger's own lift (touchend) still comes, and counts.
+     Where Safari keeps the whole tap for itself, no page hears of it, and only the next tap can work.
    So the page opens on the lift itself, if that's on or near the link. The click that usually follows asks
    for the same page again, which navigate() ignores. Keyboard clicks go the ordinary way (SectionLink). */
 const NEAR = 24   // px outside the link a lift may land
@@ -28,13 +31,26 @@ export function watchNavPresses(onCovered) {
     press = null
     if (p && p.id === e.pointerId && over(p.box, e, NEAR)) navigate(p.path)
   }
-  const cancel = () => { press = null }
+  // taken back: wait for the finger to lift. A touch the phone itself ends (a call, the app switcher) sends touchcancel
+  const cancel = (e) => { if (press && press.id === e.pointerId && e.pointerType === 'touch') press.taken = true; else press = null }
+  const lift = (e) => {
+    const p = press
+    if (!p?.taken) return
+    press = null
+    const t = e.changedTouches[0]
+    if (!e.touches.length && t && over(p.box, t, NEAR)) navigate(p.path)
+  }
+  const drop = () => { press = null }
   addEventListener('pointerdown', down, true)
   addEventListener('pointerup', up, true)
   addEventListener('pointercancel', cancel, true)
+  addEventListener('touchend', lift, true)
+  addEventListener('touchcancel', drop, true)
   return () => {
     removeEventListener('pointerdown', down, true)
     removeEventListener('pointerup', up, true)
     removeEventListener('pointercancel', cancel, true)
+    removeEventListener('touchend', lift, true)
+    removeEventListener('touchcancel', drop, true)
   }
 }

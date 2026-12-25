@@ -2,8 +2,10 @@
 // EMI's counter threw while the page was being taken down, and React removed everything).
 //   counting  EMI is left while its number is between two amounts, over and over
 //   crash     something is made to throw during that clean-up: the site must come back by itself, on the new page
+//   taken     a tap on [about] that the browser takes back to stop a glide opens the page on the lift; one the phone
+//             ends, or that lifts far away, doesn't (made-up events: only a real iPhone glides)
 //   wander    pages opened at uneven moments, mid scroll, every page to every other
-// node scripts/checks/leaving.mjs [url] [chrome|webkit] [counting|crash|wander] [0|1|2]
+// node scripts/checks/leaving.mjs [url] [chrome|webkit] [counting|crash|taken|wander] [0|1|2]
 import { chromium, webkit } from 'playwright'
 const U = process.argv[2] ?? 'http://localhost:4190', only = process.argv[3], one = process.argv[4], PART = process.argv[5]   // PART 0, 1 or 2: a third of `wander`, to run side by side
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -58,6 +60,24 @@ const T = {
       }, to).catch(() => false))
     }
     return [out.every(Boolean), `came back by itself, without a reload: ${out.join(', ')}`]
+  },
+  async taken(b) {
+    const errs = [], p = await open(b, '/work/emi', errs), out = []
+    for (const [how, want] of [['lift', '/about'], ['far', '/work/emi'], ['phone', '/work/emi']]) {
+      await p.evaluate(() => window.__go('/work/emi')); await wait(600)
+      const got = await p.evaluate(async (how) => {
+        const el = document.querySelector('.navbar .sec.about'), r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2
+        const pointer = (t) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, clientX: x, clientY: y }))
+        const touch = (t, y) => { const e = new Event(t, { bubbles: true }); Object.assign(e, { touches: [], changedTouches: [{ clientX: x, clientY: y }] }); el.dispatchEvent(e) }
+        pointer('pointerdown'); pointer('pointercancel')
+        if (how === 'phone') touch('touchcancel', y)
+        touch('touchend', how === 'far' ? y - 200 : y)
+        await new Promise((r) => setTimeout(r, 900))
+        return location.pathname
+      }, how)
+      out.push([how, got, got === want])
+    }
+    return [out.every((o) => o[2]) && !errs.length, out.map((o) => `${o[0]}: ${o[1]}`).join(', ')]
   },
   async wander(b) {
     const errs = [], p = await open(b, '/work', errs)
