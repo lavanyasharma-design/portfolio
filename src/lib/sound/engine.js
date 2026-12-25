@@ -1,5 +1,5 @@
 // Sound engine. Plain Web Audio, no dependencies.
-// Public API: unlockSound(), playPlace(name), previewSound(sound, note, pattern), setMuted(bool),
+// Public API: unlockSound(), audioContext(), playPlace(name), previewSound(sound, note, pattern), setMuted(bool),
 // isMuted(), onSoundReady(fn), retune(), loadNeeded(), armUnlockOnFirstGesture(), holdSoundUntil(fn)
 //
 // Every press plays a place (config PLACES): its sound from the palette (SOUNDS), its note, its
@@ -8,6 +8,8 @@
 // and an envelope (soft, length). Everything meets at the warmth shelf, the compressor and the output.
 
 import { SOUNDS, PLACES, PATTERNS, LADDER, TONE, SAMPLES, LIMITS } from './config';
+import { WEBKIT } from '../webkit';
+import { line } from '../warm';
 
 const NOTE = { C:0, 'C#':1, D:2, 'D#':3, E:4, F:5, 'F#':6, G:7, 'G#':8, A:9, 'A#':10, B:11 };
 const toMidi = (n) => NOTE[n.slice(0, -1)] + 12 * (Number(n.slice(-1)) + 1);
@@ -130,9 +132,12 @@ function expand(note, pattern) {
 
 /* ---------- loading: only the recordings the places need ---------- */
 
+// Decoded without the context, which may not exist before the first press; a recording plays in any context.
+let decoder = null;
 function decode(ab) {
+  decoder ??= new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
   return new Promise((resolve, reject) => {
-    const p = ctx.decodeAudioData(ab, resolve, reject);
+    const p = decoder.decodeAudioData(ab, resolve, reject);
     if (p && p.then) p.then(resolve, reject);
   });
 }
@@ -145,7 +150,7 @@ function loadSample(folder, key) {
   if (buffers[folder]?.[key]) return Promise.resolve();
   if (inFlight[id]) return inFlight[id];
   return inFlight[id] = fetch(`/sounds/${folder}/${SAMPLES[folder][key]}.mp3`)
-    .then((r) => r.arrayBuffer())
+    .then((r) => { if (!r.ok) throw new Error(`${r.status} ${id}`); return r.arrayBuffer(); })
     .then(decode)
     .then((buf) => { (buffers[folder] ||= {})[key] = buf; })
     .catch((e) => { delete inFlight[id]; throw e; });
@@ -163,7 +168,6 @@ function needs(soundId, note, pattern) {
 
 // Loads whatever the current places need that isn't loaded yet (also after the panel changes one).
 export function loadNeeded(extra = []) {
-  if (!ctx) return Promise.resolve();
   const want = Object.values(PLACES).flatMap((p) => needs(p.sound, p.note, p.pattern)).concat(extra);
   return Promise.all(want.map(([f, k]) => loadSample(f, k)));
 }
@@ -327,6 +331,16 @@ export const notesIn = (name) => {
 let holdUntil = () => Promise.resolve();
 export function holdSoundUntil(fn) { holdUntil = fn; }
 let held = false, released = false;
+function loadWhenHeld() {
+  if (!held) {
+    held = true;
+    Promise.resolve().then(() => holdUntil()).catch(() => {}).then(() => { released = true; loadAll(); });
+  } else if (released) loadAll();
+}
+
+// The context itself, for the play window's own sounds: one context for the site, so they come back with it when a
+// phone has taken audio away. null until the first press (in Safari, until the page has been idle).
+export const audioContext = () => ctx;
 
 // Call from the first real gesture (the loader drag). Safe to call repeatedly.
 export async function unlockSound() {
@@ -336,10 +350,7 @@ export async function unlockSound() {
   if (ctx.state !== 'running' && !muted) {
     try { await ctx.resume(); } catch (e) { /* retried on next gesture */ }
   }
-  if (!held) {
-    held = true;
-    Promise.resolve().then(() => holdUntil()).catch(() => {}).then(() => { released = true; loadAll(); });
-  } else if (released) loadAll();
+  loadWhenHeld();
 }
 
 export async function setMuted(value) {
@@ -356,6 +367,14 @@ export function onSoundReady(fn) {
   else readyListeners.push(fn);
 }
 
+// Safari's engine only: the context and its reverb, made before the first press, which then only has to start them.
+// Not in Chrome: there a context made ahead took 0.47 s to wake, one made on the press 0.19 s (2026-12-25).
+function makeAhead() {
+  if (ctx || !(window.AudioContext || window.webkitAudioContext)) return;
+  buildGraph();
+  new Set(Object.values(PLACES).map((p) => SOUNDS[p.sound]).filter((s) => s?.parts.length).map((s) => s.room)).forEach(reverb);
+}
+
 // Wires unlockSound to every gesture anywhere, for the whole visit (it used to stop after the first, so audio a
 // phone paused later wasn't woken by an ordinary tap). Call once when the app mounts.
 // touchend is included because some iOS versions only unlock audio on it.
@@ -363,5 +382,17 @@ export function armUnlockOnFirstGesture() {
   const wake = (e) => { unlockSound(); if (e.type !== 'touchend') checkClock(); };
   ['pointerdown', 'touchend', 'keydown'].forEach((e) => window.addEventListener(e, wake, true));
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500));
-  idle(() => { try { makeImpulse(TONE.rooms.room, 48000); } catch { /* made on the first press instead */ } });
+  // Ready before the first press (hers, 2026-12-25: sound lagged on her iPhone). The recordings used to start
+  // downloading on that press, so the butterfly's first run came about a second after it. They come in behind the
+  // page's pictures now; a slow line, or a visitor saving data, still waits for the press.
+  if ((window.AudioContext || window.webkitAudioContext) && !line().slow && !line().saver) {
+    if (document.readyState === 'complete') loadWhenHeld();
+    else window.addEventListener('load', loadWhenHeld, { once: true });
+  }
+  idle(() => {
+    try {
+      makeImpulse(TONE.rooms.room, 48000);
+      if (WEBKIT) idle(makeAhead);
+    } catch { /* made on the first press instead */ }
+  });
 }

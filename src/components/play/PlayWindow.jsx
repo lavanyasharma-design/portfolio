@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate } from 'motion'
 import { DUR, EASE } from '../../lib/motion'
+import { warm, line } from '../../lib/warm'
 import { PixelIcon } from './pixelIcons'
 import { rng, stroke, STAMPS } from './crayon'
 import { stampPixels } from './pixelStamps'
@@ -40,6 +41,7 @@ const TOOLS = [
 ]
 const DRAW = new Set(['me', 'paint', 'eraser'])
 const RIGHT_LABEL = { me: 'Brushes', paint: 'Brushes', eraser: 'Brushes', albums: 'Albums', photos: 'Photos', poems: 'Poems', books: 'Books', chroma: 'Chroma Keys' }
+const LISTS = { albums: ALBUMS, books: BOOKS, photos: PHOTOS }
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // the portrait draws itself in DRAW_MS, first stroke to last (hers, 2026-12-19: 3.4 s; it was about 3.9, a little slow)
@@ -91,6 +93,31 @@ function PlayWindow() {
     setTip(text)
     if (ms) tipTimer.current = setTimeout(() => setTip(null), ms)
   }, [])
+
+  /* ---------- the pictures, fetched ahead (hers, 2026-12-25) ----------
+     Once the window is up: every list's thumbnails (264 KB in all) and each section's first picture. Then, in an open
+     section, the pictures nearest the one showing first, two at a time, so the next tap finds its picture in.
+     A line the browser calls slow gets only what's opened. */
+  useEffect(() => {
+    if (line().slow || line().saver) return
+    const t = setTimeout(async () => {
+      await Promise.all(Object.values(LISTS).map((l) => warm(l[0].src)))
+      Object.values(LISTS).flat().forEach((x) => warm(x.thumb))
+    }, 600)   // after the page change has played
+    return () => clearTimeout(t)
+  }, [])
+  const near = pick[tool]
+  useEffect(() => {
+    const all = LISTS[tool]
+    if (!all || line().slow || line().saver) return
+    let gone = false
+    const queue = all.map((x, i) => [Math.abs(i - near - 0.1), x.src]).sort((a, b) => a[0] - b[0]).map((x) => x[1])
+    const next = async () => { while (queue.length && !gone) await warm(queue.shift()) }
+    next(); next()
+    return () => { gone = true }
+  }, [tool, near])
+  // the finger is down: ask for its picture now, not on the lift
+  const ahead = (x) => { if (x) warm(x.src, 'high') }
 
   /* ---------- painting the canvases ---------- */
 
@@ -271,7 +298,6 @@ function PlayWindow() {
     if (id === 'me' || id === 'paint') setSurface(id)
     setTool(id)
     setTip(null)
-    sfx('tool')
   }
 
   const chooseColour = (c) => {
@@ -285,7 +311,7 @@ function PlayWindow() {
     const next = !sound
     setSound(next); setSoundState(next)
     say(next ? TIPS.soundOn : TIPS.soundOff, 1600)
-    if (next) setTimeout(() => sfx('colour'), 30)
+    if (next) sfx('colour')
   }
 
   const scrollList = (dir) => {
@@ -307,11 +333,11 @@ function PlayWindow() {
       </button>
     ))
   } else if (tool === 'albums' || tool === 'books' || tool === 'photos') {
-    const src = { albums: ALBUMS, books: BOOKS, photos: PHOTOS }[tool]
+    const src = LISTS[tool]
     items = src.map((x, i) => (
       <button key={x.id} type="button" className={`pw-btn pw-thumb ${tool}`} aria-pressed={pick[tool] === i} aria-label={x.caption ?? `${x.title}, ${x.artist ?? x.author}`}
-        onClick={() => { setPick({ ...pick, [tool]: i }); sfx('item') }}>
-        <img src={x.src} alt="" loading="lazy" decoding="async" />
+        onPointerDown={() => ahead(x)} onClick={() => { sfx('item'); setPick({ ...pick, [tool]: i }) }}>
+        <img src={x.thumb} alt="" width={x.w} height={x.h} decoding="async" onLoad={(e) => { e.currentTarget.style.backgroundImage = 'none' }} style={{ backgroundImage: `url(${x.tiny})` }} />
       </button>
     ))
   } else if (tool === 'poems') {
@@ -359,7 +385,8 @@ function PlayWindow() {
             {TOOLS.map((t) => (
               <button key={t.id} type="button" className={t.label.includes(' ') ? 'pw-btn pw-tool two' : 'pw-btn pw-tool'} disabled={disabled[t.id]}
                 aria-pressed={t.action ? undefined : tool === t.id} aria-label={t.label}
-                onClick={() => choose(t.id)}>
+                onPointerDown={(e) => { if (e.button) return; ahead(LISTS[t.id]?.[pick[t.id]]); if (!t.action) sfx('tool') }}   // on the press, as the page links
+                onClick={(e) => { if (e.detail === 0 && !t.action) sfx('tool'); choose(t.id) }}>
                 <PixelIcon name={t.id} />
                 {/* on a phone's short buttons only the first word shows ("Chroma"), so its icon fits */}
                 <span>{t.label.split(' ')[0]}{t.label.includes(' ') && <span className="pw-more"> {t.label.split(' ')[1]}</span>}</span>

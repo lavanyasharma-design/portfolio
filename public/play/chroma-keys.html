@@ -6,7 +6,7 @@
 <title>Chroma Keys</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- never holds the page back: it stayed blank until this came -->
 <style>
   :root {
     --bg: #F6E9FF;
@@ -992,7 +992,7 @@
 
   function playNote(letter) {
     ensureAudio();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
 
     const voice = TIMBRES[currentTimbre];
     const freq = noteFrequencies[letter];
@@ -1109,13 +1109,19 @@
 
   /* ---------- Wiring ---------------------------------------------------- */
 
+  /* The audio is made on the tap that opens the keyboard (in Safari, where it costs nothing, as soon as the page is
+     quiet), not on the first letter, whose note it held up. */
+  const wakeAudio = () => { ensureAudio(); if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {}); };
+  ['pointerdown', 'touchend'].forEach((t) => addEventListener(t, wakeAudio, true));
+  if ('GestureEvent' in window) setTimeout(ensureAudio, 800);
+
   typeInput.addEventListener('keydown', (e) => {
     if (e.key === 'Backspace') { undoLetter(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
       const letter = e.key.toUpperCase();
+      playNote(letter);   // the note first: painting the letter takes longer
       addLetter(letter);
-      playNote(letter);
     }
   });
 

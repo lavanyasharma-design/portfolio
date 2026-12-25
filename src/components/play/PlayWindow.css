@@ -57,6 +57,7 @@
 .pw-list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
 .pw-list::-webkit-scrollbar{display:none}
 
+.pw-btn,.pw-arrow,.pw-sound{touch-action:manipulation}   /* quick taps never wait to see if they're a double tap */
 .pw-btn{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   width:var(--bw);height:var(--b);padding:0;border:2px solid var(--edge);border-radius:12px;
@@ -82,8 +83,8 @@
 .pw-tool .pw-more{font-size:inherit}
 
 .pw-thumb{padding:4px;overflow:hidden}
-.pw-thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
-.pw-thumb.books img{object-fit:contain}
+.pw-thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block;background:center/cover no-repeat}
+.pw-thumb.books img{object-fit:contain;background-size:contain}
 .pw-named{grid-column:span 2;width:auto;flex-direction:row;justify-content:flex-start;gap:8px;padding:0 8px}
 .pw-named svg{flex:none}
 .pw-named span{font-size:clamp(10px, calc(var(--b) * .2), 14px);text-align:left;line-height:1.15}
@@ -123,14 +124,14 @@
 
 
 /* an album (PlayViews.jsx): the whole cover, top to bottom, centred; each side of the canvas is the cover's
-   outermost column stretched across it (a huge background-size pinned to that edge), softened with a blur.
-   The sides overhang the canvas so the blur never fades to white at its edges. */
+   outermost column stretched across it, softened. The softness is baked into a small strip
+   (scripts/play-pictures.mjs, 2026-12-25): a live 48px blur froze a browser's first visit and is heavy on a phone. */
 .pv-album{padding:0;display:block;overflow:hidden}
-.pv-edge{position:absolute;top:-120px;bottom:-120px;width:calc(50% + 120px);background-size:100000% 100%;background-repeat:no-repeat;filter:blur(48px) saturate(1.1)}
-.pv-edge-l{left:-120px;background-position:0% 0%}
-.pv-edge-r{right:-120px;background-position:100% 0%}
+.pv-edge{position:absolute;top:-120px;bottom:-120px;width:calc(50% + 120px);background-size:100% 100%;background-repeat:no-repeat}
+.pv-edge-l{left:-120px}
+.pv-edge-r{right:-120px}
 .pv-album-link{position:absolute;inset:0;display:block}
-.pv-album-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.pv-album-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:center/contain no-repeat}
 
 /* a book is shown as an album (BookView); a book can set its own backdrop instead of its edges (`bg`) */
 .pv-bg{position:absolute;inset:0}
@@ -138,7 +139,7 @@
 
 /* a poem: the faintest baby pink in all four corners, mostly white (hers, 2026-12-18: stronger read too pink), as behind the photos (hers, 2026-12-18);
    the title in pink */
-.pv-poem{justify-content:center;background:radial-gradient(circle at 0 0, #fff0f8, transparent 45%), radial-gradient(circle at 100% 0, #fff4fa, transparent 45%), radial-gradient(circle at 100% 100%, #fff0f8, transparent 45%), radial-gradient(circle at 0 100%, #fff4fa, transparent 45%), #fff}
+.pv-poem{justify-content:center;background:#fff 0 0/100% 100% no-repeat}   /* the corners are a small picture too (POEM_PAPER) */
 .pv-page{display:flex;flex-direction:column;width:100%;max-width:960px;max-height:100%;overflow:hidden;padding:24px 32px 56px}
 .pv-page h3{flex:none;font-family:var(--font-serif);font-weight:600;font-size:32px;line-height:36px;color:#e01fae;margin-bottom:16px}
 /* two columns; PoemView sets the font size to the largest that fits (18 down to 11) */
@@ -156,10 +157,13 @@
    light gradient; the diagonal tints from its colours were tried and read too coloured) */
 .pv-photo{justify-content:center;z-index:0;overflow:hidden}
 .pv-photo .pv-edge{opacity:.28}
+/* over a photo's middle, 192 wide: the left edge's colours run into the right's (the sides stop where it starts) */
+.pv-photo .pv-edge:not(.pv-edge-m){width:calc(50% + 24px)}
+.pv-edge-m{left:calc(50% - 96px);width:192px}
 .pv-photo > :not(.pv-edge){position:relative}
 /* the polaroid takes the photo's own shape (portrait or landscape), so nothing is cropped (hers, 2026-12-18) */
 .pv-polaroid{--t:clamp(24px, 8.5cqh, 56px);position:relative;width:max-content;padding:3cqh 3cqh 0;background:#fff;border:2px solid var(--edge);box-shadow:0 8px 20px #2a1f3d26;display:flex;flex-direction:column}
-.pv-polaroid img{display:block;height:72cqh;width:auto;max-width:84cqw;object-fit:cover}
+.pv-polaroid img{display:block;height:72cqh;width:auto;max-width:84cqw;object-fit:cover;background:center/cover no-repeat}
 .pv-polaroid figcaption{height:12cqh;display:flex;align-items:center;justify-content:center;font-weight:400;font-size:min(18px, 4.6cqh)}   /* DM Sans, Desktop/Body (hers, 2026-12-24: the serif spoiled the mood) */
 /* paper tape, three pieces drawn by scripts/play-tape.mjs (228 tall with a 14 margin for the shadow); where and how each
    photo wears them, and its tilt, is TAPING in PlayViews.jsx */

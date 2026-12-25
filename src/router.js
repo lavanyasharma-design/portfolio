@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { jumpToTop } from './lib/smoothScroll'
 import { pageReady } from './pages/routes'
 import { DUR, EASE } from './lib/motion'
+import { WEBKIT } from './lib/webkit'
 
 // A minimal client-side router: no library, two pages. Moving between pages without a reload
 // keeps the AudioContext alive and means returning home doesn't replay the window intro.
@@ -28,7 +29,6 @@ export let navigatedInSite = false
    in Playwright's WebKit, opening About inside one crashed the page every time (2026-12-23), and a crashed page
    reloads itself, sound and all. There the new page rises in on its own, the same 8px over the same time; the
    nav bar stays outside it, so its pill still glides. */
-const WEBKIT = 'GestureEvent' in window || (/AppleWebKit/.test(navigator.userAgent) && !/Chrom(e|ium)\//.test(navigator.userAgent))
 function riseIn() {
   for (const el of document.querySelectorAll('main')) {
     el.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],

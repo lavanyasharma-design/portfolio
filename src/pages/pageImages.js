@@ -17,6 +17,7 @@ export const PAGE_IMAGES = {
   // the hero's two phones
   '/work/emi': { first: tileImages(['emi']), rest: [] },
   '/about': { first: ['/about/me.webp'], rest: [] },
-  // the window opens on her portrait, drawn in code; the album covers come in behind it
-  '/play': { first: [], rest: ['graduation', 'usb', 'folklore', 'ok-computer', 'a-beautiful-blur', 'justice', 'smithereens', 'reputation', 'planet-her', 'p-pop-culture'].map((id) => `/play/albums/${id}.webp`) },
+  // the window opens on her portrait, drawn in code; behind it, the first picture of each section (the rest come
+  // once the window is open: PlayWindow.jsx. All ten covers, 800 KB, used to be fetched from every page)
+  '/play': { first: [], rest: ['/play/photos/1.webp', '/play/albums/graduation.webp', '/play/books/flawed.webp'] },
 }

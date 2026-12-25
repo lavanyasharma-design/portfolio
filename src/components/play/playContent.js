@@ -4,6 +4,11 @@
  * change one; most books are her own covers, 2026-12-18). Photos and poems are hers (2026-12-18).
  */
 
+import { PICTURES } from './playPictures'
+
+// each picture with its list thumbnail, its size, and the edges and stand-in baked by scripts/play-pictures.mjs
+const pic = (set, file) => ({ src: `/play/${set}/${file}.webp`, thumb: `/play/thumbs/${set}-${file}.webp`, ...PICTURES[`${set}/${file}`] })
+
 // her top albums, in the order she gave them reversed (hers)
 export const ALBUMS = [
   { id: 'graduation', title: 'Graduation', artist: 'Kanye West', spotify: 'https://open.spotify.com/album/4SZko61aMnmgvNhfhgTuD3' },
@@ -17,7 +22,7 @@ export const ALBUMS = [
   // added 2026-12-18 (hers)
   { id: 'planet-her', title: 'Planet Her (Deluxe)', artist: 'Doja Cat', spotify: 'https://open.spotify.com/album/4XLPYMERZZaBzkJg0mkdvO' },
   { id: 'p-pop-culture', title: 'P-POP CULTURE', artist: 'Karan Aujla', spotify: 'https://open.spotify.com/album/56ojNOZ9rz0PnhSaHHTL7y' },
-].map((a) => ({ ...a, src: `/play/albums/${a.id}.webp` }))
+].map((a) => ({ ...a, ...pic('albums', a.id) }))
 
 // placeholder until she writes hers (2 to 3 lines each)
 
@@ -34,7 +39,7 @@ export const BOOKS = [
   { id: 'zahir', title: 'The Zahir', author: 'Paulo Coelho' },
   { id: 'pride-and-prejudice', title: 'Pride and Prejudice', author: 'Jane Austen' },
   { id: 'tale-of-two-cities', title: 'A Tale of Two Cities', author: 'Charles Dickens' },
-].map((b) => ({ ...b, src: `/play/books/${b.id}.webp` }))
+].map((b) => ({ ...b, ...pic('books', b.id) }))
 
 export const INSTAGRAM = { handle: 'bytesof.lav', url: 'https://www.instagram.com/bytesof.lav/' }
 
@@ -191,7 +196,7 @@ export const POEMS = [
 ]
 
 // her photos and captions, in her order (hers, 2026-12-18: numbered 1 to 10 in her folder, the rest after)
-const photo = (n, caption) => ({ id: `ph${n}`, src: `/play/photos/${n}.webp`, caption })
+const photo = (n, caption) => ({ id: `ph${n}`, ...pic('photos', n), caption })
 export const PHOTOS = [
   photo(1, 'the closest I got to heaven'),
   photo(2, 'they were so captivating in the sun'),

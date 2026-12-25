@@ -1,5 +1,6 @@
 import { createElement, lazy } from 'react'
 import { PAGE_IMAGES } from './pageImages'
+import { warm, line } from '../lib/warm'
 
 /* The pages after home load as their own files (2026-11-23, the performance pass): the first visit downloads
    home's code only, not About's text layout (Pretext, about 100 KB) or the garden. Once the page has settled,
@@ -30,18 +31,6 @@ const LOADERS = {
   // the fonts after the code: the italic is declared in About's own CSS, which comes with it
   '/about': () => import('./About').then((m) => fontsIn(ABOUT_FONTS).then(() => m)),
   '/play': () => import('./Play'),
-}
-
-// pictures fetched and decoded ahead, kept referenced so the browser holds them for the page's <img>s
-const warmed = new Map()
-function warm(src, priority) {
-  if (!warmed.has(src)) {
-    const img = new Image()
-    img.fetchPriority = priority
-    img.src = src
-    warmed.set(src, img.decode().catch(() => {}))
-  }
-  return warmed.get(src)
 }
 
 function page(load, { first, rest }) {
@@ -75,9 +64,8 @@ export const pageReady = (path) => pages[path]?.ready() ?? Promise.resolve()
 // On a slow line (as the browser reports it: 2g/3g, or under 1.5 Mbps) only their code, which is small: their
 // pictures took the line from the page being read (2026-11-26, a friend's slow connection on Bolt).
 export function preloadPagesWhenIdle() {
-  const c = navigator.connection
-  if (c?.saveData) return
-  const slow = !!c && (/2g|3g/.test(c.effectiveType ?? '') || (c.downlink > 0 && c.downlink < 1.5))
+  const { saver, slow } = line()
+  if (saver) return
   const go = () => {
     const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500))
     idle(() => {

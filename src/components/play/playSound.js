@@ -2,10 +2,11 @@
  * The play window's own sounds, in the spirit of Tux Paint's (hers, 2026-12-17: a sound switch, off at
  * first). Synthesised here, nothing downloaded and nothing copied from Tux Paint: a pop for tools, a blip
  * for colours, a scratch while the crayon moves, a thunk and sparkle for stamps, a whoosh for a fresh
- * canvas, a shutter for saving, a rising chime for sending. Its own AudioContext, made on the visitor's
- * first press of the switch; the site's mute (the home page footer) silences it too.
+ * canvas, a shutter for saving, a rising chime for sending. They play in the site's one AudioContext (since
+ * 2026-12-25; its own went silent for good once a phone had paused it); the site's mute (the home page footer)
+ * silences them too.
  */
-import { isMuted } from '../../lib/sound/engine'
+import { isMuted, unlockSound, audioContext } from '../../lib/sound/engine'
 
 let ctx = null, out = null, noise = null
 let on = false
@@ -14,8 +15,15 @@ export const soundOn = () => on
 
 export function setSound(value) {
   on = value
-  if (on && !ctx) {
-    ctx = new (window.AudioContext || window.webkitAudioContext)()
+  if (on) unlockSound()
+}
+
+// the sounds' own way out, made again if the site's context has been replaced
+function ready() {
+  const now = audioContext()
+  if (!now || now.state !== 'running') return false
+  if (now !== ctx) {
+    ctx = now
     out = ctx.createGain(); out.gain.value = 0.35
     const comp = ctx.createDynamicsCompressor()
     out.connect(comp); comp.connect(ctx.destination)
@@ -24,10 +32,8 @@ export function setSound(value) {
     const d = noise.getChannelData(0)
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1
   }
-  if (on && ctx.state !== 'running') ctx.resume()
+  return true
 }
-
-const ready = () => on && ctx && ctx.state === 'running' && !isMuted()
 
 function tone(freq, { at = 0, dur = 0.12, type = 'sine', gain = 0.5, to, attack = 0.005 } = {}) {
   const t = ctx.currentTime + at
@@ -80,5 +86,9 @@ const SOUNDS = {
 }
 
 export function sfx(name) {
-  if (ready()) SOUNDS[name]?.()
+  if (!on || isMuted()) return
+  if (ready()) { SOUNDS[name]?.(); return }
+  // paused by the phone: wake it, and play this one if that was quick
+  const at = performance.now()
+  unlockSound().then(() => { if (performance.now() - at < 400 && ready()) SOUNDS[name]?.() })
 }

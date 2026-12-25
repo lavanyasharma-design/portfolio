@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { POEM_PAPER } from './playPictures'
 
 /*
  * What the play window's canvas shows for each section (PlayWindow.jsx).
@@ -9,15 +10,33 @@ import { useLayoutEffect, useRef } from 'react'
 // and the canvas either side takes the cover's own edge: its leftmost and rightmost columns spread outward and
 // softened, so the colours run on from the cover like a gradient (blurring the whole cover put the middle of
 // it there instead: Graduation's cream skull made a white strip).
+//
+// No picture is ever an empty card (hers, 2026-12-25: her iPhone showed an empty polaroid for a second): the edges
+// come softened with the code (playPictures.js), the picture has its size before its file arrives, and until then
+// its thumbnail shows in its place (a tiny version of it, if even that isn't in yet). decoding="sync": one that has
+// already arrived appears in the same frame as its card.
+function Edges({ of }) {
+  return (
+    <>
+      <i className="pv-edge pv-edge-l" style={{ backgroundImage: `url(${of.l})` }} aria-hidden="true" />
+      <i className="pv-edge pv-edge-r" style={{ backgroundImage: `url(${of.r})` }} aria-hidden="true" />
+      {of.m && <i className="pv-edge pv-edge-m" style={{ backgroundImage: `url(${of.m})` }} aria-hidden="true" />}
+    </>
+  )
+}
+// the stand-in goes once the picture is in, so none of it shows beside a narrow cover
+const clearStandIn = (e) => { e.currentTarget.style.backgroundImage = 'none' }
+function Picture({ of, ...rest }) {
+  return <img {...rest} onLoad={clearStandIn} src={of.src} width={of.w} height={of.h} decoding="sync" fetchPriority="high" style={{ backgroundImage: `url(${of.thumb}), url(${of.tiny})` }} />
+}
+
 export function AlbumView({ album }) {
-  const edge = { backgroundImage: `url(${album.src})` }
   return (
     <div className="pv pv-album" key={album.id}>
-      <i className="pv-edge pv-edge-l" style={edge} aria-hidden="true" />
-      <i className="pv-edge pv-edge-r" style={edge} aria-hidden="true" />
+      <Edges of={album} />
       <a className="pv-album-link" href={album.spotify} target="_blank" rel="noopener noreferrer"
         aria-label={`${album.title} by ${album.artist}: listen on Spotify (opens in a new tab)`}>
-        <img className="pv-album-cover" src={album.src} alt="" decoding="async" />
+        <Picture className="pv-album-cover" of={album} alt="" />
       </a>
     </div>
   )
@@ -26,16 +45,12 @@ export function AlbumView({ album }) {
 // a book, as an album: the whole cover, top to bottom, centred, its edges spread across the canvas behind it
 // (hers, 2026-12-18: no words beside it). Nothing to click, so the pointer stays an arrow.
 export function BookView({ book }) {
-  const edge = { backgroundImage: `url(${book.src})` }
   return (
     <div className="pv pv-album" key={book.id}>
       {book.bg
         ? <i className="pv-bg" style={{ background: book.bg }} aria-hidden="true" />
-        : <>
-            <i className="pv-edge pv-edge-l" style={edge} aria-hidden="true" />
-            <i className="pv-edge pv-edge-r" style={edge} aria-hidden="true" />
-          </>}
-      <img className="pv-album-cover" src={book.src} alt={`${book.title} by ${book.author}, cover`} decoding="async" />
+        : <Edges of={book} />}
+      <Picture className="pv-album-cover" of={book} alt={`${book.title} by ${book.author}, cover`} />
     </div>
   )
 }
@@ -52,19 +67,25 @@ function useFitText(page, key) {
     const fit = () => {
       const lines = el.querySelector('.pv-lines')
       el.classList.remove('pv-scroll')
-      let size = 18
-      lines.style.fontSize = size + 'px'
-      while (size > 13 && (el.scrollHeight > el.clientHeight + 1 || lines.scrollWidth > lines.clientWidth + 1)) {
-        size -= 0.5
-        lines.style.fontSize = size + 'px'
+      // the ends first, then halving between them, in half pixels: every try lays the whole poem out, and going down
+      // from 18 one step at a time took up to 12 of them, which froze a phone for half a second (2026-12-25)
+      const fits = (half) => {
+        lines.style.fontSize = half / 2 + 'px'
+        return el.scrollHeight <= el.clientHeight + 1 && lines.scrollWidth <= lines.clientWidth + 1
       }
-      if (el.scrollHeight > el.clientHeight + 1 || lines.scrollWidth > lines.clientWidth + 1) {
+      if (fits(36)) return
+      if (!fits(26)) {
         el.classList.add('pv-scroll')
         lines.style.fontSize = '14px'
+        return
       }
+      let good = 26, bad = 36
+      while (bad - good > 1) { const mid = (good + bad) >> 1; if (fits(mid)) good = mid; else bad = mid }
+      lines.style.fontSize = good / 2 + 'px'
     }
     fit()
-    const ro = new ResizeObserver(fit)
+    let first = true   // an observer always reports once as it starts: already fitted
+    const ro = new ResizeObserver(() => { if (first) first = false; else fit() })
     ro.observe(el.parentElement)
     return () => ro.disconnect()
   }, [page, key])
@@ -74,7 +95,7 @@ export function PoemView({ poem, instagram }) {
   const page = useRef(null)
   useFitText(page, poem.id)
   return (
-    <div className="pv pv-poem" key={poem.id}>
+    <div className="pv pv-poem" key={poem.id} style={{ backgroundImage: `url(${POEM_PAPER})` }}>
       <div className="pv-page" ref={page}>
         <h3>{poem.title}</h3>
         <div className="pv-lines">
@@ -119,13 +140,11 @@ const at = ([pct, n]) => `calc(${pct}% + var(--t) * ${n})`
 
 export function PhotoView({ photo }) {
   const { tilt, tapes } = TAPING[photo.id]
-  const edge = { backgroundImage: `url(${photo.src})` }
   return (
     <div className="pv pv-photo" key={photo.id}>
-      <i className="pv-edge pv-edge-l" style={edge} aria-hidden="true" />
-      <i className="pv-edge pv-edge-r" style={edge} aria-hidden="true" />
+      <Edges of={photo} />
       <figure className="pv-polaroid" style={{ rotate: `${tilt}deg` }}>
-        <img src={photo.src} alt={photo.caption} decoding="async" />
+        <Picture of={photo} alt={photo.caption} />
         <figcaption>{photo.caption}</figcaption>
         {tapes.map(([piece, x, y, turn, flip], i) => (
           <i key={i} className={`pv-tape t${piece}`} aria-hidden="true"
