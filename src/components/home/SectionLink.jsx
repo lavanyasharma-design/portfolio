@@ -19,10 +19,13 @@ const BRACKETS = {
   duration: DUR.base,   // s, out and back in (the site's base timing; was 0.45)
 }
 
+// the last press on any of these links, so its click doesn't play twice. Shared: when the page changes on the lift, the
+// click lands on the next page's bar, on a link that never saw the press
+let pressed = { name: null, at: -Infinity }
+
 function SectionLink({ name, sound = name, to, current = false }) {
   const left = useRef(null), right = useRef(null)
   const busy = useRef(null)      // the running bracket animation
-  const pressed = useRef(0)      // when the last press started, so its click doesn't play twice
 
   const fire = () => {
     play(sound)
@@ -39,7 +42,7 @@ function SectionLink({ name, sound = name, to, current = false }) {
 
   const onPointerDown = (e) => {
     if (e.button !== 0) return
-    pressed.current = performance.now()
+    pressed = { name, at: performance.now() }
     fire()
   }
 
@@ -47,8 +50,8 @@ function SectionLink({ name, sound = name, to, current = false }) {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return   // a new tab, as any link
     e.preventDefault()
     // a click that follows a press has already played; one without (keyboard) plays now
-    const fromPress = performance.now() - pressed.current < 1500
-    pressed.current = 0
+    const fromPress = pressed.name === name && performance.now() - pressed.at < 1500
+    pressed = { name: null, at: -Infinity }
     if (!fromPress) fire()
     if (to) navigate(to)
   }

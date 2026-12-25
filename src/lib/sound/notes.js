@@ -48,6 +48,7 @@ export const pressSound = (name) => ({
 })
 
 const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn) }
+export const notesPlayed = () => count
 export const useNotesPlayed = () => useSyncExternalStore(subscribe, () => count)
 
 // The footer's sound switch. The site starts with sound on; muting lasts for the visit

@@ -41,6 +41,7 @@ of main (see CLAUDE.md, and the junction to `node_modules`).
 | `taps.mjs` | quick, sliding and 9px mouse presses all open their page; a stalled page file opens within ~5 s; the first press freezes under 150 ms; audio paused, closed or stuck plays again by the next press | 2026-12-23: 6 of 12 quick second taps and any 18px slide played the note and opened nothing; dead audio stayed dead until a reload |
 | `webkit.mjs` | every tap between pages opens its page in Safari's engine, no crash (no sound: its Windows build has none) | 2026-12-23: opening About inside a view transition crashed it every time |
 | `leaving.mjs` | leaving EMI mid-count, a clean-up made to throw, and every page to every other mid scroll: the new page is always there (run `wander` in thirds, it takes 2 minutes whole) | 2026-12-25: About blank after EMI on her laptop and iPhone; 8 of 8 on the old build |
+| `glide.mjs` | taps on [about] while the page glides, no click sent: each opens and plays one note | 2026-12-25: on her iPhone those taps opened in silence |
 | `play-lag.mjs` | no picture in the play window is ever an empty card (pictures 250 ms late, Chrome and Safari's engine); no tap freezes over 0.4 s at 4x slower | 2026-12-25: her iPhone showed an empty polaroid for a second; Poems froze 0.5 s |
 | `garden-pace.mjs` | good devices (and hers at 30/s on battery) end fully sharp; his laptop ends at 1x | 2026-11-23: the garden blurred on her laptop on vercel ("make no mistake"); a friend's RTX 4080 laptop stuttered |
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate } from 'motion'
 import { DUR, EASE } from '../../lib/motion'
-import { warm, line } from '../../lib/warm'
+import { warm, fetchAhead, line } from '../../lib/warm'
 import { PixelIcon } from './pixelIcons'
 import { rng, stroke, STAMPS } from './crayon'
 import { stampPixels } from './pixelStamps'
@@ -100,11 +100,13 @@ function PlayWindow() {
      A line the browser calls slow gets only what's opened. */
   useEffect(() => {
     if (line().slow || line().saver) return
+    let gone = false
     const t = setTimeout(async () => {
-      await Promise.all(Object.values(LISTS).map((l) => warm(l[0].src)))
-      Object.values(LISTS).flat().forEach((x) => warm(x.thumb))
+      const queue = [...Object.values(LISTS).map((l) => l[0].src), ...Object.values(LISTS).flat().map((x) => x.thumb)]
+      const next = async () => { while (queue.length && !gone) await fetchAhead(queue.shift()) }
+      next(); next(); next()
     }, 600)   // after the page change has played
-    return () => clearTimeout(t)
+    return () => { gone = true; clearTimeout(t) }
   }, [])
   const near = pick[tool]
   useEffect(() => {

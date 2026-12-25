@@ -89,6 +89,13 @@ export function mountCaseMotion(root) {
     }, { threshold: [0, 0.25, start] })
     io.observe(v)
     stops.push(() => io.disconnect())
+    // once the page has gone, let its clips go too: a phone holds a removed clip in memory until it gets round to it,
+    // and going in and out of case studies piled them up (2026-12-25). Later, and only if it really left the page:
+    // development runs this clean-up once with the page still up
+    stops.push(() => setTimeout(() => {
+      if (v.isConnected) return
+      v.pause(); v.removeAttribute('src'); v.load()
+    }, 1000))
   })
 
   return () => stops.forEach(stop => stop())

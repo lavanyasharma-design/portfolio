@@ -34,7 +34,10 @@ function App() {
   }, [])
   // ?taps: what the browser reports of each tap on the page links (lib/tapLog.js), to read off a phone
   useEffect(() => {
-    if (!new URLSearchParams(location.search).has('taps')) return
+    // once on, it stays on in that tab: moving between pages drops the ?taps, and a crash's reload has to show
+    let was = false
+    try { was = sessionStorage.getItem('tap-log') !== null } catch { /* private mode */ }
+    if (!was && !new URLSearchParams(location.search).has('taps')) return
     let stop = null, gone = false
     import('./lib/tapLog').then(({ mountTapLog }) => { if (!gone) stop = mountTapLog() })
     return () => { gone = true; stop?.() }

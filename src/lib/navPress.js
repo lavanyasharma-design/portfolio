@@ -32,7 +32,12 @@ export function watchNavPresses(onCovered) {
     }
     if (!link) return
     // only in the nav bar: it's there on the next page too, so the lift can't land on something new
-    if (e.pointerType === 'touch' && link.closest('.navbar') && Math.min(e.timeStamp, performance.now()) - moved < GLIDE && link.dataset.nav !== '/') { navigate(link.dataset.nav); return }
+    if (e.pointerType === 'touch' && link.closest('.navbar') && Math.min(e.timeStamp, performance.now()) - moved < GLIDE && link.dataset.nav !== '/') {
+      // a moment later, once the link has had this press: in Safari's engine the page changed between the two, and the
+      // link was gone before it could play its note; the click that would have played it never comes on an iPhone (hers, 2026-12-25: "about lost its sound after 5-6 taps")
+      setTimeout(navigate, 0, link.dataset.nav)
+      return
+    }
     press = { id: e.pointerId, path: link.dataset.nav, box: link.getBoundingClientRect(), sx: e.screenX, sy: e.screenY }
   }
   const up = (e) => {
