@@ -69,7 +69,7 @@ function PlayWindow() {
   const [pick, setPick] = useState({ albums: 0, photos: 0, poems: 0, books: 0 })
   const [tip, setTip] = useState(null)
   const [sound, setSoundState] = useState(soundOn())
-  const [sent, setSent] = useState(-Infinity)   // when the last one went; 0 made Send claim "Sent!" in the first 15 s of a visit (2026-12-25)
+  const [sent, setSent] = useState(-Infinity)   // when the last one went; 0 made Send claim "Sent!" in the first seconds of a visit (2026-12-25)
   const [, bump] = useState(0)
   const [marks, setMarks] = useState(0)          // strokes and stamps made this visit
   const [sentOp, setSentOp] = useState(null)     // the last mark on the drawing that was sent
@@ -294,7 +294,7 @@ function PlayWindow() {
   }
 
   const send = async () => {
-    if (performance.now() - sent < 15000) { say(TIPS.sent); return }
+    if (performance.now() - sent < 8000) { say(TIPS.sent); return }
     sfx('send'); say(TIPS.sending, 0)
     nudged.current = true   // they've found it
     const last = ops.current[surface].at(-1) ?? null
