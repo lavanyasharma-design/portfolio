@@ -127,8 +127,12 @@ function Work() {
               {/* phones: the caption on the tile after a tap (desktop: beside the pointer) */}
               {t.soon && !TUNE && <span className="wk-chip" aria-hidden="true">{t.soon}</span>}
               </div>
-              <div className="case-copy">
-                <h2>{phone && t.titlePhone ? t.titlePhone : t.title}</h2>
+              <div className="case-copy" onClickCapture={open}>
+                {/* the title opens the case study too (a visitor's note, 2026-12-26: on a phone people tap it). Out of
+                    the tab order: the picture above is the same link */}
+                <h2>{t.page && !TUNE
+                  ? <a href={t.page} tabIndex={-1}>{phone && t.titlePhone ? t.titlePhone : t.title}</a>
+                  : phone && t.titlePhone ? t.titlePhone : t.title}</h2>
                 <ul className="case-tags">
                   {t.tags.map(tag => <li key={tag}>{`{${tag}}`}</li>)}
                 </ul>

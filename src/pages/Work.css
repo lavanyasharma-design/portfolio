@@ -35,6 +35,10 @@ html:has(.work-page),html:has(.work-page) body{background:var(--color-white-defa
 .case-copy h2{
   margin:0;font-family:var(--font-serif);font-weight:600;font-size:24px;line-height:normal;letter-spacing:.02em;
 }
+/* the title opens its case study, looking just as it did; it takes in the gap up to the picture, so a finger
+   landing between the two isn't lost (2026-12-26) */
+.case-copy h2 a{position:relative;display:block;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.case-copy h2 a::after{content:"";position:absolute;inset:-24px 0 0}
 /* Desktop/Caption in black/highlight, 12 apart */
 .case-tags{
   display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;padding:0;list-style:none;
@@ -65,5 +69,6 @@ html:has(.work-page),html:has(.work-page) body{background:var(--color-white-defa
   .case{gap:12px}
   .case-copy{gap:8px}
   .case-copy h2{font-size:20px;letter-spacing:0}   /* Mobile/h5 */
+  .case-copy h2 a::after{top:-12px}
   .case-tags{font-size:14px}                       /* Mobile/Caption */
 }
