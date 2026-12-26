@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { animate } from 'motion'
 import { DUR, EASE } from '../../lib/motion'
 import { warm, fetchAhead, line } from '../../lib/warm'
@@ -7,6 +8,7 @@ import { rng, stroke, STAMPS } from './crayon'
 import { stampPixels } from './pixelStamps'
 import { STEPS, BOX } from './portraitSteps'
 import { ALBUMS, BOOKS, POEMS, PHOTOS, TIPS, INSTAGRAM } from './playContent'
+import { pop } from './popper'
 import { sfx, setSound, soundOn } from './playSound'
 import { AlbumView, BookView, PoemView, PhotoView, ChromaView } from './PlayViews'
 import './PlayWindow.css'
@@ -69,11 +71,14 @@ function PlayWindow() {
   const [sound, setSoundState] = useState(soundOn())
   const [sent, setSent] = useState(-Infinity)   // when the last one went; 0 made Send claim "Sent!" in the first 15 s of a visit (2026-12-25)
   const [, bump] = useState(0)
+  const [marks, setMarks] = useState(0)          // strokes and stamps made this visit
+  const [sentOp, setSentOp] = useState(null)     // the last mark on the drawing that was sent
+  const [party, setParty] = useState(false)      // Send wears the party popper for a moment
 
   const win = useRef(null), area = useRef(null), base = useRef(null), ink = useRef(null), list = useRef(null)
   const ops = useRef({ me: [], paint: [] })
   const wiped = useRef(null)   // the painting the last "New" cleared, so Undo can bring it back
-  const bfly = useRef(null)
+  const sendBtn = useRef(null), nudged = useRef(false), popping = useRef(null)
   const live = useRef(null)
   const size = useRef({ w: 1, h: 1, dpr: 1 })
   const tipTimer = useRef(0)
@@ -84,6 +89,25 @@ function PlayWindow() {
     setTip(text)
     if (ms) tipTimer.current = setTimeout(() => setTip(null), ms)
   }, [])
+
+  // once a visitor stops drawing for a moment, Send hops and the butterfly asks for it, once a visit (hers, 2026-12-26:
+  // more people should find it)
+  useEffect(() => {
+    if (!marks || nudged.current || !drawing) return
+    const t = setTimeout(() => {
+      if (nudged.current || live.current || !ops.current[surface].length) return   // sent meanwhile, still drawing, or undone
+      nudged.current = true
+      say(TIPS.nudge, 5000)
+      if (!reduce()) animate(sendBtn.current, { y: [0, -8, 0, -4, 0] }, { duration: DUR.slow, ease: EASE })
+    }, 3500)   // longer than picking another stamp takes
+    return () => clearTimeout(t)
+  }, [marks, drawing, surface, say])
+  useEffect(() => {
+    if (!party) return
+    const t = setTimeout(() => setParty(false), 2600)
+    return () => clearTimeout(t)
+  }, [party])
+  useEffect(() => () => popping.current?.(), [])
 
   /* ---------- the pictures, fetched ahead (hers, 2026-12-25) ----------
      Once the window is up: every list's thumbnails (264 KB in all) and each section's first picture. Then, in an open
@@ -220,7 +244,7 @@ function PlayWindow() {
       ops.current[surface].push(op)
       replay(op, g)
       sfx('stamp')
-      bump((n) => n + 1)
+      setMarks((n) => n + 1)
       return
     }
     const erase = tool === 'eraser'
@@ -245,7 +269,7 @@ function PlayWindow() {
     ops.current[surface].push(L.op)
     // replay it, so what's on screen is exactly what an undo or a resize will draw
     paintInk()
-    bump((n) => n + 1)
+    setMarks((n) => n + 1)
   }
 
   /* ---------- the drawing, as a picture ---------- */
@@ -272,6 +296,8 @@ function PlayWindow() {
   const send = async () => {
     if (performance.now() - sent < 15000) { say(TIPS.sent); return }
     sfx('send'); say(TIPS.sending, 0)
+    nudged.current = true   // they've found it
+    const last = ops.current[surface].at(-1) ?? null
     try {
       const res = await fetch('/api/send-drawing', {
         method: 'POST', headers: { 'content-type': 'application/json' },
@@ -279,8 +305,9 @@ function PlayWindow() {
       })
       if (!res.ok) throw new Error(String(res.status))
       setSent(performance.now()); say(TIPS.sent, 5000)
-      // one small hop from the butterfly as the drawing goes through
-      if (!reduce()) animate(bfly.current, { y: [0, -8, 0], rotate: [0, -6, 0] }, { duration: DUR.base, ease: EASE })
+      // only once it has really gone: the party popper (it took over from the butterfly's hop: the two together froze a new browser 0.2 s)
+      setSentOp(last); setParty(true); sfx('pop')
+      if (!reduce() && win.current) { popping.current?.(); popping.current = pop(win.current, sendBtn.current) }
     } catch { say(TIPS.sendFailed, 6000) }
   }
 
@@ -289,7 +316,8 @@ function PlayWindow() {
   const choose = (id) => {
     const t = TOOLS.find((x) => x.id === id)
     if (t.action) {
-      if (!drawing) { setTool(surface) }
+      // back to the drawing first, there and then: Save and Send read its canvases, which another section takes away
+      if (!drawing) flushSync(() => setTool(surface))
       if (id === 'undo') {
         if (ops.current[surface].length) ops.current[surface].pop()
         else if (surface === 'paint' && wiped.current) { ops.current.paint = wiped.current; wiped.current = null }
@@ -328,6 +356,8 @@ function PlayWindow() {
 
   const empty = !ops.current[surface].length
   const disabled = { undo: empty && !(surface === 'paint' && wiped.current), save: surface === 'paint' && empty, send: surface === 'paint' && empty }
+
+  const ask = !empty && !party && ops.current[surface].at(-1) !== sentOp   // a drawing that hasn't been sent
 
   /* ---------- the right column ---------- */
 
@@ -390,13 +420,13 @@ function PlayWindow() {
           <span className="pw-pill">Tools</span>
           <div className="pw-grid">
             {TOOLS.map((t) => (
-              <button key={t.id} type="button" className={t.label.includes(' ') ? 'pw-btn pw-tool two' : 'pw-btn pw-tool'} disabled={disabled[t.id]}
+              <button key={t.id} type="button" ref={t.id === 'send' ? sendBtn : undefined} className={`pw-btn pw-tool${t.label.includes(' ') ? ' two' : ''}${t.id === 'send' && ask ? ' pw-ask' : ''}`} disabled={disabled[t.id]}
                 aria-pressed={t.action ? undefined : tool === t.id} aria-label={t.label}
                 onPointerDown={(e) => { if (e.button) return; ahead(LISTS[t.id]?.[pick[t.id]]); if (!t.action) sfx('tool') }}   // on the press, as the page links
                 onClick={(e) => { if (e.detail === 0 && !t.action) sfx('tool'); choose(t.id) }}>
-                <PixelIcon name={t.id} />
+                <PixelIcon name={t.id === 'send' && party ? 'party' : t.id} />
                 {/* on a phone's short buttons only the first word shows ("Chroma"), so its icon fits */}
-                <span>{t.label.split(' ')[0]}{t.label.includes(' ') && <span className="pw-more"> {t.label.split(' ')[1]}</span>}</span>
+                <span>{t.id === 'send' && party ? 'Sent!' : t.label.split(' ')[0]}{t.label.includes(' ') && <span className="pw-more"> {t.label.split(' ')[1]}</span>}</span>
               </button>
             ))}
           </div>
@@ -424,7 +454,7 @@ function PlayWindow() {
         </div>
 
         <div className="pw-tip">
-          <img ref={bfly} className="pw-bfly" src="/assets/butterfly.png" alt="" width="669" height="373" decoding="async" />
+          <img className="pw-bfly" src="/assets/butterfly.png" alt="" width="669" height="373" decoding="async" />
           <p aria-live="polite">{tip ?? TIPS[tool]}</p>
           <button type="button" className="pw-sound" aria-pressed={sound} onClick={toggleSound}>
             <PixelIcon name={sound ? 'soundOn' : 'soundOff'} />

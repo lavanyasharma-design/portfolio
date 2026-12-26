@@ -13,7 +13,7 @@
   --pill:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAA3ElEQVR42gXBBULDMABA0X9U3N3d3d0Zl2HO3IU5N2jTpGk73qP79UfX16H72cH7aOO9t/HeWnivLbyXJt5zE/epgfvYwH2o497Xce9quLc1nJtfnOsqzlUV57KCc1FBn5fRZ2X0aQl9UkIfF9FHRezDAvZBAXs/j72Xx97NYe/kUNtZ1FYWtZlBbWRQ62nUWhq5mkKupJDLSeRSErmYQC4ksObjWHNxrNkY1kwMa/oHMRVFTEYRExHEeAQxFkaMhjFHQpjDIcyhIOZgEHMggNkfwOjzY/T6MXq+/wH/yZNh1Y08igAAAABJRU5ErkJggg==) 0 0/100% 100% /* #ff9fe5, #f45fc4 */;
   --btn:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAeUlEQVR42i3DBQ6EMBRF0bf/7Y27u0GhxbkT0n+SI0D0iK6P2140tu5EZctOFG0crG9EbrNGuGEt0lok9leJr/1U4j0sxasUT/soxN3eCnEN8SWIcxAnHx+9OHixz+NdLrZ2k4l1JlZ26cTCibmdpWJqJ6kYJ2KU/AFI1bgOglQWvgAAAABJRU5ErkJggg==) 0 0/100% 100% /* #ffffff, #ffe8f7 55%, #ffd3f0 */;
   --btn-on:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAwElEQVR42iXDh07CYACF0e/9H0iNGjWOqFEEBGSVPUspLbR0/B3XkJ7kkCXCxMJEIj2LNBRJIOLLk4iOIvLF2auGBxG6ItiLwBGnXfVoC38r/I3w1sJbicPlUrgL4c7FflZ1psKZiN1Y2CNhW2J7ORSbvlj3SlbdkmWnZNEumbcKZs2CaaNgUs8Z13JG3znWV471mTH8yBi8Z/TfDL1XQ/fF8Pds6DyltB9TWg8pv/cpzbuExm1C/Sbh5zqmdhX/A1Vbr7IMxURjAAAAAElFTkSuQmCC) 0 0/100% 100% /* #fbf8ff, #e8dbff 55%, #cdb5f7 */;   /* the colours swapped: a picked button is lilac */
-  width:100%;height:100%;box-sizing:border-box;
+  position:relative;width:100%;height:100%;box-sizing:border-box;   /* relative: popper.js measures the Send button from here */
   container-type:size;   /* sizes inside measure the window (.pw-body can't measure itself) */
   display:grid;grid-template-rows:32px minmax(0, 1fr);
   background:var(--face);border:2px solid var(--ink);border-radius:12px;overflow:hidden;
@@ -76,6 +76,11 @@
 .pw-btn:focus-visible{outline:2px solid var(--color-pink-default);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){ .pw-btn:hover:not(:disabled){border-color:#f07ccf} }
 .pw-blank{cursor:default;opacity:.55}
+/* Send, once there's something drawn that hasn't gone yet: pink, so it's the one button that asks (hers, 2026-12-26).
+   A flat colour, not a new strip */
+.pw-btn.pw-ask{background:#ffc2ec;border-color:var(--color-pink-default);box-shadow:inset 0 2px 0 #ffe6f7, inset 0 -3px 0 #ff33d033}
+.pw-btn.pw-ask span{font-weight:700}
+.pw-popper{position:absolute;pointer-events:none;z-index:3}   /* popper.js */
 /* a two-word label ("Chroma Keys") takes two lines under a smaller icon */
 .pw-tool.two{gap:1px}
 .pw-tool.two svg{width:calc(var(--b) * .38);height:calc(var(--b) * .38)}

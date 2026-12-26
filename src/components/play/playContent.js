@@ -227,6 +227,7 @@ export const TIPS = {
   poems: 'Began writing at 13. Complex words for simple thoughts.',
   chroma: 'Type anything and every letter paints a colour and plays a note.',
   books: 'Books that stayed with me.',
+  nudge: 'Ooh, can I keep this one? Press Send!',
   sent: 'Sent! Thank you, it’ll make my day.',
   sending: 'Sending it over…',
   sendFailed: 'That didn’t go through. Try again in a bit, or save it instead.',

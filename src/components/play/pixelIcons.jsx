@@ -148,6 +148,15 @@ const SHAPES = {
     const flap = y - 4 < (6.5 - Math.abs(x - 8)) * 0.75
     return flap ? 'p' : 'l'
   },
+  party(x, y) { // a party popper: Send wears it once a drawing has gone (2026-12-26)
+    const t = ((x - 2) + (14 - y)) / Math.SQRT2, s = ((x - 2) - (14 - y)) / Math.SQRT2
+    if (t > 0.4 && t < 9 && Math.abs(s) < 0.5 + t * 0.42) return t > 7.6 ? 'y' : (t / 1.9 | 0) % 2 ? 'v' : 'p'
+    if (inR(x, y, 3, 2, 5, 4)) return 'b'
+    if (inR(x, y, 8, 1, 10, 3)) return 'r'
+    if (inR(x, y, 13, 2, 15, 4)) return 'y'
+    if (inR(x, y, 13, 8, 15, 10)) return 'v'
+    return null
+  },
   soundOn(x, y) {
     if (inR(x, y, 2, 6, 5, 10.5)) return 'g'
     if (x >= 5 && x < 9 && Math.abs(y - 8.2) < 1.8 + (x - 5) * 1.05) return 'w'

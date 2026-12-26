@@ -45,9 +45,22 @@ const preloads = () => ({
   },
 })
 
+// The dev server has no /api: there, Send answers "sent" without sending anything, so the party popper can be seen
+// (2026-12-26). Never part of a build.
+const pretendSend = () => ({
+  name: 'pretend-send',
+  apply: 'serve',
+  configureServer(s) {
+    s.middlewares.use('/api/send-drawing', (req, res) => {
+      req.resume()
+      req.on('end', () => setTimeout(() => { res.setHeader('content-type', 'application/json'); res.end('{"ok":true}') }, 500))
+    })
+  },
+})
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloads()],
+  plugins: [react(), tailwindcss(), preloads(), pretendSend()],
   /* The built files live in assets/v2/ (2026-11-25). Until then a missing file under /assets/ came back as the
      home page under a year-long cache rule (vercel.json, since removed): a tab still on the previous build asking for one of its files
      after a deploy stored the home page under that file's name, and the page went blank for that browser (hers:
