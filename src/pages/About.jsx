@@ -106,7 +106,7 @@ function About() {
             <div className="ab-lines" aria-hidden="true" />
           </div>
 
-          <aside className="ab-resume-box" ref={box} aria-labelledby="ab-exp">
+          <aside className="ab-resume-box" ref={box} aria-labelledby="ab-exp" data-rise>
             <Corner at="tl" seed={11} /><Corner at="tr" seed={13} /><Corner at="bl" seed={17} /><Corner at="br" seed={19} />
             <h2 id="ab-exp">Experience</h2>
             <ol className="ab-jobs">
