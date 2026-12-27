@@ -14,9 +14,8 @@ export const LAYOUT = {
   meZoomPhone: 1.46,  // on phones
   meX: 62,            // % across: the point the zoom centres on (her face)
   meY: 44,            // % down
-  introTop: 36,       // px from the top of her photo's brackets to "Hi!"
-  wordsGap: 28,       // px from the intro to the first paragraph (hers 29, onto the grid)
-  paraGap: 16,        // px between paragraphs (her Figma)
+  wordsGap: 16,       // px from her photo's bracket to the first paragraph, about a paragraph's gap to the eye (32 was too much, hers 2026-12-27)
+  paraGap: 20,        // px between paragraphs (16 read dense, 24 too open, 2026-12-27)
   throwTop: 72,       // px from the words and the Experience box down to {visuals from my journey so far} (hers: 56 looked congested;
                       // 80 → 72, the next step down on the grid, 2026-11-23, so the title shows again at the foot of the first screen)
   throwGap: 24,       // px from that title to the first group heading
@@ -28,7 +27,7 @@ export const LAYOUT = {
   // stacks rather than a tight grid (hers, 2026-11-23: "congested"), and the groups further apart on phones
   photoColGap: 24,    // px between the two columns (was 16, then 32; 24 for a little more photo, hers 2026-11-23: about 162 wide on a 390 phone)
   photoRowGap: 16,    // px between a photo and the one under it
-  groupGapPhone: 56,  // px from one group's photos to the next group's heading on phones (was 32)
+  groupGapPhone: 40,  // px from one group's photos to the next group's heading on phones (was 32)
 }
 
 // each gallery photo's fit inside the frame she drew: zoom (1 = just fills it) and the point it centres on (%).
@@ -49,7 +48,7 @@ export const PHOTO_FIT = {
 }
 const fit = (id) => (PHOTO_FIT[id] ??= { zoom: 1, x: 50, y: 50 })
 
-const KEY = 'about-layout-v9'
+const KEY = 'about-layout-v11'
 if (new URLSearchParams(location.search).has('about')) {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY)) || {}
@@ -60,7 +59,7 @@ if (new URLSearchParams(location.search).has('about')) {
 
 export function photoFit(id) { return fit(id) }
 
-const px = ['meSize', 'meSizePhone', 'introTop', 'wordsGap', 'paraGap', 'throwTop', 'throwGap', 'labelGap', 'groupGap', 'throwGapNarrow', 'groupGapNarrow', 'photoColGap', 'photoRowGap', 'groupGapPhone']
+const px = ['meSize', 'meSizePhone', 'wordsGap', 'paraGap', 'throwTop', 'throwGap', 'labelGap', 'groupGap', 'throwGapNarrow', 'groupGapNarrow', 'photoColGap', 'photoRowGap', 'groupGapPhone']
 const kebab = (k) => k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)
 
 export function applyLayout(root) {
@@ -90,8 +89,7 @@ export function mountLayoutPanel(root, onChange) {
     ['meZoomPhone', 'my photo zoom (phone)', 1, 2.5, 0.01],
     ['meX', 'zoom on, across %', 0, 100, 1],
     ['meY', 'zoom on, down %', 0, 100, 1],
-    ['introTop', '“Hi!” down from top', 0, 80, 1],
-    ['wordsGap', 'intro to words', 8, 64, 1],
+    ['wordsGap', 'photo to words', 8, 64, 1],
     ['paraGap', 'paragraph gap', 4, 48, 1],
     ['throwTop', 'words to gallery', 24, 160, 2],
     ['throwGap', 'gallery title gap', 8, 64, 1],

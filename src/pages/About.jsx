@@ -64,7 +64,7 @@ function About() {
   const box = useRef(null)
   const gallery = useRef(null)
   const hideLine = useRef(null)
-  const navHidden = useNavHidden(hideLine)
+  const navHidden = useNavHidden(hideLine, { peek: 'desktop' })  // on laptops it hides while scrolling down, so it never sits over the Experience box
 
   // before the first paint, so the words are already laid out when the page shows (textFlow.js)
   useLayoutEffect(() => {
@@ -85,21 +85,23 @@ function About() {
       <div className="ab-wrap" ref={wrap}>
 
         <div className="ab-top">
-          {/* the words flow round her photo and the box (textFlow.js); until the fonts are in, and for screen
+          {/* the words sit under her photo, beside the box (textFlow.js); until the fonts are in, and for screen
               readers, the paragraphs below are the real text */}
           <div className="ab-flow" ref={flow} data-rise>
-            <div className="ab-me-group">
-              {/* her photo, with the gallery's caption on hover (hers, 2026-11-22) */}
-              <figure className="ab-me ab-photo" tabIndex={0} data-caption="That’s me!">
-                <img src="/about/me.webp" alt="Lavanya Sharma" />
-                <span className="ab-chip" aria-hidden="true">That’s me!</span>
-              </figure>
-              <Corner at="tr" seed={3} />
-              <Corner at="bl" seed={5} />
+            <div className="ab-hello">
+              <div className="ab-me-group">
+                {/* her photo, with the gallery's caption on hover (hers, 2026-11-22) */}
+                <figure className="ab-me ab-photo" tabIndex={0} data-caption="That’s me!">
+                  <img src="/about/me.webp" alt="Lavanya Sharma" />
+                  <span className="ab-chip" aria-hidden="true">That’s me!</span>
+                </figure>
+                <Corner at="tr" seed={3} />
+                <Corner at="bl" seed={5} />
+              </div>
+              <h1 className="ab-intro">
+                {HELLO}<br /><Runs runs={INTRO} />
+              </h1>
             </div>
-            <h1 className="ab-intro">
-              {HELLO}<br /><Runs runs={INTRO} />
-            </h1>
             <div className="ab-paras">
               {PARAGRAPHS.map((runs, i) => <p key={i} data-text={plain(runs)}><Runs runs={runs} /></p>)}
             </div>
@@ -108,7 +110,7 @@ function About() {
 
           <aside className="ab-resume-box" ref={box} aria-labelledby="ab-exp" data-rise>
             <Corner at="tl" seed={11} /><Corner at="tr" seed={13} /><Corner at="bl" seed={17} /><Corner at="br" seed={19} />
-            <h2 id="ab-exp">Experience</h2>
+            <h2 id="ab-exp" className="ab-label">{'{experience}'}</h2>
             <ol className="ab-jobs">
               {EXPERIENCE.map(j => (
                 <li key={j.role + j.dates}>

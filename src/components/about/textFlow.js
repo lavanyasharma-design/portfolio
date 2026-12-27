@@ -2,10 +2,11 @@ import { prepare, measureNaturalWidth, clearCache } from '@chenglou/pretext'
 import { prepareRichInline, layoutNextRichInlineLineRange, materializeRichInlineLineRange } from '@chenglou/pretext/rich-inline'
 
 /**
- * The About page's words, flowing round her photo and the Experience box, with
+ * The About page's words, laid out line by line, with
  * Pretext (chenglou/pretext, pinned 1.0.0), the text-flow pick from her motion shortlist.
- * - The paragraphs run beside her photo (from the intro's left edge) and beside the Experience box, as she
- *   laid them out in Figma (419:14), and wrap as the window narrows.
+ * - The paragraphs start under her photo, on its left edge, in one column that stops short of the Experience
+ *   box (hers, 2026-12-27, after a friend's review: they ran beside the photo and the first one over the box,
+ *   which read dense, with two left edges), and wrap as the window narrows.
  * - On desktop the line under the pointer turns teal, one line at a time (after Pretext's dynamic-layout
  *   demo). A round space that opened round the pointer was tried and dropped the same day (hers: it made
  *   the words hard to read).
@@ -18,25 +19,12 @@ import { prepareRichInline, layoutNextRichInlineLineRange, materializeRichInline
  */
 
 const HOVER = '(hover: hover) and (pointer: fine)'
-const BOX_LIFT = 20   // the Experience box starts this far above the second paragraph, so its heading lines up with it (her Figma)
-const BOX_SIDE = 24   // px between the words and the box (her Figma: 923 + 24 + 305 = 1252)
-const BOX_CLEAR = 12  // px from a line running into the box's column to the box's top, when one does
-const PHOTO_BELOW = 8 // px from her photo's bottom bracket to a line's words before the line may run under it
-                      // (to the words, not the line box: a phone line 4 short of that stayed beside the photo, leaving a hole)
+const BOX_LIFT = 16   // the box starts its own padding above the words, so {experience} sits on their first line and, with
+                      // --words-gap at 16, its top stroke runs level with her photo's bottom one (hers, 2026-12-27)
+const BOX_SIDE = 32   // px between the words and the box
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const cls = (r) => (typeof r === 'string' ? '' : [r.u && 'u', r.i && 'i'].filter(Boolean).join(' '))
-
-/** subtract [a, b] from a list of free [x0, x1] spans */
-function cut(spans, a, b) {
-  const out = []
-  for (const [x0, x1] of spans) {
-    if (b <= x0 || a >= x1) { out.push([x0, x1]); continue }
-    if (a > x0) out.push([x0, a])
-    if (b < x1) out.push([b, x1])
-  }
-  return out
-}
 
 const fontsFor = (size) => ({
   regular: `400 ${size}px "DM Sans Variable"`,
@@ -53,18 +41,16 @@ export function measureAhead(paragraphs, size) {
 }
 
 /**
- * root: .ab-flow (photo group, intro, the real paragraphs, the lines layer); box: the Experience box.
+ * root: .ab-flow (.ab-hello with her photo and the intro, the real paragraphs, the lines layer); box: the Experience box.
  * paragraphs: run lists (aboutContent.js). Returns a cleanup.
  */
 export function mountTextFlow(root, box, paragraphs) {
-  const group = root.querySelector('.ab-me-group')
-  const intro = root.querySelector('.ab-intro')
+  const hello = root.querySelector('.ab-hello')
   const firstP = root.querySelector('.ab-paras p')
   const layer = root.querySelector('.ab-lines')
 
   let prepared = null, preparedFor = ''
   let ratio = 1, lh = 23, W = 0
-  let staticRect = []       // obstacles that don't move: her photo, the box
   let startY = 0, paraGap = 16
   const pool = []           // painted rows, reused
   let alive = true
@@ -92,35 +78,22 @@ export function mountTextFlow(root, box, paragraphs) {
   }
 
   // ---------- layout ----------
-  /** lays every paragraph out round `obstacles`; returns the rows and where each paragraph starts and ends */
-  function layoutAll(obstacles) {
-    const rows = [], tops = [], bottoms = []
-    let y = startY
-    const minSlot = 40   // px, narrower gaps beside the photo stay empty
+  /** lays every paragraph out in a column `width` wide; returns the rows and where the words end */
+  function layoutAll(width) {
+    const rows = []
+    const max = Math.max(1, (width * 0.99 - 1) / ratio)
+    let y = startY, end = startY
     prepared.forEach(({ prep }, p) => {
-      let cursor, done = false, top = null, bottom = y, guard = 0
-      while (!done && guard++ < 400) {
-        let spans = [[0, W]]
-        for (const o of obstacles) if (y < o.y1 && y + lh > o.y0) spans = cut(spans, o.x0, o.x1)
-        const narrowed = spans.length !== 1 || spans[0][0] > 0 || spans[0][1] < W
-        for (const [x0, x1] of spans) {
-          if (x1 - x0 < minSlot && narrowed) continue
-          const range = layoutNextRichInlineLineRange(prep, Math.max(1, ((x1 - x0) * 0.99 - 1) / ratio), cursor)
-          if (!range) { done = true; break }
-          // beside the photo, a line may not end inside a word: leave the gap empty instead
-          if (narrowed && range.end.graphemeIndex > 0) continue
-          rows.push({ p, x: x0, y, w: range.width * ratio, range })
-          cursor = range.end
-          if (top === null) top = y
-          bottom = y + lh
-        }
-        // (a paragraph that ended on this row finds out on the next one; `bottom` keeps its real end)
-        if (!done) y += lh
+      let cursor, range, guard = 0
+      while (guard++ < 400 && (range = layoutNextRichInlineLineRange(prep, max, cursor))) {
+        rows.push({ p, x: 0, y, w: range.width * ratio, range })
+        cursor = range.end
+        y += lh
+        end = y
       }
-      tops.push(top ?? y); bottoms.push(bottom)
-      y = bottom + paraGap
+      y += paraGap
     })
-    return { rows, tops, bottoms, end: bottoms[bottoms.length - 1] ?? startY }
+    return { rows, end }
   }
 
   // ---------- painting ----------
@@ -172,28 +145,13 @@ export function mountTextFlow(root, box, paragraphs) {
     prep()
     W = root.clientWidth
     paraGap = parseFloat(getComputedStyle(root).getPropertyValue('--para-gap')) || 16
-    const wordsGap = parseFloat(getComputedStyle(root).getPropertyValue('--words-gap')) || 24
-    startY = intro.offsetTop + intro.offsetHeight + wordsGap
-    const lead = (lh - parseFloat(getComputedStyle(firstP).fontSize)) / 2   // the space above a line's words
-    const photo = { x0: -1e6, x1: intro.offsetLeft, y0: group.offsetTop, y1: group.offsetTop + group.offsetHeight + PHOTO_BELOW - lead }
-    const boxInFlow = getComputedStyle(box).position === 'absolute'
-    staticRect = [photo]
-    let end = layoutAll(staticRect)
-    let height = end.end
-    if (boxInFlow) {
-      const para2 = end.tops[1] ?? startY
-      const boxLeft = W - box.offsetWidth - BOX_SIDE
-      // a line above the second paragraph that runs into the box's column: the box starts BOX_CLEAR below
-      // it instead (hers, 2026-11-27: at 1247 wide the intro's last line ran under the box's top corner).
-      // Otherwise it lines up with the second paragraph, as her Figma.
-      const into = end.rows.filter((r) => r.y < para2 && r.x + r.w > boxLeft)
-      const below = into.length ? Math.max(...into.map((r) => r.y + lh)) + BOX_CLEAR : -Infinity
-      const top = Math.round(Math.max(para2 - BOX_LIFT, below))
-      box.style.top = `${top}px`
-      staticRect = [photo, { x0: boxLeft, x1: 1e6, y0: Math.max(top, para2), y1: top + box.offsetHeight }]
-      end = layoutAll(staticRect)
-      height = Math.max(end.end, top + box.offsetHeight)
-    } else box.style.top = ''
+    const wordsGap = parseFloat(getComputedStyle(root).getPropertyValue('--words-gap')) || 16
+    startY = hello.offsetTop + hello.offsetHeight + wordsGap
+    const beside = getComputedStyle(box).position === 'absolute'   // false once the box drops under the words
+    const end = layoutAll(beside ? W - box.offsetWidth - BOX_SIDE : W)
+    const top = startY - BOX_LIFT
+    box.style.top = beside ? `${top}px` : ''
+    const height = beside ? Math.max(end.end, top + box.offsetHeight) : end.end
     root.style.height = `${Math.ceil(height)}px`
     rows = keyRows(end.rows)
     paint(rows)
@@ -229,7 +187,7 @@ export function mountTextFlow(root, box, paragraphs) {
     if (!alive || root.classList.contains('flowing')) return
     root.classList.add('flowing')
     measure()
-    ro.observe(root); ro.observe(intro); ro.observe(box)
+    ro.observe(root); ro.observe(hello); ro.observe(box)
     addEventListener('pointermove', onMove, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
     addEventListener('scroll', onScroll, { passive: true })

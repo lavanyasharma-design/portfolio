@@ -1,8 +1,8 @@
 /* ---------- About: her rough layout (Figma Portfolio-Design 419:14, desktop 1512, 2026-11-22) ----------
    Content 1252 wide with 128 each side. Her photo inside two viewfinder brackets 8 off it, "Hi!" and the intro
-   (Desktop/H8 36) 12 right of the brackets; the words (Desktop/Body 18 on 24) flow from the intro's left edge
-   beside the photo, then across, and stop 24 short of the Experience box (304 wide, its four brackets, padding
-   16, no border), whose heading lines up with the second paragraph. Then {visuals from my journey so far} and
+   (Desktop/H8 36) 12 right of the brackets, halfway down the photo; the words (Desktop/Body 18 on 26) in one column
+   16 under it, stopping 32 short of the Experience box (304 wide, its four brackets, padding 16, no border), whose
+   {experience} label sits on the words' first line (2026-12-27; they used to run beside the photo). Then {visuals from my journey so far} and
    the photo groups in the frame sizes she drew, each photo between two corner brackets 2 off its edges.
    Every space on the 4px grid (hers, 2026-11-22). The values she tunes come in as CSS variables from
    aboutLayout.js (?about). Top padding 132 / 56. */
@@ -42,12 +42,13 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 .ab-top{position:relative}
 .ab-flow{
   --me-h:calc(var(--me-size, 164px) * 176 / 164);
-  --intro-left:calc(var(--me-size, 164px) + 28px);   /* 16 of brackets + 12 to the intro */
   position:relative;
 }
-.ab-flow::after{content:"";display:block;clear:both}
+/* her photo, "Hi!" and the intro halfway down it (hers, 2026-12-27; the serif's capitals and baselines sit evenly in
+   their line, so centring the block centres the letters) */
+.ab-hello{display:flex;align-items:center;gap:12px}
 /* the photo with brackets on its top right and bottom left corners (hers, in place of the tape) */
-.ab-me-group{position:relative;width:calc(var(--me-size, 164px) + 16px);padding:8px;float:left;margin:0 12px 8px 0}
+.ab-me-group{position:relative;width:calc(var(--me-size, 164px) + 16px);padding:8px;flex:none}
 /* her photo; it takes the gallery's caption ("That's me!") on hover, a tap or tabbing to it */
 .ab-me{position:relative;width:100%;height:var(--me-h);overflow:hidden}
 .ab-me img{
@@ -55,16 +56,17 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
   display:block;width:100%;height:100%;object-fit:cover;
   transform:scale(var(--me-zoom, 1.25));transform-origin:var(--me-x, 52%) var(--me-y, 38%);
 }
-/* Desktop/H8 */
-.ab-intro{font-family:var(--font-serif);font-weight:500;font-size:36px;line-height:normal;padding-top:var(--intro-top, 36px)}
-/* Desktop/Body, 24 a line (on the 4px grid; Figma's auto was 23) */
-.ab-paras{display:flex;flex-direction:column;gap:var(--para-gap, 16px);padding-top:var(--words-gap, 24px)}
-.ab-paras p,.ab-line{font-size:18px;line-height:24px}
+/* Text on this page (hers, 2026-12-27: fewer sizes, one serif weight): the intro 36, serif headings 20, DM Sans 18
+   for the words and {labels}, 16 for captions. The serif at 20 and DM Sans at 18 have capitals of one height.
+   Phones: 24, 20, 16, 14. No letter spacing on the serif: 2% read airy */
+/* Desktop/H8, SemiBold as every other serif here (was Medium) */
+.ab-intro{font-family:var(--font-serif);font-weight:600;font-size:36px;line-height:normal}
+/* Desktop/Body, 26 a line (24 read dense, 28 too open; hers, 2026-12-27) */
+.ab-paras{display:flex;flex-direction:column;gap:var(--para-gap, 20px);padding-top:var(--words-gap, 16px)}
+.ab-paras p,.ab-line{font-size:18px;line-height:26px}
 
-/* the flow (textFlow.js): the photo and intro placed, the real paragraphs kept for screen readers, every
+/* the flow (textFlow.js): the real paragraphs kept for screen readers, every
    line painted where Pretext put it */
-.ab-flow.flowing .ab-me-group{position:absolute;left:0;top:0;float:none;margin:0}
-.ab-flow.flowing .ab-intro{position:absolute;top:var(--intro-top, 36px);left:var(--intro-left);right:0;padding:0}
 .ab-flow.flowing .ab-paras{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* the lines layer lies over her photo too: only the lines themselves take the pointer, so her photo gets it */
 .ab-lines{position:absolute;inset:0;pointer-events:none}
@@ -86,15 +88,15 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 .ab-frame .ab-corner.tr{top:-5px;right:-5px}
 .ab-frame .ab-corner.bl{bottom:-5px;left:-5px}
 
-/* ---------- Experience: four brackets, no border; beside the words on desktop, from the second paragraph ---------- */
+/* ---------- Experience: four brackets, no border; beside the words on desktop, from their first line ---------- */
 .ab-resume-box{
   position:relative;box-sizing:border-box;width:var(--box-w);
   display:flex;flex-direction:column;align-items:flex-start;padding:16px;margin-top:32px;
   color:var(--color-black-highlight);
 }
 .ab-flow.flowing + .ab-resume-box{position:absolute;right:0;top:0;margin:0}
-/* Desktop/H7 (Cormorant SemiBold 24, 2%) in grey; was Medium, not one of her styles */
-.ab-resume-box h2{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em}
+/* a {label} as the case studies' (.cs-label: DM Sans 18, grey; hers, 2026-12-27) */
+.ab-resume-box .ab-label{color:var(--color-black-highlight);line-height:26px}
 /* 12 under the heading and 12 above "my resume" (hers, 2026-11-22: the heading sat on the jobs; the box keeps its height) */
 .ab-resume-box .ab-jobs{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .ab-jobs li{display:flex;flex-direction:column;gap:4px}
@@ -117,14 +119,14 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 /* ---------- {visuals from my journey so far} ---------- */
 .ab-gallery{position:relative;margin-top:var(--throw-top, 56px);display:flex;flex-direction:column;gap:var(--group-gap, 56px)}
 .ab-gallery > .ab-label + *{margin-top:calc(var(--throw-gap, 32px) - var(--group-gap, 56px))}
-/* Desktop/Button 3, teal/pressed */
-.ab-label{font-size:20px;font-weight:400;color:var(--teal-ink)}
+/* the {labels}: DM Sans 18, as the case studies' (was 20), teal over the gallery */
+.ab-label{font-size:18px;font-weight:400;color:var(--teal-ink)}
 
 /* a row of one or two groups, at her widths (shares of the 1252 column, About.jsx) */
 .ab-row{display:flex;align-items:flex-start;column-gap:var(--row-gap, 0)}
 .ab-group{flex:0 0 var(--group-w);display:flex;flex-direction:column;gap:var(--label-gap, 24px);min-width:0}
-/* Desktop/H7: Cormorant SemiBold 24, 2% spacing, grey */
-.ab-group-label{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em;color:var(--color-black-highlight)}
+/* Desktop/H5, as the job titles (was 24 with 2% spacing), grey */
+.ab-group-label{font-family:var(--font-serif);font-weight:600;font-size:20px;color:var(--color-black-highlight)}
 .ab-photos{display:flex;align-items:flex-start;column-gap:var(--gap)}
 .ab-print{flex:none}
 .ab-photo{outline:none;-webkit-tap-highlight-color:transparent}
@@ -179,25 +181,18 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 @media (max-width:600px){
   .about-page{--side:20px;padding-top:56px}
   .ab-wrap{margin-bottom:160px}
-  .ab-flow{--me-size:var(--me-size-phone, 122px);--me-zoom:var(--me-zoom-phone, 1.46);--intro-left:calc(var(--me-size) + 28px)}
-  .ab-me-group{margin-right:12px}
-  /* the intro 4 lower and the words 4 closer, so the paragraph stays put (hers, 2026-11-22: the gap under the intro looked odd) */
-  .ab-flow{--words-gap:24px}
-  .ab-flow.flowing .ab-intro,.ab-intro{top:16px;padding-top:0}
-  .ab-flow:not(.flowing) .ab-intro{padding-top:16px}
-  .ab-intro{font-size:24px;font-weight:600}          /* Desktop/H7 without its spacing, as the case studies' phone headings */
+  .ab-flow{--me-size:var(--me-size-phone, 122px);--me-zoom:var(--me-zoom-phone, 1.46)}
+  .ab-intro{font-size:24px}          /* Desktop/H7 without its spacing, as the case studies' phone headings */
   .ab-paras p,.ab-line{font-size:16px;line-height:24px}   /* Mobile/Body, 24 a line (on the grid; was 21) */
   .ab-flow.flowing + .ab-resume-box{width:100%;margin-top:32px}
   .ab-resume-box{width:100%}
-  .ab-resume-box h2{font-size:24px;letter-spacing:0}  /* as the intro on phones (was 22, not a style) */
-  .ab-jobs h3{font-size:20px}                       /* Mobile/h5 (was 18, not a style) */
   .ab-jobs p,.ab-resume{font-size:14px}              /* Mobile/Caption */
-  .about-page .ab-gallery{margin-top:56px;gap:var(--group-gap-phone, 56px)}
-  .ab-gallery > .ab-label + *{margin-top:calc(24px - var(--group-gap-phone, 56px))}   /* 24 under the title */
-  .ab-row{row-gap:var(--group-gap-phone, 56px)}
-  .ab-group{gap:16px}
-  .ab-label{font-size:16px}
-  .ab-group-label{font-size:20px;letter-spacing:0}  /* Mobile/h5 */
+  .about-page .ab-gallery{margin-top:56px;gap:var(--group-gap-phone, 40px)}
+  .ab-gallery > .ab-label + *{margin-top:calc(16px - var(--group-gap-phone, 40px))}   /* 16 under the title */
+  .ab-row{row-gap:var(--group-gap-phone, 40px)}
+  .ab-group{gap:12px}
+  .ab-label{font-size:14px}   /* Mobile/Caption, as the case studies' {labels} */
+  .ab-group-label{font-size:16px}   /* 20 overpowered photos half their laptop width (hers, 2026-12-27) */
   .ab-chip{font-size:14px;left:8px;bottom:8px;max-width:calc(100% - 16px)}   /* Mobile/Caption */
   /* the gallery corners closer on phones, the line 2 off the photos (hers, 2026-11-23; 4 on desktop) */
   .ab-frame .ab-corner.tr{top:-3px;right:-3px}

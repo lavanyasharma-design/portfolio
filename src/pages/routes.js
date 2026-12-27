@@ -17,7 +17,7 @@ const WAIT_FOR_IMAGES = 400   // ms at most a click waits on pictures; past that
    CLS 0.15). So its code waits for those fonts too, at most FONT_WAIT (they come down with the page in the
    background, so a click inside the site rarely waits on them at all). */
 const FONT_WAIT = 500
-const ABOUT_FONTS = ['400 18px "DM Sans Variable"', 'italic 400 18px "DM Sans Variable"', '500 36px "Cormorant Infant"', '600 24px "Cormorant Infant"']
+const ABOUT_FONTS = ['400 18px "DM Sans Variable"', 'italic 400 18px "DM Sans Variable"', '600 36px "Cormorant Infant"']
 const fontsIn = (list) => Promise.race([
   Promise.all(list.map((f) => document.fonts.load(f))).catch(() => {}),
   new Promise((r) => setTimeout(r, FONT_WAIT)),

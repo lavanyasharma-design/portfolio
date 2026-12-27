@@ -9,7 +9,8 @@ import { useEffect, useState } from 'react'
  * - desktop: once the footer comes into view.
  * `peek` (case studies, hers 2026-11-20: the bar sat over the clips): anywhere on the page it hides
  * while scrolling down and comes back only on a scroll up, however slight. Not when the scroll stops:
- * people stop to watch a clip.
+ * people stop to watch a clip. `peek: 'desktop'` (About, hers 2026-12-27: the bar slid over the Experience box)
+ * does it on laptops only; phones keep the bar until the footer.
  */
 const PHONE = '(max-width: 600px)'
 
@@ -35,7 +36,7 @@ export function useNavHidden(lineRef, { peek = false } = {}) {
         : phone.matches ? line.getBoundingClientRect().top <= innerHeight - dock.offsetHeight
         // desktop: the footer is in view
         : foot.getBoundingClientRect().top < innerHeight
-      if (up || y === 0 || (!near && !peek)) hid = false   // at the top (or with no room to scroll) it's always there
+      if (up || y === 0 || (!near && !(peek === 'desktop' ? !phone.matches : peek))) hid = false   // at the top (or with no room to scroll) it's always there
       else if (down) hid = true
       setHidden(hid)
     }
