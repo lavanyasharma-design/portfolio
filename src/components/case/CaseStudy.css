@@ -66,7 +66,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 /* section headings: Desktop/H7 (Lavanya, 2026-11-15; was H3), the problem line too, in purple (.cs-statement).
    Label to heading 12, heading to body 16, body paragraphs 12 apart (hers, 2026-11-15) */
 .cs-head{display:flex;flex-direction:column;gap:12px}
-.cs-head h2{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em}
+.cs-head h2{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.01em}
 /* EMI Card: the question straight under {design}, then its clips */
 .case-page .cs-head + .cs-brief{margin-top:calc(12px - var(--gap))}
 /* heading to its first block: 16 to body, 32 to anything else (cards, callouts, stats).
@@ -83,10 +83,10 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 .cs-copy{display:flex;flex-direction:column;gap:12px;font-size:18px}
 /* Desktop/H7 in purple/default: a line that carries the story on its own, the problem line and the
    design brief (Lavanya, 2026-11-15; was H3). The brief and the paragraph under it sit 12 apart */
-.cs-statement{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em;color:var(--color-purple-default)}
+.cs-statement{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.01em;color:var(--color-purple-default)}
 .cs-brief{display:flex;flex-direction:column;gap:12px}
 /* Desktop/H7 */
-.cs-sub{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em;margin-top:24px}
+.cs-sub{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.01em;margin-top:24px}
 
 /* still to write or check: pink highlight, the note on hover. Remove the background to hide */
 .cs-draft{
@@ -174,7 +174,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 .cs-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .cs-num{font-family:var(--font-serif);font-weight:600;font-size:16px;color:var(--color-purple-default)} /* Desktop/Caption 2 */
 .cs-icon{width:24px;height:24px;color:var(--color-purple-default)}
-.cs-cards h3{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em} /* Desktop/H7 */
+.cs-cards h3{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.01em} /* Desktop/H7 */
 .cs-cards p{font-size:16px}  /* Desktop/Caption */
 
 /* what we kept hearing: pull-quote callouts, purple rule at the left */
@@ -186,7 +186,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 .cs-insights-source{grid-column:1 / -1;margin:0;font-size:14px;color:var(--color-black-highlight)}  /* source lines: caption at 14 on desktop, 12 on phones (hers, 2026-11-23) */
 @media (max-width:840px){.cs-insights:has(> .cs-insight:nth-of-type(3)){grid-template-columns:minmax(0, 1fr)}}  /* three in a row read cramped below 840 */
 .cs-insight{display:flex;flex-direction:column;gap:12px;padding-left:24px;border-left:2px solid var(--color-purple-highlight)}
-.cs-insight blockquote{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em} /* Desktop/H7 */
+.cs-insight blockquote{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.01em} /* Desktop/H7 */
 .cs-insight figcaption{font-size:14px;color:var(--color-black-highlight)}  /* a source line, as .cs-insights-source */
 
 /* ---------- approach: desktop against mobile ---------- */
@@ -205,7 +205,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
     radial-gradient(60% 80% at 90% 0%, color-mix(in srgb, var(--color-tile-background) 90%, transparent), transparent 70%),
     var(--color-white-default);
 }
-.cs-side h3{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em}
+.cs-side h3{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.01em}
 .cs-side ul{display:flex;flex-direction:column;gap:8px;font-size:18px}
 .cs-side li{display:flex;align-items:baseline;gap:12px}
 .cs-side li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--color-purple-default);transform:translateY(-.15em)}
@@ -216,7 +216,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 .cs-feature{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:40px;align-items:center}
 .cs-feature .cs-panel{aspect-ratio:2 / 3}
 .cs-feature-copy{display:flex;flex-direction:column;gap:12px}
-.cs-feature-copy h3{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em} /* Desktop/H7 */
+.cs-feature-copy h3{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.01em} /* Desktop/H7 */
 .cs-feature-copy p{font-size:18px}
 
 /* ---------- decisions: set apart, numbered ---------- */
@@ -229,7 +229,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 /* the number and the question on one line, Desktop/H7 in purple (Lavanya, 2026-11-15; was an H4 number
    beside an H3 question). Heading to body 16, body to body 12 */
 .cs-decision-head{display:flex;flex-direction:column;gap:12px}
-.cs-decision-head h3{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em;color:var(--color-purple-default)}
+.cs-decision-head h3{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.01em;color:var(--color-purple-default)}
 .cs-decision-n{margin-right:.15em}
 .cs-decision-answer{font-size:18px}  /* Desktop/H6 (18 on case studies) */
 .cs-decision-row{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:40px;align-items:center}
@@ -238,7 +238,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
 .cs-edges:has(> :nth-child(3)){grid-template-columns:repeat(3, minmax(0, 1fr));gap:24px}  /* three edge cases (EMI Card's decision 01): one row, as the cards */
 .cs-edge{display:flex;flex-direction:column;gap:24px}
 .cs-edge > div{display:flex;flex-direction:column;gap:12px}
-.cs-edge h4{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em}  /* Desktop/H7 */
+.cs-edge h4{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.01em}  /* Desktop/H7 */
 .cs-edge p:not(.cs-label){font-size:16px}
 
 /* ---------- outcome ---------- */
@@ -248,7 +248,7 @@ html:has(.case-page),html:has(.case-page) body{background:var(--color-white-defa
   background:var(--color-tile-background);border:1px solid var(--color-tile-border);border-radius:8px;
 }
 .cs-stat-value{font-family:var(--font-serif);font-weight:500;font-size:80px;line-height:1;color:var(--color-purple-default)} /* Desktop/H4 */
-.cs-stat h3{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.02em}
+.cs-stat h3{font-family:var(--font-serif);font-weight:600;font-size:24px;letter-spacing:.01em}
 .cs-stat p{font-size:16px}
 
 /* ---------- next case studies: the Work page's tiles, titles and tags, two side by side, 40 apart as on Work ---------- */

@@ -28,7 +28,7 @@
 .wp-stop.place .wp-mark{background:none}
 .wp-mark svg{width:20px;height:20px;fill:var(--color-black-default)}
 .wp-text{display:flex;flex-direction:column;gap:4px}
-.wp-text h4{font-family:var(--font-serif);font-weight:600;font-size:20px;letter-spacing:.02em;color:var(--color-black-default)}
+.wp-text h4{font-family:var(--font-serif);font-weight:600;font-size:20px;letter-spacing:.01em;color:var(--color-black-default)}
 .wp-text p{font-size:14px;line-height:1.4;color:var(--color-black-highlight)}
 .wp-tag{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ig-ink)}
 .wp-over{margin-bottom:-4px !important} /* the tag over the number: 8 to it (the stop gap is 12) */

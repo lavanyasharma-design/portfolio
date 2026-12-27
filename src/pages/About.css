@@ -1,7 +1,7 @@
 /* ---------- About: her rough layout (Figma Portfolio-Design 419:14, desktop 1512, 2026-11-22) ----------
    Content 1252 wide with 128 each side. Her photo inside two viewfinder brackets 8 off it, "Hi!" and the intro
    (Desktop/H8 36) 12 right of the brackets, halfway down the photo; the words (Desktop/Body 18 on 26) in one column
-   16 under it, stopping 32 short of the Experience box (304 wide, its four brackets, padding 16, no border), whose
+   16 under it, stopping 32 short of the Experience box (308 wide, its four brackets, padding 16, no border), whose
    {experience} label sits on the words' first line (2026-12-27; they used to run beside the photo). Then {visuals from my journey so far} and
    the photo groups in the frame sizes she drew, each photo between two corner brackets 2 off its edges.
    Every space on the 4px grid (hers, 2026-11-22). The values she tunes come in as CSS variables from
@@ -10,7 +10,7 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 
 .about-page{
   --side:clamp(20px, 8.6vw, 128px);
-  --box-w:304px;
+  --box-w:308px;   /* the longest job title on one line, 16 off both sides */
   min-height:100%;
   background:var(--color-white-default);
   color:var(--color-black-default);
@@ -58,7 +58,8 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 }
 /* Text on this page (hers, 2026-12-27: fewer sizes, one serif weight): the intro 36, serif headings 20, DM Sans 18
    for the words and {labels}, 16 for captions. The serif at 20 and DM Sans at 18 have capitals of one height.
-   Phones: 24, 20, 16, 14. No letter spacing on the serif: 2% read airy */
+   Phones: 24, 20, 16, 14. Serif headings have 1% letter spacing on laptops, as
+   on Work and the case studies (2% read airy, 0 hard to read), none on phones or on the intro */
 /* Desktop/H8, SemiBold as every other serif here (was Medium) */
 .ab-intro{font-family:var(--font-serif);font-weight:600;font-size:36px;line-height:normal}
 /* Desktop/Body, 26 a line (24 read dense, 28 too open; hers, 2026-12-27) */
@@ -101,7 +102,7 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 .ab-resume-box .ab-jobs{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .ab-jobs li{display:flex;flex-direction:column;gap:4px}
 /* Desktop/H5 in black, then Desktop/Caption in grey */
-.ab-jobs h3{font-family:var(--font-serif);font-weight:600;font-size:20px;color:var(--color-black-default);white-space:nowrap}
+.ab-jobs h3{font-family:var(--font-serif);font-weight:600;font-size:20px;letter-spacing:.01em;color:var(--color-black-default);white-space:nowrap}
 .ab-jobs p{font-size:16px}
 /* Desktop/Caption (DM Sans 16; her Figma had Light, not one of her styles), grey, underlined, at the box's
    right; opens her resume on Google Drive */
@@ -126,7 +127,7 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
 .ab-row{display:flex;align-items:flex-start;column-gap:var(--row-gap, 0)}
 .ab-group{flex:0 0 var(--group-w);display:flex;flex-direction:column;gap:var(--label-gap, 24px);min-width:0}
 /* Desktop/H5, as the job titles (was 24 with 2% spacing), grey */
-.ab-group-label{font-family:var(--font-serif);font-weight:600;font-size:20px;color:var(--color-black-highlight)}
+.ab-group-label{font-family:var(--font-serif);font-weight:600;font-size:20px;letter-spacing:.01em;color:var(--color-black-highlight)}
 .ab-photos{display:flex;align-items:flex-start;column-gap:var(--gap)}
 .ab-print{flex:none}
 .ab-photo{outline:none;-webkit-tap-highlight-color:transparent}
@@ -192,7 +193,8 @@ html:has(.about-page),html:has(.about-page) body{background:var(--color-white-de
   .ab-row{row-gap:var(--group-gap-phone, 40px)}
   .ab-group{gap:12px}
   .ab-label{font-size:14px}   /* Mobile/Caption, as the case studies' {labels} */
-  .ab-group-label{font-size:16px}   /* 20 overpowered photos half their laptop width (hers, 2026-12-27) */
+  .ab-jobs h3{letter-spacing:0}
+  .ab-group-label{font-size:16px;letter-spacing:0}   /* 20 overpowered photos half their laptop width (hers, 2026-12-27) */
   .ab-chip{font-size:14px;left:8px;bottom:8px;max-width:calc(100% - 16px)}   /* Mobile/Caption */
   /* the gallery corners closer on phones, the line 2 off the photos (hers, 2026-11-23; 4 on desktop) */
   .ab-frame .ab-corner.tr{top:-3px;right:-3px}
